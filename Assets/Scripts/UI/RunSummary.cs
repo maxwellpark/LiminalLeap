@@ -193,7 +193,7 @@ public class RunSummary : Singleton<RunSummary>
         headline.text += daily ? "   DAILY" : string.Empty;
         best.text = beaten
             ? (daily ? "TODAY'S RECORD" : "NEW RECORD")
-            : $"{(daily ? "today" : "best")}  {record:N0}";
+            : $"{(daily ? "TODAY'S RECORD" : "RECORD")}   {record:N0}";
         best.color = beaten ? RuntimeUi.Accent : RuntimeUi.Muted;
 
         Share = daily
