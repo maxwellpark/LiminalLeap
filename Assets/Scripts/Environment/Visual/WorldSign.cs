@@ -25,6 +25,7 @@ public static class WorldSign
         var rect = label.rectTransform;
         rect.sizeDelta = new Vector2(14f, 3f);
 
+        go.AddComponent<SignBox>();
         return label;
     }
 }
