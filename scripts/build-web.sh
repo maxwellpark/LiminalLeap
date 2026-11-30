@@ -31,12 +31,11 @@ STAMP="$(git -C "$PROJECT" rev-parse --short HEAD)"
 [ -z "$(git -C "$PROJECT" status --porcelain -- Assets Packages ProjectSettings)" ] || STAMP="$STAMP-dirty"
 [ -n "$DEV" ] && STAMP="$STAMP-dev"
 
-# The generator rewrites Build Settings to list only what it made, which with one scene differs
-# from the tracked list; put the tracked file back however the build ends.
-SETTINGS="$PROJECT/ProjectSettings/EditorBuildSettings.asset"
-SETTINGS_KEPT="$(mktemp)"
-cp "$SETTINGS" "$SETTINGS_KEPT"
-trap 'cp "$SETTINGS_KEPT" "$SETTINGS"; rm -f "$SETTINGS_KEPT"' EXIT
+# The generator rewrites Build Settings to list only what it made, and a dev build writes its
+# exception setting into the player settings; put both tracked files back however the build ends.
+KEPT="$(mktemp -d)"
+cp "$PROJECT/ProjectSettings/EditorBuildSettings.asset" "$PROJECT/ProjectSettings/ProjectSettings.asset" "$KEPT/"
+trap 'cp "$KEPT/EditorBuildSettings.asset" "$KEPT/ProjectSettings.asset" "$PROJECT/ProjectSettings/"; rm -rf "$KEPT"' EXIT
 
 # The generated scenes aren't committed, and the build lists them. One, since the title always
 # loads the first (TitleScreen's pickRandom is off); check.sh --full still makes three to test.
