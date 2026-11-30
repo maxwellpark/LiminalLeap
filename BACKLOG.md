@@ -4,32 +4,60 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Buildable now and checked in a browser build, top down (2026-11-26):
+Buildable now and checked in a browser build, top down (specified 2026-11-30). The test pilot
+(`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
+slices are checkable without the licence.
 
-(Empty: what remains needs the Unity licence or the owner.)
+1. **The pilot plays the whole story.** `pilot-story`: from the title through the office, the
+   school and the house, taking each place's summary with Space, until the house's summary says
+   the story starts again in the office.
+   - Moves: "Each story place can be got out of" (browser evidence alongside the Unity tests the
+     line names, which still need the licence).
+   - Check: each place's share line copied from its summary starts "Liminal Leap · <place>" and
+     ends "out after N laps · R right, 0 wrong"; the house's summary carries the story-over line;
+     `data-runs` never passes 1 within a place (no deaths); under 10 minutes in all.
+   - Touches: `scripts/web-run.js` only, unless the summary's Space path needs a page mark.
+2. **Mark the map during a run (map slice 3).** With the fixed corridor on, each lap records into
+   the place's `PlaceMap`: the floor at the lap's start, each landmark prop by its position in
+   the lap, and each anomaly the player runs through. Off the fixed corridor nothing is marked,
+   since positions there mean nothing next lap.
+   - Moves: the map (#61); no GOAL line directly.
+   - Check, test first: a pure `MapMarker` under .NET turns a lap's laid pieces (position, prop,
+     anomaly, passed or not) into marks, and records an anomaly only once passed. In the browser,
+     `pilot-fixed` also reads a `data-map-marks` count that grows after the first lap and holds
+     after a reload (the save).
+   - Touches: `ProceduralTrackGenerator` (hand each laid piece's facts to the marker), `PlaceArt`
+     (report the prop a piece stood), `PlaceMap`, a page mark.
+3. **Draw the map between runs (map slice 4).** The place's summary and its title card show the
+   lap as one line of the floor plan: a mark per known position (landmark, anomaly seen, a fork
+   once slice 2 exists), with unknown stretches blank.
+   - Check, test first: a pure `MapLine.Render(map, length)` under .NET gives rich text, with tests
+     for an empty map, a full one and overlapping marks at one position. A pilot capture of the
+     office's summary shows the line.
+   - Touches: `RunSummary.ShowPlace`, `PlaceCard`, a new pure `MapLine`.
+4. **Detour forks in a place's lap (map slice 2), behind the fixed corridor's flag.** One fork per
+   lap at a fixed position outside every possible anomaly stretch; one door goes on to the exit,
+   the other replays the last stretch and doesn't count toward the lap (the arcade's
+   `LoopRule`/`TrackMemory` loop, kept out of the call).
+   - Check: the pilot takes the onward door on clean laps and still gets out; a second pilot run
+     told to take the looping door (`?pilot&fixedlaps&loopdoor`) sees `data-laps` unchanged
+     across the loop and its lap hash unchanged after it; the fork's position never overlaps
+     `LapRule.StretchStart` for any lap (a .NET test over many seeds).
+   - Touches: `ProceduralTrackGenerator` (lay the fork in fixed mode), `Pilot` (which door),
+     `LapRule` or a pure helper for the safe position.
 
-Map the space (#61), in slices, each its own PR:
+Then, needing the owner or the licence:
 
-1. A place's laps are one fixed corridor: the same pieces, scenery, calm stretches and floor
-   every lap and every run, seeded from the place, with anomalies still drawn per lap. Changes
-   how the story plays, so it lands behind a flag first.
-2. Detour forks in a place's lap, clear of the anomaly stretch: the looping door replays the
-   last stretch without counting it toward the lap.
-3. The map's record per place in the save: forks reached and doors taken, anomalies seen,
-   floors and landmarks along the lap. The record itself is built (`PlaceMap`, save v5); what
-   remains is marking it during a run, which needs slices 1 and 2 to fix where things are.
-4. The map drawn between runs, on the run summary and the place's title card.
-5. The hidden door and second way out, once its content is designed (owner).
-
-Slices 1 and 2 change the generator in ways only the PlayMode suites can check, so they're
-safer once the Unity licence is set up.
+- Turn the fixed corridor on for players (a playtest, or the owner's word; see Blocked on owner).
+- The hidden door and second way out, once its content is designed (owner).
+- The Unity suites, once the licence is set up.
 
 Art pass, the office first (decided 2026-11-25), each its own PR:
 
 1. The office's 3 to 5 props, generated and committed by following `docs/ART.md`. On the
    owner's machine, since image-to-3D needs a GPU. Its textures are done, as are the school's
    and the house's.
-2. The props as map landmarks, once the map is marked during runs.
+2. The props as map landmarks, once the map is marked during runs (Ready 2).
 
 ## Blocked on owner
 
@@ -61,6 +89,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - How itch serves `.gz` files: with a gzip header the wasm compiles while it downloads; the
   build's decompression fallback unzips it in script instead. Worth one measured push.
 
+- The fixed corridor (`Feature.FixedLaps`) is built and checked but off: every lap of a place the
+  same pieces, as in Exit 8. Turn it on for players now, or after a playtest?
 - The daily turns over at UTC midnight, which is a US player's afternoon, and their share line
   then shows tomorrow's date. UTC for everyone (one daily worldwide), or local midnight?
 
