@@ -14,7 +14,7 @@ again, then offers the fork again, and counts for nothing.
 | 6 | A fork is marked on the place's map and drawn as `○` | `MapMarkerTests.AForkIsMarkedWhereItStands`, `MapLineTests.AForkShowsWhereItStandsAndIsWorthALine`; `Build/captures-pilot/pilot-plan-summary.png` shows `○` two cells before the exit | pass | verified (.NET, capture) |
 | 7 | The detour isn't marked again, has no anomaly, and doesn't move the lap on | `LayLap` returns early for replayed pieces and the second fork; `InFixedLap` is false on them; (4) and (5) | pass | by reading, and (4)-(5) |
 | 8 | The arcade's loops are as before | For runs without the fixed corridor `laying.At` is the old `Ordinal`, the replay length and the tell's are `replayPieces`; reviewed by a second agent | pass | by reading |
-| 9 | Nothing else changed | `pilot-office`, `pilot-story` pass; the release build's fourteen runs (below); 164 .NET tests | see below | verified |
+| 9 | Nothing else changed | `pilot-office`, `pilot-story` pass; the release build (stamped 754c63b, clean, 11 MB) passes all fourteen runs; 164 .NET tests | pass | verified |
 
 The pilot steers for the way on while a fork holds the track, or the looping door once in the
 page's life with `loopdoor`, so the laps after it are a clean comparison.
