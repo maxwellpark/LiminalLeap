@@ -692,6 +692,12 @@ async function pilotFixed(browser, url) {
     } else if (new Set(layouts).size !== 1) {
       failures.push("the laps were laid differently");
     }
+    // Passing a fixed lap's pieces marks the place's map: its floor at least, and landmarks.
+    const marks = Number(await attr("data-map-marks"));
+    console.log(`  map marks ${marks}`);
+    if (!(marks >= 2)) {
+      failures.push(`the map gained ${marks} marks on a fixed corridor`);
+    }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
   }

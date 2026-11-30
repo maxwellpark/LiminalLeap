@@ -360,6 +360,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
     {
         piece.Calm = Calm(Ordinal);
         piece.Ordinal = Ordinal;
+        piece.InFixedLap = fixedLaps;
 
         spawned++;
         piece.gameObject.SetActive(true);
