@@ -20,6 +20,7 @@ public class UIManager : Singleton<UIManager>
     private UiPop scorePop;
     private UiPop multiplierPop;
     private UiPop highScorePop;
+    private readonly System.Collections.Generic.List<TextMeshProUGUI> hudLabels = new();
     private float nextScorePop;
     private float lastMultiplier = 1f;
 
@@ -34,7 +35,7 @@ public class UIManager : Singleton<UIManager>
             BuildHud();
         }
 
-        highScoreText.gameObject.SetActive(gameManager.HighScore > 0);
+        RefreshBest();
         nextScorePop = scorePopEvery;
 
         // No score, speed or multiplier in the story.
@@ -43,6 +44,11 @@ public class UIManager : Singleton<UIManager>
         {
             distanceText.gameObject.SetActive(false);
             speedText.gameObject.SetActive(false);
+            foreach (var label in hudLabels)
+            {
+                label.gameObject.SetActive(false);
+            }
+
             scoreText.gameObject.SetActive(false);
             multiplierText.gameObject.SetActive(false);
             highScoreText.gameObject.SetActive(false);
@@ -59,8 +65,8 @@ public class UIManager : Singleton<UIManager>
         }
 
         // SetText with args avoids allocating every frame.
-        distanceText.SetText("{0:1} m", PlayerTrackMovement.Readout.Shown(PlayerTrackMovement.DistanceCovered));
-        speedText.SetText("{0:1} m/s", PlayerTrackMovement.CurrentSpeed);
+        distanceText.SetText("{0:1} M", PlayerTrackMovement.Readout.Shown(PlayerTrackMovement.DistanceCovered));
+        speedText.SetText("{0:1} M/S", PlayerTrackMovement.CurrentSpeed);
 
         if (scoreText != null)
         {
@@ -70,7 +76,7 @@ public class UIManager : Singleton<UIManager>
 
         if (multiplierText != null)
         {
-            multiplierText.SetText("x{0:2}", PlayerTrackMovement.Multiplier);
+            multiplierText.SetText("\u00D7{0:2}", PlayerTrackMovement.Multiplier);
             TrackMultiplierJumps();
         }
     }
@@ -107,23 +113,44 @@ public class UIManager : Singleton<UIManager>
 
     protected override void OnDataUpdated()
     {
-        if (HudVisible && highScoreText != null && gameManager != null && gameManager.HighScore > 0)
+        if (HudVisible && RefreshBest())
         {
-            highScoreText.gameObject.SetActive(true);
-            highScoreText.SetText("BEST {0:0}", gameManager.HighScore);
             highScorePop?.Punch();
         }
+    }
+
+    // From the first frame, not only after a death, and today's best in a daily, as the summary.
+    private bool RefreshBest()
+    {
+        if (highScoreText == null || gameManager == null)
+        {
+            return false;
+        }
+
+        var today = RunMode.Daily ? SaveStore.Data.PeekDaily(RunMode.Day)?.BestScore ?? 0f : 0f;
+        var line = BestLine.Text(RunMode.Daily, gameManager.HighScore, today);
+        highScoreText.gameObject.SetActive(HudVisible && line.Length > 0);
+        highScoreText.SetText(line);
+        return line.Length > 0;
     }
 
     private void BuildHud()
     {
         var canvas = RuntimeUi.CreateCanvas("HudCanvas", 90);
 
-        var left = new RuntimeUi.Column(canvas.transform, new Vector2(0f, 1f), TextAlignmentOptions.TopLeft, 40f, -36f, 520f);
+        // Labelled like a building's panel: a small caption over each reading.
+        var left = new RuntimeUi.Column(canvas.transform, new Vector2(0f, 1f), TextAlignmentOptions.TopLeft, 40f, -36f, 520f, 2f);
+        hudLabels.Add(left.Add("SpeedLabel", RuntimeUi.Caption, RuntimeUi.Muted, 0.18f, 8f));
+        hudLabels[^1].text = "SPEED";
         speedText ??= left.Add("Speed", RuntimeUi.Headline, RuntimeUi.Ink);
-        distanceText ??= left.Add("Distance", RuntimeUi.Body, RuntimeUi.Muted);
+        left.Space(10f);
+        hudLabels.Add(left.Add("DistanceLabel", RuntimeUi.Caption, RuntimeUi.Muted, 0.18f, 8f));
+        hudLabels[^1].text = "DISTANCE";
+        distanceText ??= left.Add("Distance", RuntimeUi.Body, RuntimeUi.Ink);
 
-        var right = new RuntimeUi.Column(canvas.transform, new Vector2(1f, 1f), TextAlignmentOptions.TopRight, -40f, -36f, 520f);
+        var right = new RuntimeUi.Column(canvas.transform, new Vector2(1f, 1f), TextAlignmentOptions.TopRight, -40f, -36f, 520f, 2f);
+        hudLabels.Add(right.Add("ScoreLabel", RuntimeUi.Caption, RuntimeUi.Muted, 0.18f, 8f));
+        hudLabels[^1].text = "SCORE";
         scoreText ??= right.Add("Score", RuntimeUi.Display, RuntimeUi.Ink, 0.24f, 2f);
         multiplierText ??= right.Add("Multiplier", RuntimeUi.Headline, RuntimeUi.Accent);
         highScoreText ??= right.Add("HighScore", RuntimeUi.Caption, RuntimeUi.Muted);

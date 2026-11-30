@@ -44,6 +44,18 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-muted", String(muted));
   },
 
+  PagePilotMark: function () {
+    document.documentElement.setAttribute("data-pilot", "1");
+  },
+
+  // Each lap's layout as it's laid, newest last, so a check can compare laps.
+  PageLapLayoutMark: function (hash) {
+    var root = document.documentElement;
+    var seen = (root.getAttribute("data-lap-layouts") || "").split(",").filter(function (s) { return s; });
+    seen.push(String(hash >>> 0));
+    root.setAttribute("data-lap-layouts", seen.slice(-12).join(","));
+  },
+
   PageLapMark: function () {
     var root = document.documentElement;
     root.setAttribute("data-laps", String((parseInt(root.getAttribute("data-laps") || "0", 10)) + 1));

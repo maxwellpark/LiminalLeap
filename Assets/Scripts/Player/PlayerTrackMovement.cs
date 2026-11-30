@@ -127,6 +127,11 @@ public class PlayerTrackMovement : MonoBehaviour
     private void Start()
     {
         PageReady.Mark();
+        if (Pilot.On && !(InputRouter.Source is PilotInput))
+        {
+            InputRouter.Source = new PilotInput(InputRouter.Source);
+        }
+
         Places.Apply(Places.RulesForRun());
         MarkRun();
 
@@ -160,6 +165,7 @@ public class PlayerTrackMovement : MonoBehaviour
         AudioManager.GetInstance();
         ToastManager.GetInstance();
         ScreenFade.GetInstance();
+        ScreenGrain.GetInstance();
         SpeedVignette.GetInstance();
         MoodLighting.GetInstance();
         DebugOverlay.GetInstance();
@@ -277,7 +283,7 @@ public class PlayerTrackMovement : MonoBehaviour
 
         if (restartHeldFor <= 0f)
         {
-            ToastManager.GetInstance().Show($"hold {Controls.Restart} to restart");
+            ToastManager.GetInstance().Show($"HOLD {Controls.Restart} TO START OVER");
         }
 
         restartHeldFor += dt;
@@ -460,8 +466,8 @@ public class PlayerTrackMovement : MonoBehaviour
         {
             exitsInside++;
             ToastManager.GetInstance().Show(Presentation.Arcade
-                ? $"{Controls.Leave} to leave with {Score:F0}"
-                : $"{Controls.Leave}   open");
+                ? $"{Controls.Leave}   LEAVE WITH {Score:N0}"
+                : $"{Controls.Leave}   EXIT");
             return;
         }
 
@@ -504,11 +510,17 @@ public class PlayerTrackMovement : MonoBehaviour
     {
         nearMissBonus = Mathf.Min(nearMissBonus + reward, maxNearMissBonus);
         Strip.Mark(DistanceCovered, StretchMark.NearMiss);
-        ToastManager.GetInstance().ShowArcade($"Near miss   x{Multiplier:F1}");
+        ToastManager.GetInstance().ShowArcade($"NEAR MISS   \u00D7{Multiplier:F1}");
     }
 
     public void KillPlayer()
     {
+        // The test pilot plays on through anything, so a check can reach the laps behind it.
+        if (Pilot.On)
+        {
+            return;
+        }
+
         FinishRun(RunOutcome.Died);
     }
 
@@ -610,7 +622,7 @@ public class PlayerTrackMovement : MonoBehaviour
         Score += reward * Multiplier;
         Strip.Mark(DistanceCovered, StretchMark.Dodged);
         fovKick = pickupFovKick;
-        ToastManager.GetInstance().ShowArcade($"Dodged   +{reward * Multiplier:F0}");
+        ToastManager.GetInstance().ShowArcade($"AVOIDED   +{reward * Multiplier:F0}");
     }
 
     private void ResetRun(bool lap = false)

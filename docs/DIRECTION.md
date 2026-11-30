@@ -121,12 +121,31 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Default 2026-11-30 [needs-review]: map slice 1, a place's laps as one fixed corridor, is built
+  behind `Feature.FixedLaps`, off. With it on, every lap of a place lays the same pieces,
+  scenery seeds and calm stretches, from a seed taken from the place's id, and its exit at the
+  same count; the anomalies are still drawn per lap. Why off: it changes how the story plays,
+  so it waits for a playtest or the owner's word. To change: `Features.DefaultFor`.
+- Default 2026-11-30 [needs-review]: a test pilot in development builds only, turned on by
+  "pilot" in the page's address: nothing kills the player, and each clean lap's exit is taken.
+  Why: without a licence, nothing else can play laps or leave a place, and left alone the player
+  dies in seconds. Release builds compile it out, and the browser check proves the address does
+  nothing there. To change: `Pilot.cs`, `scripts/check-pilot.sh`.
+- Decided 2026-11-30: the UI and the world's signs are set in a wayfinding face, Barlow Condensed
+  (SIL Open Font License, `Assets/Fonts`), and the copy speaks as the building does, in cold
+  notices: "PLEASE KEEP MOVING", "IF ANYTHING IS WRONG    KEEP MOVING", "VISIT ENDED", "YOU HAVE
+  LEFT THE OFFICE", "PRESS SPACE TO RE-ENTER". Share lines keep their format. The place cards'
+  arrival lines stay as they are, the one place the game speaks to the player.
+- Default 2026-11-30 [needs-review]: toasts sit at 32% of the screen's height, over the floor near
+  the player and above the attack prompt, and the title's small lines sit on a dark band. Why: at
+  72% the ceiling lights washed the toasts out, outline or not, and the title's lines measured
+  under 2:1 against the lit floor. To change: `ToastManager.BuildLabel`, `TitleScreen.BuildUi`.
 - Default 2026-11-26 [needs-review]: the canvas renders at no more than 1.5 device pixels per CSS
   pixel. Why: a high-DPI laptop at 2 renders four times the pixels of 1, with a full-screen
   vignette and the mirror camera on top, and the fog and dim light hide the difference. To
   change: `devicePixelRatio` in the WebGL template's config.
 - Default 2026-11-26 [needs-review]: a clean lap paints the place's target as a third line under
-  the rules: "2 RIGHT IN A ROW    GET OUT" (3 and 4 in the school and the house). Why: the
+  the rules: "2 CORRECT IN A ROW    EXIT PERMITTED" (3 and 4 in the school and the house). Why: the
   count had nothing to count towards, so a player who never took an exit saw no reason to.
   A wrong call still says nothing more than the count going back to 0 and the rules showing
   again. To change: `LapRule.GoalLine`, or drop the line in `LapSign.Paint`.
