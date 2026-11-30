@@ -112,5 +112,8 @@ session are in docs/DIRECTION.md, each marked needs-review.
   (a push could be labelled with the wrong commit), title lines under 2:1, toasts in the lights,
   a blank or mismatched HUD best, and stale controls in ITCH.md. All fixed in #134 to #136, each
   built and checked in a browser; the title's contrast now measures 4.8 to 5.0.
+- A test pilot in development builds (#138) plays the story in a browser: it got out of the office
+  in 2 and then 4 laps, with the place's share line copied. That opens the Map slices to browser
+  checks before the licence arrives.
 - Ready stays empty: the rest needs the Unity licence or the owner.
 
