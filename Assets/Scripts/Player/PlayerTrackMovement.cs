@@ -127,6 +127,11 @@ public class PlayerTrackMovement : MonoBehaviour
     private void Start()
     {
         PageReady.Mark();
+        if (Pilot.On && !(InputRouter.Source is PilotInput))
+        {
+            InputRouter.Source = new PilotInput(InputRouter.Source);
+        }
+
         Places.Apply(Places.RulesForRun());
         MarkRun();
 
@@ -510,6 +515,12 @@ public class PlayerTrackMovement : MonoBehaviour
 
     public void KillPlayer()
     {
+        // The test pilot plays on through anything, so a check can reach the laps behind it.
+        if (Pilot.On)
+        {
+            return;
+        }
+
         FinishRun(RunOutcome.Died);
     }
 

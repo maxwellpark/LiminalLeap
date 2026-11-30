@@ -1,5 +1,5 @@
 // Starts the story and each place's daily headless; check-web.sh and store-images.sh run it.
-// Usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>]; exits 0, 1 or 2.
+// Usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]; exits 0, 1 or 2.
 const { execSync } = require("child_process");
 const fs = require("fs");
 const http = require("http");
@@ -23,16 +23,17 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office"];
 
 function usage(problem) {
-  console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>]`);
+  console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
   process.exit(2);
 }
 
 const positional = [];
 let size = [960, 600];
 let only = null;
+let pilot = false;
 for (const arg of process.argv.slice(2)) {
   if (arg.startsWith("--size=")) {
     const m = /^(\d+)x(\d+)$/.exec(arg.slice(7));
@@ -40,6 +41,8 @@ for (const arg of process.argv.slice(2)) {
       usage(`bad size ${arg}`);
     }
     size = [+m[1], +m[2]];
+  } else if (arg === "--pilot") {
+    pilot = true;
   } else if (arg.startsWith("--only=")) {
     only = arg.slice(7);
     if (!RUNS.includes(only)) {
@@ -593,6 +596,77 @@ async function titleOptions(browser, url) {
   return failures.length === 0;
 }
 
+// A release build ignores the test pilot's address: nothing on the page says it's on.
+async function pilotOff(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  const page = await context.newPage();
+  const failures = [];
+  try {
+    await page.goto(url + "?pilot");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    if (await page.evaluate(() => document.documentElement.getAttribute("data-pilot")) !== null) {
+      failures.push("a release build turned the test pilot on");
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-off${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
+// A development build with the test pilot: the story is played until the office lets it out,
+// through laps, and the place's share line is copied from the summary.
+async function pilotOffice(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (n) => page.evaluate((name) => document.documentElement.getAttribute(name), n);
+  try {
+    await page.goto(url + "?pilot");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+    if (await attr("data-pilot") !== "1") {
+      failures.push("the test pilot isn't on; is this a development build?");
+    }
+    // Out of the office arms the summary's copy; laps on the way mark data-laps.
+    const gotOut = await page
+      .waitForFunction(() => document.documentElement.getAttribute("data-copy-target") !== null, null, { timeout: 420000, polling: 1000 })
+      .then(() => true, () => false);
+    await page.screenshot({ path: path.join(out, "pilot-office.png") });
+    if (!gotOut) {
+      failures.push(`never got out of the office: runs ${await attr("data-runs")}, laps ${await attr("data-laps")}`);
+    } else {
+      const [x, y, w, h] = (await attr("data-copy-target")).split(",").map(Number);
+      const at = await page.evaluate(([cx, cy]) => {
+        const c = document.querySelector("#unity-canvas");
+        const r = c.getBoundingClientRect();
+        return { x: r.left + cx * r.width / c.width, y: r.bottom - cy * r.height / c.height };
+      }, [x + w / 2, y + h / 2]);
+      await page.waitForTimeout(800);
+      await page.mouse.click(at.x, at.y);
+      await page.waitForTimeout(800);
+      const text = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+      if (!text.startsWith("Liminal Leap \u00B7 the office")) {
+        failures.push("the place's line reads " + JSON.stringify(text.slice(0, 60)));
+      }
+      if (await attr("data-runs") !== "1") {
+        failures.push(`the pilot died on the way: runs ${await attr("data-runs")}`);
+      }
+      console.log(`  laps ${await attr("data-laps")}, line: ${JSON.stringify(text.split("\n").slice(0, 3).join(" | "))}`);
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-office${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
 (async () => {
   const server = await serve(path.resolve(root));
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
@@ -608,8 +682,18 @@ async function titleOptions(browser, url) {
   }
 
   let ok = true;
+  if (pilot) {
+    ok = await pilotOffice(browser, url);
+    await browser.close();
+    server.close();
+    console.log(ok ? `web-run: the pilot got out, captures in ${out}` : "web-run: failed");
+    process.exit(ok ? 0 : 1);
+  }
+  if (!only || only === "pilot-off") {
+    ok = (await pilotOff(browser, url)) && ok;
+  }
   if (!only || only === "story") {
-    ok = await scenario(browser, url, "story", { key: "Space", expect: { mode: "story", place: "office" } });
+    ok = (await scenario(browser, url, "story", { key: "Space", expect: { mode: "story", place: "office" } })) && ok;
   }
   for (const place of PLACES) {
     if (!only || only === "daily-" + place) {

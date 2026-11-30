@@ -19,6 +19,8 @@ fi
 
 DEV=""
 [ "${1:-}" = "--dev" ] && DEV="-dev"
+# Its own folder, so a dev build (which carries the test pilot) is never the one published.
+[ -n "$DEV" ] && OUT="$PROJECT/Build/WebGL-dev"
 
 mkdir -p "$PROJECT/Build"
 

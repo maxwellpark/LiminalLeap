@@ -30,6 +30,7 @@ public class TitleScreen : MonoBehaviour
     private void Start()
     {
         PageReady.Mark();
+        _ = Pilot.On; // marks the page, so a check can tell a release ignored the address
         PageReady.Title(SaveStore.Data.PeekDaily(DailySeed.TodayKey())?.Runs ?? 0);
         MoodLighting.GetInstance();
         AudioManager.GetInstance();
