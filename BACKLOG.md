@@ -8,14 +8,7 @@ Buildable now and checked in a browser build, top down (specified 2026-11-30). T
 (`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
 slices are checkable without the licence.
 
-1. **Draw the map between runs (map slice 4).** The place's summary and its title card show the
-   lap as one line of the floor plan: a mark per known position (landmark, anomaly seen, a fork
-   once slice 2 exists), with unknown stretches blank.
-   - Check, test first: a pure `MapLine.Render(map, length)` under .NET gives rich text, with tests
-     for an empty map, a full one and overlapping marks at one position. A pilot capture of the
-     office's summary shows the line.
-   - Touches: `RunSummary.ShowPlace`, `PlaceCard`, a new pure `MapLine`.
-2. **Detour forks in a place's lap (map slice 2), behind the fixed corridor's flag.** One fork per
+1. **Detour forks in a place's lap (map slice 2), behind the fixed corridor's flag.** One fork per
    lap at a fixed position outside every possible anomaly stretch; one door goes on to the exit,
    the other replays the last stretch and doesn't count toward the lap (the arcade's
    `LoopRule`/`TrackMemory` loop, kept out of the call).
@@ -95,6 +88,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-11-30: a place's summary and its card on arrival draw what runs there have marked of its
+  plan, one cell per piece (`max/map-line`).
 - 2026-11-30: running a fixed corridor's lap marks the place's map: its floor, landmarks and the
   anomalies run through (`max/map-marks`).
 - 2026-11-30: the test pilot plays the whole story in a browser: out of the office, the school
