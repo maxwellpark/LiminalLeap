@@ -25,7 +25,8 @@ mkdir -p "$PROJECT/Build"
 # What's being built, read before generation touches the tree, so a push and a playtest report
 # can name the commit. A dev build or uncommitted changes say so.
 STAMP="$(git -C "$PROJECT" rev-parse --short HEAD)"
-git -C "$PROJECT" diff --quiet HEAD -- Assets Packages ProjectSettings || STAMP="$STAMP-dirty"
+# Untracked files count: a new script or asset is built whether committed or not.
+[ -z "$(git -C "$PROJECT" status --porcelain -- Assets Packages ProjectSettings)" ] || STAMP="$STAMP-dirty"
 [ -n "$DEV" ] && STAMP="$STAMP-dev"
 
 # The generator rewrites Build Settings to list only what it made, which with one scene differs
