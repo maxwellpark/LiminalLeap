@@ -167,4 +167,15 @@ public class SaveDataTests
         Assert.IsFalse(save.Migrate());
         Assert.AreEqual(SaveData.CurrentVersion + 1, save.Version);
     }
+
+    [Test]
+    public void LookingAtAMapDoesNotMakeOne()
+    {
+        var s = new SaveData();
+        Assert.IsNull(s.FindMap("office"));
+        Assert.AreEqual(0, s.Maps?.Count ?? 0, "a look leaves the save as it was");
+
+        s.Map("office").Mark(3, MapMarkKind.Fork);
+        Assert.AreSame(s.Map("office"), s.FindMap("office"));
+    }
 }
