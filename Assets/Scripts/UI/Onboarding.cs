@@ -58,7 +58,7 @@ public class Onboarding : Singleton<Onboarding>
             return; // already looking, so there is nothing to explain
         }
 
-        ToastManager.GetInstance().Show($"hold {Controls.LookBack} to see which lane");
+        ToastManager.GetInstance().Show($"HOLD {Controls.LookBack}: CHECK WHICH LANE");
     }
 
     private void HintOnProximity()
@@ -76,7 +76,7 @@ public class Onboarding : Singleton<Onboarding>
         }
 
         mirrorHintShown = onlyOncePerSession;
-        ToastManager.GetInstance().Show($"hold {Controls.LookBack} to look back");
+        ToastManager.GetInstance().Show($"HOLD {Controls.LookBack} TO LOOK BEHIND");
     }
 
     private static bool Raised()

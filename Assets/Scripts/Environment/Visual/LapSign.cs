@@ -4,8 +4,8 @@ using UnityEngine;
 // Read live, since a lap is laid before the one in front of it has been called.
 public class LapSign : MonoBehaviour
 {
-    public const string WrongLine = "ANYTHING WRONG    KEEP RUNNING";
-    public const string RightLine = "NOTHING WRONG    LEAVE";
+    public const string WrongLine = "IF ANYTHING IS WRONG    KEEP MOVING";
+    public const string RightLine = "IF NOTHING IS WRONG    EXIT";
 
     [SerializeField] private float numberAt = 2.5f;
     [SerializeField] private float rulesAt = 5.5f;
@@ -84,6 +84,7 @@ public class LapSign : MonoBehaviour
         }
 
         shown = count;
-        number.SetText("{0}", count);
+        // A new string, not SetText's format, so its painted box sees the change and refits.
+        number.text = count.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 }
