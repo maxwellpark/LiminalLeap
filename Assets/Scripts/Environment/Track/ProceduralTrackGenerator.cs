@@ -525,7 +525,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
         }
 
         // Clear of the control signage on the first lap laid.
-        if (pieceInLap == (lap == firstLap ? straightLeadIn : 1))
+        // A fixed corridor puts it in the same place every lap.
+        if (pieceInLap == (lap == firstLap || fixedLaps ? straightLeadIn : 1))
         {
             var sign = piece.GetComponent<LapSign>();
             if (sign == null)
@@ -536,7 +537,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
             sign.Paint(lap, lap == laps.CleanLap);
         }
 
-        lapHash = unchecked(lapHash * 31 + piece.PrefabIndex * 7919 + piece.Ordinal % 9973);
+        lapHash = unchecked(lapHash * 31 + piece.PrefabIndex * 7919 + (piece.Calm ? 1 : 0));
         if (exit)
         {
             piece.EndsLap = true;
