@@ -61,7 +61,7 @@ public class PlaceCard : Singleton<PlaceCard>
         rect.sizeDelta = new Vector2(1400f, 200f);
 
         // A dark plate behind it, as it's shown where the ceiling lights are; fades with the card.
-        var plate = RuntimeUi.CreateFullScreenImage(holder.transform, "Plate", new Color(0f, 0f, 0f, 0.55f));
+        var plate = RuntimeUi.CreateFullScreenImage(holder.transform, "Plate", new Color(0f, 0f, 0f, 0.78f));
         plate.rectTransform.offsetMin = new Vector2(0f, -30f);
         plate.rectTransform.offsetMax = new Vector2(0f, 10f);
 
