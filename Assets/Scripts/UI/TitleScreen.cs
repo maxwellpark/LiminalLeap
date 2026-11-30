@@ -230,6 +230,16 @@ public class TitleScreen : MonoBehaviour
         var canvas = RuntimeUi.CreateCanvas("TitleCanvas", 120);
         var centre = new Vector2(0.5f, 0.5f);
 
+        // Behind the small lines, which sit over the lit floor and read at under 2:1 without it.
+        // First, so it draws under them.
+        var band = RuntimeUi.CreateFullScreenImage(canvas.transform, "Band", new Color(0f, 0f, 0f, 0.6f));
+        var bandRect = band.rectTransform;
+        bandRect.anchorMin = new Vector2(0f, 0.5f);
+        bandRect.anchorMax = new Vector2(1f, 0.5f);
+        bandRect.pivot = new Vector2(0.5f, 0.5f);
+        bandRect.anchoredPosition = new Vector2(0f, -185f);
+        bandRect.sizeDelta = new Vector2(0f, 250f);
+
         var column = new RuntimeUi.Column(canvas.transform, centre, TextAlignmentOptions.Center, 0f, 180f, 1400f, 14f);
 
         column.Add("Title", RuntimeUi.Display, RuntimeUi.Ink, 0.3f, 22f).text = title;
