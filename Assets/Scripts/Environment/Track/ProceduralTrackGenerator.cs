@@ -440,7 +440,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         // Seeded off the ordinal, so the same seed lays out the same corridor. A replay keeps its own.
         if (!laying.Replaying)
         {
-            laying.Seed = runSeed + (fixedLaps ? pieceInLap + 1 : spawned);
+            laying.Seed = runSeed + (fixedLaps ? laying.At + 1 : spawned);
         }
 
         if (piece.Scenery != null)

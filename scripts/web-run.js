@@ -767,20 +767,21 @@ async function pilotLoop(browser, url) {
       if (!(await until(() => Number(document.documentElement.getAttribute("data-forks")) >= 2, 120000))) {
         failures.push("the fork wasn't offered again after the detour");
       }
-      const lapsAfter = await attr("data-laps");
-      console.log(`  laps ${lapsAtLoop} at the loop, ${lapsAfter} back at the fork`);
-      if (lapsAtLoop !== lapsAfter) {
-        failures.push(`the detour counted: laps ${lapsAtLoop} then ${lapsAfter}`);
-      }
-      // Laid as every other lap, once the detour's pieces are left out.
+      console.log(`  laps ${lapsAtLoop} at the loop, ${await attr("data-laps")} back at the fork`);
+      // The looped lap hashes as the clean laps after it, so the detour's pieces were left out.
+      // The pilot loops once in the page's life, so a later lap's fork goes the way on.
       await until(() => {
         const r = document.documentElement;
         return (r.getAttribute("data-lap-layouts") || "").split(",").filter((s) => s).length >= 2 || r.getAttribute("data-copy-target") !== null;
       }, 300000);
       const layouts = (await attr("data-lap-layouts") || "").split(",").filter((s) => s);
-      console.log(`  layouts ${layouts.join(" ")}, loops ${await attr("data-loops")}`);
+      const lastLoops = await attr("data-loops");
+      console.log(`  layouts ${layouts.join(" ")}, loops at the last fork ${lastLoops}`);
       if (layouts.length < 2 || new Set(layouts).size !== 1) {
         failures.push(`the looped lap's layout differs: ${layouts.join(" ")}`);
+      }
+      if (lastLoops !== "0") {
+        failures.push("no clean lap to compare: the pilot looped again");
       }
       if (!(await until(() => document.documentElement.getAttribute("data-copy-target") !== null, 300000))) {
         failures.push(`never got out of the office after the detour: laps ${await attr("data-laps")}`);
