@@ -121,6 +121,11 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Default 2026-11-30 [needs-review]: a test pilot in development builds only, turned on by
+  "pilot" in the page's address: nothing kills the player, and each clean lap's exit is taken.
+  Why: without a licence, nothing else can play laps or leave a place, and left alone the player
+  dies in seconds. Release builds compile it out, and the browser check proves the address does
+  nothing there. To change: `Pilot.cs`, `scripts/check-pilot.sh`.
 - Default 2026-11-26 [needs-review]: the canvas renders at no more than 1.5 device pixels per CSS
   pixel. Why: a high-DPI laptop at 2 renders four times the pixels of 1, with a full-screen
   vignette and the mirror camera on top, and the fog and dim light hide the difference. To
