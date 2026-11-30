@@ -99,8 +99,12 @@ public class ToastManager : Singleton<ToastManager>
     private static TMP_Text BuildLabel()
     {
         var canvas = RuntimeUi.CreateCanvas("ToastCanvas", 100);
-        return RuntimeUi.CreateText(
-            canvas.transform, "ToastText", new Vector2(0.5f, 0.72f), Vector2.zero,
+        var text = RuntimeUi.CreateText(
+            canvas.transform, "ToastText", new Vector2(0.5f, 0.32f), Vector2.zero,
             new Vector2(900f, 120f), 42f, TextAlignmentOptions.Center);
+
+        // Low, over the floor near the player and above the attack prompt: higher up, the ceiling
+        // lights wash it out, outline or not.
+        return RuntimeUi.Style(text, RuntimeUi.Ink, 0.45f, 2f);
     }
 }

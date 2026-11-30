@@ -34,7 +34,7 @@ public class UIManager : Singleton<UIManager>
             BuildHud();
         }
 
-        highScoreText.gameObject.SetActive(gameManager.HighScore > 0);
+        RefreshBest();
         nextScorePop = scorePopEvery;
 
         // No score, speed or multiplier in the story.
@@ -107,12 +107,25 @@ public class UIManager : Singleton<UIManager>
 
     protected override void OnDataUpdated()
     {
-        if (HudVisible && highScoreText != null && gameManager != null && gameManager.HighScore > 0)
+        if (HudVisible && RefreshBest())
         {
-            highScoreText.gameObject.SetActive(true);
-            highScoreText.SetText("BEST {0:0}", gameManager.HighScore);
             highScorePop?.Punch();
         }
+    }
+
+    // From the first frame, not only after a death, and today's best in a daily, as the summary.
+    private bool RefreshBest()
+    {
+        if (highScoreText == null || gameManager == null)
+        {
+            return false;
+        }
+
+        var today = RunMode.Daily ? SaveStore.Data.PeekDaily(RunMode.Day)?.BestScore ?? 0f : 0f;
+        var line = BestLine.Text(RunMode.Daily, gameManager.HighScore, today);
+        highScoreText.gameObject.SetActive(HudVisible && line.Length > 0);
+        highScoreText.SetText(line);
+        return line.Length > 0;
     }
 
     private void BuildHud()
