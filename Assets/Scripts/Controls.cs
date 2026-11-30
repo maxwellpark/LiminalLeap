@@ -28,8 +28,8 @@ public static class Controls
     {
         $"{Steer}    STEER",
         $"{Jump}    JUMP",
-        $"{LookBack}    LOOK BACK",
-        $"{Leave}    LEAVE",
-        $"HOLD {Restart}    RESTART",
+        $"{LookBack}    LOOK BEHIND",
+        $"{Leave}    EXIT",
+        $"HOLD {Restart}    START OVER",
     };
 }
