@@ -121,6 +121,11 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Default 2026-11-30 [needs-review]: map slice 1, a place's laps as one fixed corridor, is built
+  behind `Feature.FixedLaps`, off. With it on, every lap of a place lays the same pieces,
+  scenery seeds and calm stretches, from a seed taken from the place's id, and its exit at the
+  same count; the anomalies are still drawn per lap. Why off: it changes how the story plays,
+  so it waits for a playtest or the owner's word. To change: `Features.DefaultFor`.
 - Default 2026-11-30 [needs-review]: a test pilot in development builds only, turned on by
   "pilot" in the page's address: nothing kills the player, and each clean lap's exit is taken.
   Why: without a licence, nothing else can play laps or leave a place, and left alone the player

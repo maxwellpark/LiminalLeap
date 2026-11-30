@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -667,6 +667,39 @@ async function pilotOffice(browser, url) {
   return failures.length === 0;
 }
 
+// The fixed corridor flag under the pilot: every lap of the office is laid the same, whether it
+// follows a reset or rolls on from the last.
+async function pilotFixed(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (n) => page.evaluate((name) => document.documentElement.getAttribute(name), n);
+  try {
+    await page.goto(url + "?pilot&fixedlaps");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+    // Three laps laid, or out of the office with what it laid.
+    await page.waitForFunction(() => {
+      const r = document.documentElement;
+      return (r.getAttribute("data-lap-layouts") || "").split(",").filter((s) => s).length >= 3 || r.getAttribute("data-copy-target") !== null;
+    }, null, { timeout: 420000, polling: 1000 }).catch(() => {});
+    const layouts = (await attr("data-lap-layouts") || "").split(",").filter((s) => s);
+    console.log(`  layouts ${layouts.join(" ")}, laps ${await attr("data-laps")}`);
+    if (layouts.length < 2) {
+      failures.push(`only ${layouts.length} lap laid`);
+    } else if (new Set(layouts).size !== 1) {
+      failures.push("the laps were laid differently");
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-fixed${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
 (async () => {
   const server = await serve(path.resolve(root));
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
@@ -684,6 +717,7 @@ async function pilotOffice(browser, url) {
   let ok = true;
   if (pilot) {
     ok = await pilotOffice(browser, url);
+    ok = (await pilotFixed(browser, url)) && ok;
     await browser.close();
     server.close();
     console.log(ok ? `web-run: the pilot got out, captures in ${out}` : "web-run: failed");

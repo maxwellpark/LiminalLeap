@@ -11,6 +11,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageTitleMark(int dailyRuns);
     [DllImport("__Internal")] private static extern void PageLapMark();
     [DllImport("__Internal")] private static extern void PagePilotMark();
+    [DllImport("__Internal")] private static extern void PageLapLayoutMark(int hash);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
@@ -82,6 +83,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePilotMark();
+#endif
+    }
+
+    // Each lap's pieces as laid, hashed, so a check can see two laps match.
+    public static void LapLayout(int hash)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageLapLayoutMark(hash);
 #endif
     }
 
