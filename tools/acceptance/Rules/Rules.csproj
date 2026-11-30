@@ -23,5 +23,6 @@
     <Compile Include="../../../Assets/Scripts/DailySeed.cs" Link="DailySeed.cs" />
     <Compile Include="../../../Assets/Scripts/UI/BestLine.cs" Link="BestLine.cs" />
     <Compile Include="../../../Assets/Scripts/MapMarker.cs" Link="MapMarker.cs" />
+    <Compile Include="../../../Assets/Scripts/MapLine.cs" Link="MapLine.cs" />
   </ItemGroup>
 </Project>

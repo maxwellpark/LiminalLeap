@@ -27,6 +27,7 @@
     <Compile Include="../../../Assets/Tests/EditMode/DailyPickTests.cs" Link="DailyPickTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/BestLineTests.cs" Link="BestLineTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/MapMarkerTests.cs" Link="MapMarkerTests.cs" />
+    <Compile Include="../../../Assets/Tests/EditMode/MapLineTests.cs" Link="MapLineTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/GhostTraceTests.cs" Link="GhostTraceTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/VariantStatsTests.cs" Link="VariantStatsTests.cs" />
   </ItemGroup>
