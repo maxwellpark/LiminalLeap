@@ -110,6 +110,7 @@ public static class RuntimeUi
         go.transform.SetParent(parent, false);
 
         var text = go.AddComponent<TextMeshProUGUI>();
+        text.font = Typeface.Ui;
         text.alignment = alignment;
         text.fontSize = fontSize;
         text.raycastTarget = false;
