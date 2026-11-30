@@ -242,7 +242,7 @@ public class TitleScreen : MonoBehaviour
 
         var column = new RuntimeUi.Column(canvas.transform, centre, TextAlignmentOptions.Center, 0f, 180f, 1400f, 14f);
 
-        column.Add("Title", RuntimeUi.Display, RuntimeUi.Ink, 0.3f, 22f).text = title;
+        column.Add("Title", RuntimeUi.Display, RuntimeUi.Ink, 0.12f, 22f).text = title; // thin, or the condensed strokes read hollow
         column.Add("Subtitle", RuntimeUi.Body, RuntimeUi.Muted, 0.15f, 14f).text = subtitle;
         column.Space(90f);
 
