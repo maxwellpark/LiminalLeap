@@ -104,6 +104,6 @@ public class ToastManager : Singleton<ToastManager>
             new Vector2(900f, 120f), 42f, TextAlignmentOptions.Center);
 
         // Drawn where the ceiling lights are, so it needs the outline more than any other text.
-        return RuntimeUi.Style(text, RuntimeUi.Ink, 0.3f, 2f);
+        return RuntimeUi.Style(text, RuntimeUi.Ink, 0.45f, 2f);
     }
 }
