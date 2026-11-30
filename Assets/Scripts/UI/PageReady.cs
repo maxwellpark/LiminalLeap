@@ -10,6 +10,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageRunMark(string mode, string place);
     [DllImport("__Internal")] private static extern void PageTitleMark(int dailyRuns);
     [DllImport("__Internal")] private static extern void PageLapMark();
+    [DllImport("__Internal")] private static extern void PagePilotMark();
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
@@ -73,6 +74,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PageOptionsMark(reducedFlashing ? 1 : 0, muted ? 1 : 0);
+#endif
+    }
+
+    // Only ever called in a development build; see Pilot.
+    public static void PilotOn()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PagePilotMark();
 #endif
     }
 
