@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-story"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-loop", "pilot-story"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -717,6 +717,12 @@ async function pilotFixed(browser, url) {
     if (!(marks >= 2)) {
       failures.push(`the map gained ${marks} marks on a fixed corridor`);
     }
+    // Each lap has its fork, and the pilot takes the way on.
+    const forks = Number(await attr("data-forks"));
+    console.log(`  forks ${forks}, loops ${await attr("data-loops")}`);
+    if (!(forks >= 1) || (await attr("data-loops")) !== "0") {
+      failures.push(`forks ${forks}, loops ${await attr("data-loops")}: the way on wasn't taken`);
+    }
     // And the summary, once out of the office.
     const summary = await page
       .waitForFunction(() => {
@@ -734,6 +740,57 @@ async function pilotFixed(browser, url) {
   }
   await context.close();
   console.log(`${failures.length ? "FAIL" : "ok  "} pilot-fixed${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
+// A fixed corridor's looping door, taken once: the detour lays the stretch before the fork again
+// and offers the fork again, and counts for nothing, so the lap is still the lap.
+async function pilotLoop(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (n) => page.evaluate((name) => document.documentElement.getAttribute(name), n);
+  const until = (test, timeout) => page.waitForFunction(test, null, { timeout, polling: 250 }).then(() => true, () => false);
+  try {
+    await page.goto(url + "?pilot&fixedlaps&loopdoor");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+
+    if (!(await until(() => document.documentElement.getAttribute("data-loops") === "1", 300000))) {
+      failures.push(`never took the looping door: forks ${await attr("data-forks")}`);
+    } else {
+      const lapsAtLoop = await attr("data-laps");
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: path.join(out, "pilot-loop.png") });
+      if (!(await until(() => Number(document.documentElement.getAttribute("data-forks")) >= 2, 120000))) {
+        failures.push("the fork wasn't offered again after the detour");
+      }
+      const lapsAfter = await attr("data-laps");
+      console.log(`  laps ${lapsAtLoop} at the loop, ${lapsAfter} back at the fork`);
+      if (lapsAtLoop !== lapsAfter) {
+        failures.push(`the detour counted: laps ${lapsAtLoop} then ${lapsAfter}`);
+      }
+      // Laid as every other lap, once the detour's pieces are left out.
+      await until(() => {
+        const r = document.documentElement;
+        return (r.getAttribute("data-lap-layouts") || "").split(",").filter((s) => s).length >= 2 || r.getAttribute("data-copy-target") !== null;
+      }, 300000);
+      const layouts = (await attr("data-lap-layouts") || "").split(",").filter((s) => s);
+      console.log(`  layouts ${layouts.join(" ")}, loops ${await attr("data-loops")}`);
+      if (layouts.length < 2 || new Set(layouts).size !== 1) {
+        failures.push(`the looped lap's layout differs: ${layouts.join(" ")}`);
+      }
+      if (!(await until(() => document.documentElement.getAttribute("data-copy-target") !== null, 300000))) {
+        failures.push(`never got out of the office after the detour: laps ${await attr("data-laps")}`);
+      }
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-loop${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
   return failures.length === 0;
 }
 
@@ -822,7 +879,7 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-story": pilotStory };
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-loop": pilotLoop, "pilot-story": pilotStory };
     for (const name of Object.keys(runs)) {
       if (!only || only === name) {
         ok = (await runs[name](browser, url)) && ok;

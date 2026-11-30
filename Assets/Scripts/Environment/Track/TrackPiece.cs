@@ -22,6 +22,7 @@ public class TrackPiece : MonoBehaviour
 
     // Built by the generator the first time this piece is a fork, then toggled.
     public GameObject ForkWall { get; set; }
+    public bool IsFork => ForkWall != null && ForkWall.activeSelf;
 
     // Which prefab this came from, so the pool hands back the same kind of piece.
     public int PrefabIndex { get; set; } = -1;
