@@ -8,17 +8,6 @@ Buildable now and checked in a browser build, top down (specified 2026-11-30). T
 (`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
 slices are checkable without the licence.
 
-1. **Detour forks in a place's lap (map slice 2), behind the fixed corridor's flag.** One fork per
-   lap at a fixed position outside every possible anomaly stretch; one door goes on to the exit,
-   the other replays the last stretch and doesn't count toward the lap (the arcade's
-   `LoopRule`/`TrackMemory` loop, kept out of the call).
-   - Check: the pilot takes the onward door on clean laps and still gets out; a second pilot run
-     told to take the looping door (`?pilot&fixedlaps&loopdoor`) sees `data-laps` unchanged
-     across the loop and its lap hash unchanged after it; the fork's position never overlaps
-     `LapRule.StretchStart` for any lap (a .NET test over many seeds).
-   - Touches: `ProceduralTrackGenerator` (lay the fork in fixed mode), `Pilot` (which door),
-     `LapRule` or a pure helper for the safe position.
-
 Then, needing the owner or the licence:
 
 - Turn the fixed corridor on for players (a playtest, or the owner's word; see Blocked on owner).
@@ -63,7 +52,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
   build's decompression fallback unzips it in script instead. Worth one measured push.
 
 - The fixed corridor (`Feature.FixedLaps`) is built and checked but off: every lap of a place the
-  same pieces, as in Exit 8. Turn it on for players now, or after a playtest?
+  same pieces, as in Exit 8, now with its map marks, the plan on the card and summary, and a
+  detour fork each lap. Turn it on for players now, or after a playtest?
 - The daily turns over at UTC midnight, which is a US player's afternoon, and their share line
   then shows tomorrow's date. UTC for everyone (one daily worldwide), or local midnight?
 
@@ -88,6 +78,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-11-30: with the fixed corridor on, each lap of a story place has a fork past every anomaly;
+  its looping door replays the stretch before it without counting (`max/detour-forks`).
 - 2026-11-30: a place's summary and its card on arrival draw what runs there have marked of its
   plan, one cell per piece (`max/map-line`).
 - 2026-11-30: running a fixed corridor's lap marks the place's map: its floor, landmarks and the
