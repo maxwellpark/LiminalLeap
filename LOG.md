@@ -103,3 +103,14 @@ pursuer's lane scan from live hazards, every Unity suite) or the owner (the itch
 the splash screen, the daily's midnight, the office's generated props). Defaults taken this
 session are in docs/DIRECTION.md, each marked needs-review.
 
+## 2026-11-30
+
+- max-kit 0.29: cloud sessions now commit as the owner, unsigned, and each cloud branch is
+  re-signed at home before it merges, so this session opened PRs (#133 to #137) and merged none.
+  Commits from before 0.29 carry Claude as committer; removing that is a master rewrite at home.
+- A fourth audit found: calls told apart only by hue, a silent end to the story, no build stamp
+  (a push could be labelled with the wrong commit), title lines under 2:1, toasts in the lights,
+  a blank or mismatched HUD best, and stale controls in ITCH.md. All fixed in #134 to #136, each
+  built and checked in a browser; the title's contrast now measures 4.8 to 5.0.
+- Ready stays empty: the rest needs the Unity licence or the owner.
+
