@@ -177,6 +177,9 @@ async function scenario(browser, url, name, { key, day, expect, click }) {
     await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(out, name + "-title.png") });
+    if (!/^[0-9a-f]{7,}(-dirty)?(-dev)?$/.test(await page.evaluate(() => document.documentElement.getAttribute("data-build") || ""))) {
+      failures.push("the page carries no build stamp");
+    }
     if (await page.evaluate(() => document.documentElement.getAttribute("data-run")) !== "title") {
       failures.push("the title didn't mark the page");
     }

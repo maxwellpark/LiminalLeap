@@ -24,11 +24,19 @@ DEV=""
 
 mkdir -p "$PROJECT/Build"
 
-# The generator rewrites Build Settings to list only what it made, and a dev build writes its
-# exception setting into the player settings; put both tracked files back however the build ends.
-KEPT="$(mktemp -d)"
-cp "$PROJECT/ProjectSettings/EditorBuildSettings.asset" "$PROJECT/ProjectSettings/ProjectSettings.asset" "$KEPT/"
-trap 'cp "$KEPT/EditorBuildSettings.asset" "$KEPT/ProjectSettings.asset" "$PROJECT/ProjectSettings/"; rm -rf "$KEPT"' EXIT
+# What's being built, read before generation touches the tree, so a push and a playtest report
+# can name the commit. A dev build or uncommitted changes say so.
+STAMP="$(git -C "$PROJECT" rev-parse --short HEAD)"
+# Untracked files count: a new script or asset is built whether committed or not.
+[ -z "$(git -C "$PROJECT" status --porcelain -- Assets Packages ProjectSettings)" ] || STAMP="$STAMP-dirty"
+[ -n "$DEV" ] && STAMP="$STAMP-dev"
+
+# The generator rewrites Build Settings to list only what it made, which with one scene differs
+# from the tracked list; put the tracked file back however the build ends.
+SETTINGS="$PROJECT/ProjectSettings/EditorBuildSettings.asset"
+SETTINGS_KEPT="$(mktemp)"
+cp "$SETTINGS" "$SETTINGS_KEPT"
+trap 'cp "$SETTINGS_KEPT" "$SETTINGS"; rm -f "$SETTINGS_KEPT"' EXIT
 
 # The generated scenes aren't committed, and the build lists them. One, since the title always
 # loads the first (TitleScreen's pickRandom is off); check.sh --full still makes three to test.
@@ -50,6 +58,12 @@ echo "Building WebGL to $OUT (log: $LOG)"
   -logFile "$LOG" -accept-apiupdate
 
 grep -E "BUILD (OK|FAILED|START)" "$LOG" || true
+
+[ -f "$OUT/index.html" ] || { echo "No index.html in $OUT, see $LOG"; exit 1; }
+sed -e "s|<html lang=\"en\">|<html lang=\"en\" data-build=\"$STAMP\">|" "$OUT/index.html" > "$OUT/index.html.next"
+mv "$OUT/index.html.next" "$OUT/index.html"
+grep -q "data-build=\"$STAMP\"" "$OUT/index.html" || { echo "Couldn't stamp $OUT/index.html"; exit 1; }
+echo "Stamped $STAMP"
 
 # Measures the shipped folder; dev builds carry debug data, so only release is held to it.
 BUDGET_MB="${WEB_BUDGET_MB:-25}"

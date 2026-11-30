@@ -14,6 +14,7 @@ public static class WorldSign
         go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
         var label = go.AddComponent<TextMeshPro>();
+        label.font = Typeface.Sign;
         label.text = text;
         label.fontSize = size;
         label.alignment = TextAlignmentOptions.Center;
@@ -24,6 +25,7 @@ public static class WorldSign
         var rect = label.rectTransform;
         rect.sizeDelta = new Vector2(14f, 3f);
 
+        go.AddComponent<SignBox>();
         return label;
     }
 }

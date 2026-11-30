@@ -17,8 +17,13 @@ public static class ShareLine
     public const string Door = "\U0001F6AA";     // got out
     public const string Eye = "\U0001F441";      // got caught
     public const string Dot = " \u00B7 ";
+    // Told apart by brightness, not hue, so a colour-blind player reads them too.
     public const string RightCall = "\U0001F7E9";  // green: a lap called right
-    public const string WrongCall = "\U0001F7E5";  // red: a lap called wrong
+    public const string WrongCall = "\u2B1B";      // black: a lap called wrong
+
+    // In the summary, right is filled and wrong is hollow, so colour isn't the only difference.
+    public const char RightGlyph = '\u25A0';
+    public const char WrongGlyph = '\u25A1';
 
     // Kept is false when dying cost the score, so the line never claims it.
     public static string For(string day, string place, RunOutcome outcome, float distance, float score, bool kept,
@@ -85,12 +90,20 @@ public static class ShareLine
         return $"Liminal Leap{Dot}{place}\n{strip}\nout after {laps}{Dot}{right} right, {calls.Count - right} wrong\n{Link}";
     }
 
+    // Under the summary of the last place, which otherwise reads like any other, and then the
+    // title sends the player back to the first.
+    public static string StoryOver(bool lastPlace, string firstPlace)
+    {
+        return lastPlace ? $"LAST PLACE VISITED \u00B7 THE STORY STARTS AGAIN IN {firstPlace.ToUpperInvariant()}" : string.Empty;
+    }
+
     public static string PlacePreview(IReadOnlyList<bool> calls)
     {
         var preview = new StringBuilder();
         for (var i = 0; i < Math.Min(calls.Count, MaxBlocks); i++)
         {
-            preview.Append("<color=").Append(calls[i] ? "#57AB5A" : Colour(StretchMark.Dodged)).Append(">\u25A1</color>");
+            preview.Append("<color=").Append(calls[i] ? "#57AB5A" : Colour(StretchMark.Dodged)).Append('>')
+                .Append(calls[i] ? RightGlyph : WrongGlyph).Append("</color>");
         }
 
         if (calls.Count > MaxBlocks)
