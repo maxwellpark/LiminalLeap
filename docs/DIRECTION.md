@@ -121,6 +121,11 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Default 2026-11-30 [needs-review]: a test pilot in development builds only, turned on by
+  "pilot" in the page's address: nothing kills the player, and each clean lap's exit is taken.
+  Why: without a licence, nothing else can play laps or leave a place, and left alone the player
+  dies in seconds. Release builds compile it out, and the browser check proves the address does
+  nothing there. To change: `Pilot.cs`, `scripts/check-pilot.sh`.
 - Decided 2026-11-30: the UI and the world's signs are set in a wayfinding face, Barlow Condensed
   (SIL Open Font License, `Assets/Fonts`), and the copy speaks as the building does, in cold
   notices: "PLEASE KEEP MOVING", "IF ANYTHING IS WRONG    KEEP MOVING", "VISIT ENDED", "YOU HAVE

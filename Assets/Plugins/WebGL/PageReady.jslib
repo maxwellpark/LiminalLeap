@@ -44,6 +44,10 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-muted", String(muted));
   },
 
+  PagePilotMark: function () {
+    document.documentElement.setAttribute("data-pilot", "1");
+  },
+
   PageLapMark: function () {
     var root = document.documentElement;
     root.setAttribute("data-laps", String((parseInt(root.getAttribute("data-laps") || "0", 10)) + 1));
