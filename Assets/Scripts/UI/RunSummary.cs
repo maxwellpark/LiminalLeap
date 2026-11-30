@@ -85,7 +85,13 @@ public class RunSummary : Singleton<RunSummary>
 
         headline.text = $"YOU HAVE LEFT {place.Short.ToUpperInvariant()}";
         headline.color = RuntimeUi.Accent;
-        score.text = string.Empty;
+        // A place has no score, so its row holds what the runs there have marked of its plan.
+        var plan = MapLine.Shown(SaveStore.Data.FindMap(place.Id), place.Length);
+        score.text = plan.Length > 0 ? "<size=26>" + plan : string.Empty;
+        if (plan.Length > 0)
+        {
+            PageReady.PlanShown(2);
+        }
         detail.text = $"{(calls.Count == 1 ? "1 LAP" : $"{calls.Count} LAPS")}     {right} CORRECT     {calls.Count - right} WRONG";
         strip.text = ShareLine.PlacePreview(calls);
 

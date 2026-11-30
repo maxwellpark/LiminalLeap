@@ -52,4 +52,21 @@ public class MapLineTests
         map.Mark(4, MapMarkKind.Landmark, 1);
         Assert.IsTrue(MapLine.HasAnything(map));
     }
+
+    [Test]
+    public void NothingIsShownUntilARunMarksSomething()
+    {
+        Assert.AreEqual(string.Empty, MapLine.Shown(null, 30));
+        Assert.AreEqual(string.Empty, MapLine.Shown(new PlaceMap { Id = "office" }, 30));
+    }
+
+    [Test]
+    public void AShownLineIsTheMapInEvenCells()
+    {
+        var map = new PlaceMap { Id = "office" };
+        map.Mark(4, MapMarkKind.Landmark, 1);
+        var shown = MapLine.Shown(map, 30);
+        StringAssert.StartsWith("<mspace=", shown);
+        Assert.AreEqual(Cells(MapLine.Render(map, 30)), Cells(shown));
+    }
 }

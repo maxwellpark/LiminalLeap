@@ -28,6 +28,13 @@ public static class MapLine
         return line.ToString();
     }
 
+    // The line as shown, in even cells so the plan reads as one, or nothing before a run has marked
+    // anything.
+    public static string Shown(PlaceMap map, int length)
+    {
+        return HasAnything(map) ? "<mspace=0.62em>" + Render(map, length) + "</mspace>" : string.Empty;
+    }
+
     // Nothing worth drawing until a run has marked something.
     public static bool HasAnything(PlaceMap map)
     {

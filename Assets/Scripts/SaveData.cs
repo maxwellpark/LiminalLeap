@@ -224,6 +224,25 @@ public class SaveData
         }
     }
 
+    // The place's map if a run has made one, without making one: for showing it.
+    public PlaceMap FindMap(string id)
+    {
+        if (Maps == null)
+        {
+            return null;
+        }
+
+        for (var i = 0; i < Maps.Count; i++)
+        {
+            if (Maps[i].Id == id)
+            {
+                return Maps[i];
+            }
+        }
+
+        return null;
+    }
+
     public PlaceMap Map(string id)
     {
         EnsureFields();
