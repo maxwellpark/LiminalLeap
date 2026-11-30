@@ -34,6 +34,7 @@ public class TitleScreen : MonoBehaviour
         MoodLighting.GetInstance();
         AudioManager.GetInstance();
         ScreenFade.GetInstance();
+        ScreenGrain.GetInstance();
 
         BuildUi();
 
