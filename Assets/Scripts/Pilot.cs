@@ -8,6 +8,7 @@ public static class Pilot
 #if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
     private static int on = -1;
     private static bool loopDoor;
+    private static bool looped;
 #endif
 
     public static bool On
@@ -43,15 +44,22 @@ public static class Pilot
     }
 
     // The door to steer for at a fork: on, or the looping one the first time when asked to.
+    // Once in the page's life, not once a lap, so the laps after it are a clean comparison.
     public static int Door(int loopingDoor, int loopsTaken)
     {
 #if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
-        if (loopDoor && loopsTaken == 0)
+        if (loopDoor && (!looped || loopsTaken > 0))
         {
-            return loopingDoor;
+            looped |= loopsTaken > 0;
+            return loopsTaken > 0 ? OtherDoor(loopingDoor) : loopingDoor;
         }
 #endif
-        return loopingDoor == LoopRule.LeftDoor ? LoopRule.RightDoor : LoopRule.LeftDoor;
+        return OtherDoor(loopingDoor);
+    }
+
+    private static int OtherDoor(int door)
+    {
+        return door == LoopRule.LeftDoor ? LoopRule.RightDoor : LoopRule.LeftDoor;
     }
 
     // Right where a player who reads the lap right would be: at the exit when nothing's wrong.
