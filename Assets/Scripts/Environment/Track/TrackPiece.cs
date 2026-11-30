@@ -13,6 +13,11 @@ public class TrackPiece : MonoBehaviour
     public int Lap { get; set; }
     public bool EndsLap { get; set; }
     public AnomalyKind Anomaly { get; set; }
+
+    // Which of the place's props stands here, or -1, and whether this lap is a fixed corridor's,
+    // where a position means the same place every lap, so the map can record it.
+    public int Landmark { get; private set; } = -1;
+    public bool InFixedLap { get; set; }
     public int Ordinal { get; set; }
 
     // Built by the generator the first time this piece is a fork, then toggled.
@@ -216,6 +221,8 @@ public class TrackPiece : MonoBehaviour
             stood.SetActive(false);
         }
 
+        Landmark = -1;
+
         if (props == null || props.Length == 0)
         {
             return;
@@ -227,11 +234,14 @@ public class TrackPiece : MonoBehaviour
             return;
         }
 
-        var prefab = props[(int)(roll / 100 % (uint)props.Length)];
+        var which = (int)(roll / 100 % (uint)props.Length);
+        var prefab = props[which];
         if (prefab == null)
         {
             return;
         }
+
+        Landmark = which;
 
         if (!propsStood.TryGetValue(prefab, out var prop))
         {

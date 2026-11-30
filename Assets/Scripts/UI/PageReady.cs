@@ -12,6 +12,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageLapMark();
     [DllImport("__Internal")] private static extern void PagePilotMark();
     [DllImport("__Internal")] private static extern void PageLapLayoutMark(int hash);
+    [DllImport("__Internal")] private static extern void PageMapMarksMark(int count);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
@@ -83,6 +84,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePilotMark();
+#endif
+    }
+
+    // How many marks the place's map holds, as a run adds them.
+    public static void MapMarks(int count)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageMapMarksMark(count);
 #endif
     }
 
