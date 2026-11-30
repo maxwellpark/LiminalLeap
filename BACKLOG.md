@@ -8,25 +8,14 @@ Buildable now and checked in a browser build, top down (specified 2026-11-30). T
 (`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
 slices are checkable without the licence.
 
-1. **Mark the map during a run (map slice 3).** With the fixed corridor on, each lap records into
-   the place's `PlaceMap`: the floor at the lap's start, each landmark prop by its position in
-   the lap, and each anomaly the player runs through. Off the fixed corridor nothing is marked,
-   since positions there mean nothing next lap.
-   - Moves: the map (#61); no GOAL line directly.
-   - Check, test first: a pure `MapMarker` under .NET turns a lap's laid pieces (position, prop,
-     anomaly, passed or not) into marks, and records an anomaly only once passed. In the browser,
-     `pilot-fixed` also reads a `data-map-marks` count that grows after the first lap and holds
-     after a reload (the save).
-   - Touches: `ProceduralTrackGenerator` (hand each laid piece's facts to the marker), `PlaceArt`
-     (report the prop a piece stood), `PlaceMap`, a page mark.
-2. **Draw the map between runs (map slice 4).** The place's summary and its title card show the
+1. **Draw the map between runs (map slice 4).** The place's summary and its title card show the
    lap as one line of the floor plan: a mark per known position (landmark, anomaly seen, a fork
    once slice 2 exists), with unknown stretches blank.
    - Check, test first: a pure `MapLine.Render(map, length)` under .NET gives rich text, with tests
      for an empty map, a full one and overlapping marks at one position. A pilot capture of the
      office's summary shows the line.
    - Touches: `RunSummary.ShowPlace`, `PlaceCard`, a new pure `MapLine`.
-3. **Detour forks in a place's lap (map slice 2), behind the fixed corridor's flag.** One fork per
+2. **Detour forks in a place's lap (map slice 2), behind the fixed corridor's flag.** One fork per
    lap at a fixed position outside every possible anomaly stretch; one door goes on to the exit,
    the other replays the last stretch and doesn't count toward the lap (the arcade's
    `LoopRule`/`TrackMemory` loop, kept out of the call).
@@ -48,7 +37,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 1. The office's 3 to 5 props, generated and committed by following `docs/ART.md`. On the
    owner's machine, since image-to-3D needs a GPU. Its textures are done, as are the school's
    and the house's.
-2. The props as map landmarks, once the map is marked during runs (Ready 1).
+2. The props as map landmarks, once the map is marked during runs (done; they mark as landmarks now).
 
 ## Blocked on owner
 
@@ -106,6 +95,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-11-30: running a fixed corridor's lap marks the place's map: its floor, landmarks and the
+  anomalies run through (`max/map-marks`).
 - 2026-11-30: the test pilot plays the whole story in a browser: out of the office, the school
   and the house, every call right, no death, each place's line copied (`max/pilot-story`).
 - 2026-11-30, merged: the cloud authorship note (#133); calls told
