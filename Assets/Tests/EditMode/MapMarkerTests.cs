@@ -52,4 +52,13 @@ public class MapMarkerTests
         MapMarker.Passed(map, 9, Floor.Boards, -1, AnomalyKind.WrongLight);
         Assert.AreEqual(1, MapMarker.Passed(map, 9, Floor.Boards, -1, AnomalyKind.HangingPillars));
     }
+
+    [Test]
+    public void AForkIsMarkedWhereItStands()
+    {
+        var map = new PlaceMap { Id = "office" };
+        Assert.AreEqual(1, MapMarker.Passed(map, 28, Floor.Carpet, -1, AnomalyKind.None, fork: true));
+        Assert.IsTrue(map.Has(28, MapMarkKind.Fork));
+        Assert.AreEqual(0, MapMarker.Passed(map, 28, Floor.Carpet, -1, AnomalyKind.None, fork: true), "once");
+    }
 }

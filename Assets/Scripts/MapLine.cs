@@ -8,11 +8,13 @@ public static class MapLine
     public const char Unknown = '·';
     public const char Landmark = '▲';
     public const char Anomaly = '×';
+    public const char Fork = '○';
     public const char Exit = '■';
 
     public const string UnknownColour = "#4A505A";
     public const string LandmarkColour = "#C9CED6";
     public const string AnomalyColour = "#E5534B";
+    public const string ForkColour = "#E8C547";
     public const string ExitColour = "#6FB7C9";
 
     // Length is the lap's pieces before its exit, as Place.Length.
@@ -38,10 +40,11 @@ public static class MapLine
     // Nothing worth drawing until a run has marked something.
     public static bool HasAnything(PlaceMap map)
     {
-        return map != null && (map.Count(MapMarkKind.Landmark) > 0 || map.Count(MapMarkKind.Anomaly) > 0);
+        return map != null && (map.Count(MapMarkKind.Landmark) > 0 || map.Count(MapMarkKind.Anomaly) > 0
+            || map.Count(MapMarkKind.Fork) > 0);
     }
 
-    // An anomaly seen there says more than the landmark that stands there.
+    // An anomaly seen there says more than a fork, and a fork more than the landmark there.
     private static (char, string) Cell(PlaceMap map, int at, int length)
     {
         if (at == length)
@@ -56,6 +59,14 @@ public static class MapLine
                 if (map.Marks[i].At == at && map.Marks[i].Kind == MapMarkKind.Anomaly)
                 {
                     return (Anomaly, AnomalyColour);
+                }
+            }
+
+            for (var i = 0; i < map.Marks.Count; i++)
+            {
+                if (map.Marks[i].At == at && map.Marks[i].Kind == MapMarkKind.Fork)
+                {
+                    return (Fork, ForkColour);
                 }
             }
 
