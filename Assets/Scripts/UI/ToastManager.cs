@@ -105,6 +105,6 @@ public class ToastManager : Singleton<ToastManager>
 
         // Low, over the floor near the player and above the attack prompt: higher up, the ceiling
         // lights wash it out, outline or not.
-        return RuntimeUi.Style(text, RuntimeUi.Ink, 0.45f, 2f);
+        return RuntimeUi.Style(text, RuntimeUi.Ink, 0.2f, 3f);
     }
 }

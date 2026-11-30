@@ -191,6 +191,6 @@ public class ShareLineTests
     public void OnlyTheLastPlaceSaysTheStoryIsOver()
     {
         Assert.IsEmpty(ShareLine.StoryOver(false, "the office"));
-        StringAssert.Contains("starts again in the office", ShareLine.StoryOver(true, "the office"));
+        StringAssert.Contains("STARTS AGAIN IN THE OFFICE", ShareLine.StoryOver(true, "the office"));
     }
 }

@@ -28,7 +28,7 @@ public class RunSummary : Singleton<RunSummary>
     private static readonly Color CopyRest = new(1f, 1f, 1f, 0.08f);
     private static readonly Color CopyHover = new(0.45f, 0.86f, 0.95f, 0.3f);
 
-    private const string RunAgain = "press SPACE to run again";
+    private const string RunAgain = "PRESS SPACE TO RE-ENTER";
 
     private float visibleAt = -1f;
     private float alpha;
@@ -83,10 +83,10 @@ public class RunSummary : Singleton<RunSummary>
             right += calls[i] ? 1 : 0;
         }
 
-        headline.text = $"OUT OF {place.Short.ToUpperInvariant()}";
+        headline.text = $"YOU HAVE LEFT {place.Short.ToUpperInvariant()}";
         headline.color = RuntimeUi.Accent;
         score.text = string.Empty;
-        detail.text = $"{(calls.Count == 1 ? "1 lap" : $"{calls.Count} laps")}     {right} right     {calls.Count - right} wrong";
+        detail.text = $"{(calls.Count == 1 ? "1 LAP" : $"{calls.Count} LAPS")}     {right} CORRECT     {calls.Count - right} WRONG";
         strip.text = ShareLine.PlacePreview(calls);
 
         // A place has no best to show, and its one-line row is free for the end of the story.
@@ -95,9 +95,9 @@ public class RunSummary : Singleton<RunSummary>
         Share = ShareLine.ForPlace(place.Short, calls);
         Copied = false;
         ShareClipboard.Arm(Share);
-        copyLabel.text = "COPY RESULT";
+        copyLabel.text = "COPY RECORD";
         copyTarget = default;
-        prompt.text = "press SPACE to go on";
+        prompt.text = "PRESS SPACE TO CONTINUE";
 
         visibleAt = -1f;
         WaitingForInput = true;
@@ -171,9 +171,9 @@ public class RunSummary : Singleton<RunSummary>
 
         headline.text = evt.Outcome switch
         {
-            RunOutcome.Banked => "BANKED",
-            RunOutcome.Completed => "TRACK COMPLETE",
-            _ => "CAUGHT",
+            RunOutcome.Banked => "YOU LEFT",
+            RunOutcome.Completed => "ROUTE COMPLETE",
+            _ => "VISIT ENDED",
         };
 
         headline.color = kept ? RuntimeUi.Accent : new Color(1f, 0.45f, 0.4f);
@@ -182,8 +182,8 @@ public class RunSummary : Singleton<RunSummary>
 
         // Say what walking past the exit cost.
         detail.text = kept
-            ? $"{evt.DistanceCovered:N0} m"
-            : $"{evt.DistanceCovered:N0} m     lost {run:N0}";
+            ? $"{evt.DistanceCovered:N0} M"
+            : $"{evt.DistanceCovered:N0} M     LOST {run:N0}";
 
         // A daily is measured against today's best.
         var daily = RunMode.Daily && !string.IsNullOrEmpty(RunMode.Day);
@@ -192,8 +192,8 @@ public class RunSummary : Singleton<RunSummary>
 
         headline.text += daily ? "   DAILY" : string.Empty;
         best.text = beaten
-            ? (daily ? "BEST TODAY" : "NEW BEST")
-            : $"{(daily ? "today" : "best")}  {record:N0}";
+            ? (daily ? "TODAY'S RECORD" : "NEW RECORD")
+            : $"{(daily ? "TODAY'S RECORD" : "RECORD")}   {record:N0}";
         best.color = beaten ? RuntimeUi.Accent : RuntimeUi.Muted;
 
         Share = daily
@@ -209,7 +209,7 @@ public class RunSummary : Singleton<RunSummary>
 
         prompt.text = RunAgain;
         strip.text = Share != null ? ShareLine.Preview(evt.DistanceCovered, PlayerTrackMovement.Strip.Marks) : string.Empty;
-        copyLabel.text = "COPY RESULT";
+        copyLabel.text = "COPY RECORD";
         copyTarget = default;
 
         visibleAt = -1f;

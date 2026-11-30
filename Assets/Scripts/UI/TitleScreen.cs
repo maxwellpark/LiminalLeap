@@ -14,7 +14,7 @@ public class TitleScreen : MonoBehaviour
 
     [Header("Presentation")]
     [SerializeField] private string title = "LIMINAL LEAP";
-    [SerializeField] private string subtitle = "keep running";
+    [SerializeField] private string subtitle = "PLEASE KEEP MOVING";
     // Controls come from Controls.Summary, not the scene.
     [SerializeField] private float driftSpeed = 1.6f;
     [SerializeField] private float startDelay = 0.6f;
@@ -214,15 +214,15 @@ public class TitleScreen : MonoBehaviour
         var place = Places.ForDaily(DailySeed.Today()).Name;
 
         return record != null && record.Runs > 0
-            ? $"{Controls.Daily}   today's run  {place}      your best  {record.BestScore:N0}"
-            : $"{Controls.Daily}   today's run  {place}";
+            ? $"{Controls.Daily}   TODAY'S ROUTE   {place.ToUpperInvariant()}      YOUR RECORD   {record.BestScore:N0}"
+            : $"{Controls.Daily}   TODAY'S ROUTE   {place.ToUpperInvariant()}";
     }
 
     // Where the story picks up.
     private static string StoryLine()
     {
         var place = Places.Story[Mathf.Clamp(SaveStore.Data.StoryPlace, 0, Places.Story.Length - 1)];
-        return SaveStore.Data.StoryPlace > 0 ? $"continue from  {place.Name}" : place.Name;
+        return SaveStore.Data.StoryPlace > 0 ? $"CONTINUE   \u00B7   {place.Name.ToUpperInvariant()}" : place.Name.ToUpperInvariant();
     }
 
     private void BuildUi()
@@ -237,12 +237,12 @@ public class TitleScreen : MonoBehaviour
         bandRect.anchorMin = new Vector2(0f, 0.5f);
         bandRect.anchorMax = new Vector2(1f, 0.5f);
         bandRect.pivot = new Vector2(0.5f, 0.5f);
-        bandRect.anchoredPosition = new Vector2(0f, -215f);
-        bandRect.sizeDelta = new Vector2(0f, 340f);
+        bandRect.anchoredPosition = new Vector2(0f, -152f);
+        bandRect.sizeDelta = new Vector2(0f, 464f);
 
         var column = new RuntimeUi.Column(canvas.transform, centre, TextAlignmentOptions.Center, 0f, 180f, 1400f, 14f);
 
-        column.Add("Title", RuntimeUi.Display, RuntimeUi.Ink, 0.3f, 22f).text = title;
+        column.Add("Title", RuntimeUi.Display, RuntimeUi.Ink, 0.12f, 22f).text = title; // thin, or the condensed strokes read hollow
         column.Add("Subtitle", RuntimeUi.Body, RuntimeUi.Muted, 0.15f, 14f).text = subtitle;
         column.Space(90f);
 
@@ -252,7 +252,7 @@ public class TitleScreen : MonoBehaviour
         column.Space(40f);
 
         prompt = column.Add("Prompt", RuntimeUi.Caption, RuntimeUi.Accent, 0.15f, 10f);
-        prompt.text = "press any key";
+        prompt.text = "PRESS ANY KEY TO ENTER";
         column.Add("Story", RuntimeUi.Caption, RuntimeUi.Muted, 0.15f, 8f).text = StoryLine();
 
         column.Space(26f);
