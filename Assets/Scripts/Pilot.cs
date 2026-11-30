@@ -16,7 +16,10 @@ public static class Pilot
 #if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
             if (on < 0)
             {
-                on = Application.absoluteURL.Contains("pilot") ? 1 : 0;
+                // In the query only, so a path or a page name with the word in it can't.
+                var url = Application.absoluteURL;
+                var query = url.IndexOf('?');
+                on = query >= 0 && url.Substring(query).Contains("pilot") ? 1 : 0;
                 if (on == 1)
                 {
                     PageReady.PilotOn();
