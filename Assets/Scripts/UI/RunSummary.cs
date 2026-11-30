@@ -88,7 +88,9 @@ public class RunSummary : Singleton<RunSummary>
         score.text = string.Empty;
         detail.text = $"{(calls.Count == 1 ? "1 lap" : $"{calls.Count} laps")}     {right} right     {calls.Count - right} wrong";
         strip.text = ShareLine.PlacePreview(calls);
-        best.text = string.Empty;
+
+        // A place has no best to show, and its one-line row is free for the end of the story.
+        best.text = ShareLine.StoryOver(Places.Next(place) == null, Places.Story[0].Short);
 
         Share = ShareLine.ForPlace(place.Short, calls);
         Copied = false;
