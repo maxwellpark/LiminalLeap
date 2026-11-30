@@ -59,8 +59,8 @@ public class UIManager : Singleton<UIManager>
         }
 
         // SetText with args avoids allocating every frame.
-        distanceText.SetText("{0:1} m", PlayerTrackMovement.Readout.Shown(PlayerTrackMovement.DistanceCovered));
-        speedText.SetText("{0:1} m/s", PlayerTrackMovement.CurrentSpeed);
+        distanceText.SetText("{0:1} M", PlayerTrackMovement.Readout.Shown(PlayerTrackMovement.DistanceCovered));
+        speedText.SetText("{0:1} M/S", PlayerTrackMovement.CurrentSpeed);
 
         if (scoreText != null)
         {
@@ -70,7 +70,7 @@ public class UIManager : Singleton<UIManager>
 
         if (multiplierText != null)
         {
-            multiplierText.SetText("x{0:2}", PlayerTrackMovement.Multiplier);
+            multiplierText.SetText("\u00D7{0:2}", PlayerTrackMovement.Multiplier);
             TrackMultiplierJumps();
         }
     }

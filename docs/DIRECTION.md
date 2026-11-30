@@ -121,6 +121,11 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Decided 2026-11-30: the UI and the world's signs are set in a wayfinding face, Barlow Condensed
+  (SIL Open Font License, `Assets/Fonts`), and the copy speaks as the building does, in cold
+  notices: "PLEASE KEEP MOVING", "IF ANYTHING IS WRONG    KEEP MOVING", "VISIT ENDED", "YOU HAVE
+  LEFT THE OFFICE", "PRESS SPACE TO RE-ENTER". Share lines keep their format. The place cards'
+  arrival lines stay as they are, the one place the game speaks to the player.
 - Default 2026-11-30 [needs-review]: toasts sit at 32% of the screen's height, over the floor near
   the player and above the attack prompt, and the title's small lines sit on a dark band. Why: at
   72% the ceiling lights washed the toasts out, outline or not, and the title's lines measured
@@ -130,7 +135,7 @@ None open. The ones taken are below.
   vignette and the mirror camera on top, and the fog and dim light hide the difference. To
   change: `devicePixelRatio` in the WebGL template's config.
 - Default 2026-11-26 [needs-review]: a clean lap paints the place's target as a third line under
-  the rules: "2 RIGHT IN A ROW    GET OUT" (3 and 4 in the school and the house). Why: the
+  the rules: "2 CORRECT IN A ROW    EXIT PERMITTED" (3 and 4 in the school and the house). Why: the
   count had nothing to count towards, so a player who never took an exit saw no reason to.
   A wrong call still says nothing more than the count going back to 0 and the rules showing
   again. To change: `LapRule.GoalLine`, or drop the line in `LapSign.Paint`.

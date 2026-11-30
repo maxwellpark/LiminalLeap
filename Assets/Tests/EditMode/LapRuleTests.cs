@@ -302,10 +302,10 @@ public class LapRuleTests
     [Test]
     public void TheGoalLineNamesTheTarget()
     {
-        StringAssert.StartsWith("2 RIGHT IN A ROW", LapRule.GoalLine(2));
-        StringAssert.StartsWith("4 RIGHT IN A ROW", LapRule.GoalLine(4));
-        StringAssert.StartsWith("RIGHT ONCE", LapRule.GoalLine(1));
-        StringAssert.StartsWith("RIGHT ONCE", LapRule.GoalLine(0));
+        StringAssert.StartsWith("2 CORRECT IN A ROW", LapRule.GoalLine(2));
+        StringAssert.StartsWith("4 CORRECT IN A ROW", LapRule.GoalLine(4));
+        StringAssert.StartsWith("1 CORRECT", LapRule.GoalLine(1));
+        StringAssert.StartsWith("1 CORRECT", LapRule.GoalLine(0));
     }
 
     [Test]
@@ -326,7 +326,7 @@ public class LapRuleTests
 
             // The number the floor gives, read back from the line itself.
             var line = LapRule.GoalLine(required);
-            var said = line.StartsWith("RIGHT ONCE") ? 1 : int.Parse(line.Split(' ')[0]);
+            var said = int.Parse(line.Split(' ')[0]);
 
             Assert.AreEqual(LapCall.Leave, call, "required " + required);
             Assert.AreEqual(said, calls, line);
