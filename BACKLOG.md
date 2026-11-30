@@ -66,6 +66,11 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Ideas
 
+- Small itch embeds: the UI scales to width from 1920, so at 640 x 400 captions are about 8 px.
+  Only matters if the page is ever smaller than the planned 960 x 600.
+- An attack at a fork's wall makes the player switch doorways before the wall: hard, not unfair,
+  as with any middle-lane hazard. A playtest question if it reads as a cheap death.
+
 - A browser run that plays a story lap: left alone the player dies in seconds, so it needs a
   pilot, and a pilot in the shipped game is a cheat path; a dev build only, if ever.
 - The pursuer's lane scan from live hazards instead of physics queries each frame: cheaper, but
@@ -80,6 +85,17 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-11-30, merged: the cloud authorship note (#133); calls told
+  apart without colour and the end of the story said (#134); a build stamp and a publish gate
+  for a clean release of HEAD, with ITCH.md's controls fixed (#135); readable title lines,
+  toasts out of the ceiling lights and the HUD's best from the first frame (#136).
+- 2026-11-30, merged: a test pilot in development builds (`scripts/check-pilot.sh`), so a
+  browser check plays the story's laps and gets out of the office without a licence (#138). It
+  makes the Map slices checkable in a browser.
+- 2026-11-30, merged: map slice 1, a place's laps as one fixed corridor behind a flag, off
+  (#139); the UI theme pass the owner chose, a wayfinding face and building-notice copy (#140),
+  painted floor-sign boxes (#141), film grain (#142), and a labelled HUD with a plated place
+  card (#143).
 - 2026-11-26: the save and the daily: an unreadable save is kept aside, not written over; a save
   from a newer version isn't downgraded or written; reading a day's record no longer creates one,
   and only the latest 60 days are kept; the daily's key and seed come from one reading of the

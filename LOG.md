@@ -103,3 +103,24 @@ pursuer's lane scan from live hazards, every Unity suite) or the owner (the itch
 the splash screen, the daily's midnight, the office's generated props). Defaults taken this
 session are in docs/DIRECTION.md, each marked needs-review.
 
+## 2026-11-30
+
+- max-kit 0.29: cloud sessions now commit as the owner, unsigned. The owner chose to merge from
+  the cloud rather than re-sign at home first, so #133 to #143 merged unsigned after a review-merge
+  run: every PR on one scratch branch, all 146 tests, fourteen release browser runs and both pilot
+  runs green, fresh reviews of the unreviewed seven, and their mechanical findings fixed on each
+  branch first (untracked files in the build stamp, the last lowercase copy, the lap number's box,
+  the grain on resize, the place card's plate). Merging the stamp into the pilot's branch dropped
+  the pilot's player settings restore; #139 put it back, shown by a clean tree after a dev build.
+  Commits from before 0.29 carry Claude as committer; removing that is a master rewrite at home.
+- A fourth audit found: calls told apart only by hue, a silent end to the story, no build stamp
+  (a push could be labelled with the wrong commit), title lines under 2:1, toasts in the lights,
+  a blank or mismatched HUD best, and stale controls in ITCH.md. All fixed in #134 to #136, each
+  built and checked in a browser; the title's contrast now measures 4.8 to 5.0.
+- A test pilot in development builds (#138) plays the story in a browser: it got out of the office
+  in 2 and then 4 laps, with the place's share line copied. That opens the Map slices to browser
+  checks before the licence arrives.
+- The owner's UI theme pass (#140 to #143): Barlow Condensed and building-notice copy, painted
+  floor-sign boxes, film grain, a labelled HUD and a plated place card.
+- Ready stays empty: the rest needs the Unity licence or the owner.
+
