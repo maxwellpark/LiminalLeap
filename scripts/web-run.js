@@ -1,5 +1,5 @@
 // Starts the story and each place's daily headless; check-web.sh and store-images.sh run it.
-// Usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>]; exits 0, 1 or 2.
+// Usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]; exits 0, 1 or 2.
 const { execSync } = require("child_process");
 const fs = require("fs");
 const http = require("http");
@@ -26,7 +26,7 @@ try {
 const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office"];
 
 function usage(problem) {
-  console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>]`);
+  console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
   process.exit(2);
 }
 
@@ -690,7 +690,7 @@ async function pilotOffice(browser, url) {
     ok = (await pilotOff(browser, url)) && ok;
   }
   if (!only || only === "story") {
-    ok = await scenario(browser, url, "story", { key: "Space", expect: { mode: "story", place: "office" } });
+    ok = (await scenario(browser, url, "story", { key: "Space", expect: { mode: "story", place: "office" } })) && ok;
   }
   for (const place of PLACES) {
     if (!only || only === "daily-" + place) {
