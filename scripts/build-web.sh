@@ -22,6 +22,12 @@ DEV=""
 
 mkdir -p "$PROJECT/Build"
 
+# What's being built, read before generation touches the tree, so a push and a playtest report
+# can name the commit. A dev build or uncommitted changes say so.
+STAMP="$(git -C "$PROJECT" rev-parse --short HEAD)"
+git -C "$PROJECT" diff --quiet HEAD -- Assets Packages ProjectSettings || STAMP="$STAMP-dirty"
+[ -n "$DEV" ] && STAMP="$STAMP-dev"
+
 # The generator rewrites Build Settings to list only what it made, which with one scene differs
 # from the tracked list; put the tracked file back however the build ends.
 SETTINGS="$PROJECT/ProjectSettings/EditorBuildSettings.asset"
@@ -49,6 +55,12 @@ echo "Building WebGL to $OUT (log: $LOG)"
   -logFile "$LOG" -accept-apiupdate
 
 grep -E "BUILD (OK|FAILED|START)" "$LOG" || true
+
+[ -f "$OUT/index.html" ] || { echo "No index.html in $OUT, see $LOG"; exit 1; }
+sed -e "s|<html lang=\"en\">|<html lang=\"en\" data-build=\"$STAMP\">|" "$OUT/index.html" > "$OUT/index.html.next"
+mv "$OUT/index.html.next" "$OUT/index.html"
+grep -q "data-build=\"$STAMP\"" "$OUT/index.html" || { echo "Couldn't stamp $OUT/index.html"; exit 1; }
+echo "Stamped $STAMP"
 
 # Measures the shipped folder; dev builds carry debug data, so only release is held to it.
 BUDGET_MB="${WEB_BUDGET_MB:-25}"
