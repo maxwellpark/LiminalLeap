@@ -51,6 +51,10 @@ public class ProceduralTrackGenerator : MonoBehaviour
     private int placeSeed;
     private int lapHash;
 
+    // A fixed corridor's signs draw apart from its pieces: after a reset there are no pieces back
+    // to paint on, so sharing the pieces' rng would lay that lap differently.
+    private System.Random signRng;
+
     // Where a piece falls: in its lap for a fixed corridor, in the run otherwise.
     private int Ordinal => fixedLaps ? pieceInLap : spawned;
     private int lastIndex = -1;
@@ -144,6 +148,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         {
             placeSeed = PlaceSeed(place.Id);
             runSeed = placeSeed;
+            signRng = new System.Random(placeSeed ^ 0x51A9);
             StartLapLayout();
         }
 
@@ -615,7 +620,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
             sign = host.gameObject.AddComponent<TrackSign>();
         }
 
-        sign.Paint(SignText.Choose(truth, (float)rng.NextDouble(), lieChance), truth);
+        var roll = fixedLaps ? signRng.NextDouble() : rng.NextDouble();
+        sign.Paint(SignText.Choose(truth, (float)roll, lieChance), truth);
     }
 
     private static SignKind TruthFor(TrackPiece piece)
