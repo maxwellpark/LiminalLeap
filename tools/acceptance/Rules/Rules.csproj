@@ -7,6 +7,8 @@
     <LangVersion>9.0</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../Assets/Scripts/Environment/Track/DetourFork.cs" Link="DetourFork.cs" />
+    <Compile Include="../../../Assets/Scripts/Environment/Track/CalmRhythm.cs" Link="CalmRhythm.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Anomalies/LapRule.cs" Link="LapRule.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Track/LoopRule.cs" Link="LoopRule.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Track/TrackMemory.cs" Link="TrackMemory.cs" />
