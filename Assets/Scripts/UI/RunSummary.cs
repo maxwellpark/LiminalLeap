@@ -86,7 +86,7 @@ public class RunSummary : Singleton<RunSummary>
         headline.text = $"YOU HAVE LEFT {place.Short.ToUpperInvariant()}";
         headline.color = RuntimeUi.Accent;
         score.text = string.Empty;
-        detail.text = $"{(calls.Count == 1 ? "1 lap" : $"{calls.Count} laps")}     {right} right     {calls.Count - right} wrong";
+        detail.text = $"{(calls.Count == 1 ? "1 LAP" : $"{calls.Count} LAPS")}     {right} CORRECT     {calls.Count - right} WRONG";
         strip.text = ShareLine.PlacePreview(calls);
 
         // A place has no best to show, and its one-line row is free for the end of the story.
@@ -182,7 +182,7 @@ public class RunSummary : Singleton<RunSummary>
 
         // Say what walking past the exit cost.
         detail.text = kept
-            ? $"{evt.DistanceCovered:N0} m"
+            ? $"{evt.DistanceCovered:N0} M"
             : $"{evt.DistanceCovered:N0} M     LOST {run:N0}";
 
         // A daily is measured against today's best.

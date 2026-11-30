@@ -13,6 +13,8 @@ public class ScreenGrain : Singleton<ScreenGrain>
     private RawImage sheet;
     private readonly System.Random rng = new(1700);
     private float nextAt;
+    private int width;
+    private int height;
 
     public override void Init()
     {
@@ -35,7 +37,19 @@ public class ScreenGrain : Singleton<ScreenGrain>
 
     private void Update()
     {
-        if (sheet == null || PlayerOptions.ReducedFlashing || Time.unscaledTime < nextAt)
+        if (sheet == null)
+        {
+            return;
+        }
+
+        // Still under reduced flashing, but resized with the window, or it stretches.
+        if (Screen.width != width || Screen.height != height)
+        {
+            Move();
+            return;
+        }
+
+        if (PlayerOptions.ReducedFlashing || Time.unscaledTime < nextAt)
         {
             return;
         }
@@ -47,6 +61,8 @@ public class ScreenGrain : Singleton<ScreenGrain>
     // A new offset each tick, at film's rate rather than every frame.
     private void Move()
     {
+        width = Screen.width;
+        height = Screen.height;
         var across = Screen.width / (size * texelPixels);
         var down = Screen.height / (size * texelPixels);
         sheet.uvRect = new Rect((float)rng.NextDouble(), (float)rng.NextDouble(), across, down);
