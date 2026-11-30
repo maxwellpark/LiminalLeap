@@ -20,6 +20,12 @@ public static class Pilot
                 var url = Application.absoluteURL;
                 var query = url.IndexOf('?');
                 on = query >= 0 && url.Substring(query).Contains("pilot") ? 1 : 0;
+
+                // A flag to try under the pilot, before it's on for players.
+                if (on == 1 && url.Substring(query).Contains("fixedlaps"))
+                {
+                    Features.Override(Feature.FixedLaps, true);
+                }
                 if (on == 1)
                 {
                     PageReady.PilotOn();
