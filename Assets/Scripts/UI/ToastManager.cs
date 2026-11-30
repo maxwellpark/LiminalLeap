@@ -99,8 +99,11 @@ public class ToastManager : Singleton<ToastManager>
     private static TMP_Text BuildLabel()
     {
         var canvas = RuntimeUi.CreateCanvas("ToastCanvas", 100);
-        return RuntimeUi.CreateText(
+        var text = RuntimeUi.CreateText(
             canvas.transform, "ToastText", new Vector2(0.5f, 0.72f), Vector2.zero,
             new Vector2(900f, 120f), 42f, TextAlignmentOptions.Center);
+
+        // Drawn where the ceiling lights are, so it needs the outline more than any other text.
+        return RuntimeUi.Style(text, RuntimeUi.Ink, 0.3f, 2f);
     }
 }
