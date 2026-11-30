@@ -904,7 +904,7 @@ MonoBehaviour:
   - MovementTestScene
   pickRandom: 0
   title: LIMINAL LEAP
-  subtitle: keep running
+  subtitle: PLEASE KEEP MOVING
   controls: A D  steer      SPACE  jump      SHIFT  look back
   driftSpeed: 1.6
   startDelay: 0.6

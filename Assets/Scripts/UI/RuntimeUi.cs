@@ -8,8 +8,9 @@ public static class RuntimeUi
     // One type scale for every call site.
     public const float Display = 96f;
     public const float Headline = 52f;
-    public const float Body = 32f;
-    public const float Caption = 24f;
+    // A step up from the old face's sizes, as the condensed signage face sets narrower and lighter.
+    public const float Body = 36f;
+    public const float Caption = 28f;
 
     public static readonly Color Ink = new(0.92f, 0.93f, 0.95f, 1f);
     public static readonly Color Muted = new(0.62f, 0.65f, 0.7f, 1f);

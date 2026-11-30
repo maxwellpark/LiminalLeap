@@ -94,7 +94,7 @@ public static class ShareLine
     // title sends the player back to the first.
     public static string StoryOver(bool lastPlace, string firstPlace)
     {
-        return lastPlace ? $"that was the last place \u00B7 the story starts again in {firstPlace}" : string.Empty;
+        return lastPlace ? $"LAST PLACE VISITED \u00B7 THE STORY STARTS AGAIN IN {firstPlace.ToUpperInvariant()}" : string.Empty;
     }
 
     public static string PlacePreview(IReadOnlyList<bool> calls)
