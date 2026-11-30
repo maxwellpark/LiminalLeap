@@ -84,6 +84,9 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
   apart without colour and the end of the story said (#134); a build stamp and a publish gate
   for a clean release of HEAD, with ITCH.md's controls fixed (#135); readable title lines,
   toasts out of the ceiling lights and the HUD's best from the first frame (#136).
+- 2026-11-30, in an open PR: a test pilot in development builds (`scripts/check-pilot.sh`), so a
+  browser check plays the story's laps and gets out of the office without a licence (#138). It
+  makes the Map slices checkable in a browser.
 - 2026-11-26: the save and the daily: an unreadable save is kept aside, not written over; a save
   from a newer version isn't downgraded or written; reading a day's record no longer creates one,
   and only the latest 60 days are kept; the daily's key and seed come from one reading of the
