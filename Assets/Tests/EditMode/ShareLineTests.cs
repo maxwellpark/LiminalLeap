@@ -114,7 +114,7 @@ public class ShareLineTests
 
         StringAssert.EndsWith("+" + ShareLine.Door, lines[1]);
         StringAssert.EndsWith("+", ShareLine.PlacePreview(calls));
-        Assert.AreEqual(ShareLine.MaxBlocks, ShareLine.PlacePreview(calls).Split('\u25A1').Length - 1);
+        Assert.AreEqual(ShareLine.MaxBlocks, ShareLine.PlacePreview(calls).Split(ShareLine.WrongGlyph).Length - 1);
     }
 
     [Test]
@@ -128,7 +128,8 @@ public class ShareLineTests
     {
         var preview = ShareLine.PlacePreview(new[] { true, false });
 
-        Assert.AreEqual(2, preview.Split('\u25A1').Length - 1);
+        Assert.AreEqual(1, preview.Split(ShareLine.RightGlyph).Length - 1);
+        Assert.AreEqual(1, preview.Split(ShareLine.WrongGlyph).Length - 1);
         StringAssert.Contains(ShareLine.Colour(StretchMark.Dodged), preview, "a wrong call should be red like a dodge");
     }
 
@@ -174,5 +175,22 @@ public class ShareLineTests
         }
 
         return result;
+    }
+
+    [Test]
+    public void RightAndWrongCallsDifferBeyondColour()
+    {
+        // Green against black in the line, filled against hollow in the summary: neither pair
+        // needs hue to tell apart.
+        Assert.AreEqual("\u2B1B", ShareLine.WrongCall);
+        Assert.AreEqual(ShareLine.Block, ShareLine.WrongCall, "a wrong call reads like a quiet stretch, a miss");
+        Assert.AreNotEqual(ShareLine.RightGlyph, ShareLine.WrongGlyph);
+    }
+
+    [Test]
+    public void OnlyTheLastPlaceSaysTheStoryIsOver()
+    {
+        Assert.IsEmpty(ShareLine.StoryOver(false, "the office"));
+        StringAssert.Contains("STARTS AGAIN IN THE OFFICE", ShareLine.StoryOver(true, "the office"));
     }
 }

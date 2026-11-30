@@ -26,8 +26,8 @@ public class SpeedTriggerable : MonoBehaviour, ITriggerable, IRunResettable
 
         var combo = AudioManager.GetInstance().PlayPickup();
         ToastManager.GetInstance().ShowArcade(combo > 1
-            ? $"+{speedToAdd:F0} speed   x{combo}"
-            : $"+{speedToAdd:F0} speed");
+            ? $"+{speedToAdd:F0} SPEED   \u00D7{combo}"
+            : $"+{speedToAdd:F0} SPEED");
 
         return speedToAdd;
     }
