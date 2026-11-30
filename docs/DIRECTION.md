@@ -121,6 +121,10 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Default 2026-11-30 [needs-review]: toasts sit at 32% of the screen's height, over the floor near
+  the player and above the attack prompt, and the title's small lines sit on a dark band. Why: at
+  72% the ceiling lights washed the toasts out, outline or not, and the title's lines measured
+  under 2:1 against the lit floor. To change: `ToastManager.BuildLabel`, `TitleScreen.BuildUi`.
 - Default 2026-11-26 [needs-review]: the canvas renders at no more than 1.5 device pixels per CSS
   pixel. Why: a high-DPI laptop at 2 renders four times the pixels of 1, with a full-screen
   vignette and the mirror camera on top, and the fog and dim light hide the difference. To
