@@ -84,6 +84,7 @@ public class LapSign : MonoBehaviour
         }
 
         shown = count;
-        number.SetText("{0}", count);
+        // A new string, not SetText's format, so its painted box sees the change and refits.
+        number.text = count.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 }
