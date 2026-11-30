@@ -64,6 +64,11 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-plan", where === 1 ? "card" : "summary");
   },
 
+  PageForksMark: function (forks, loops) {
+    document.documentElement.setAttribute("data-forks", String(forks));
+    document.documentElement.setAttribute("data-loops", String(loops));
+  },
+
   PageLapMark: function () {
     var root = document.documentElement;
     root.setAttribute("data-laps", String((parseInt(root.getAttribute("data-laps") || "0", 10)) + 1));

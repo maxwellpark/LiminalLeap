@@ -7,13 +7,15 @@ public sealed class TrackMemory
         public readonly int Seed;   // what the scenery was varied with
         public readonly float Start; // what the HUD read where it began
         public readonly Floor Floor;
+        public readonly int At;     // its ordinal, as a fixed corridor's position in the lap
 
-        public Piece(int prefab, int seed, float start = 0f, Floor floor = Floor.Linoleum)
+        public Piece(int prefab, int seed, float start = 0f, Floor floor = Floor.Linoleum, int at = 0)
         {
             Prefab = prefab;
             Seed = seed;
             Start = start;
             Floor = floor;
+            At = at;
         }
     }
 

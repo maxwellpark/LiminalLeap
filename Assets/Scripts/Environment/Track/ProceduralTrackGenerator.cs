@@ -89,6 +89,15 @@ public class ProceduralTrackGenerator : MonoBehaviour
     private int lastForkAt;
     private TrackPiece pendingFork;
 
+    // A fixed corridor's fork: where it stands in the lap, how much its looping door lays again,
+    // and the fork laid once more after that replay, so the way on is offered again.
+    private int forkAt = -1;
+    private int forkReplay;
+    private bool forkAgain;
+
+    // The generator laying the run, for the test pilot to find the fork ahead.
+    public static ProceduralTrackGenerator Current { get; private set; }
+
     // End to end, as the player counts distance, and how far the HUD will read short of it there.
     private float laidMetres;
     private float laidBehind;
@@ -96,7 +105,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
     public bool HoldingAtFork => pendingFork != null;
     public int ForksTaken { get; private set; }
     public int LoopsTaken { get; private set; }
-    public int LoopDoorAhead => loops != null ? loops.LoopDoor(ForksTaken) : -1;
+    // A fixed corridor's looping door is the same every time, so it can be learned.
+    public int LoopDoorAhead => loops == null ? -1 : loops.LoopDoor(fixedLaps ? 0 : ForksTaken);
     public TrackMemory Memory => memory;
     public int Laid => spawned;
 
@@ -152,8 +162,20 @@ public class ProceduralTrackGenerator : MonoBehaviour
             StartLapLayout();
         }
 
-        // The story's exits are already calls, so forks are for the arcade runs.
+        // The story's exits are already calls, so forks are for the arcade runs, and for a fixed
+        // corridor's detour, which stands past every anomaly and so is never a call.
         loops = !RunMode.Story && Features.On(Feature.Loops) ? new LoopRule(runSeed, forkEvery, firstForkAfter) : null;
+        forkAt = -1;
+        forkReplay = 0;
+        forkAgain = false;
+        if (fixedLaps)
+        {
+            forkAt = DetourFork.At(placeLength, Calm);
+            forkReplay = DetourFork.Replay(placeLength, forkAt);
+            loops = forkAt >= 0 ? new LoopRule(placeSeed, 1, 0) : null;
+        }
+
+        Current = this;
         floors = !Features.On(Feature.Surfaces) ? FloorRule.Only(Floor.Linoleum)
             : place != null ? FloorRule.Only(place.Floor)
             : new FloorRule(runSeed, shortestFloor, longestFloor);
@@ -165,7 +187,11 @@ public class ProceduralTrackGenerator : MonoBehaviour
             MaterialLibrary.ForFloor(Floor.Tile);
             MaterialLibrary.ForFloor(Floor.Boards);
         }
-        replay ??= new TrackMemory.Piece[Mathf.Max(1, replayPieces)];
+        var replayRoom = Mathf.Max(1, Mathf.Max(replayPieces, forkReplay));
+        if (replay == null || replay.Length < replayRoom)
+        {
+            replay = new TrackMemory.Piece[replayRoom];
+        }
         memory.Clear();
         replayCount = 0;
         replayAt = 0;
@@ -188,6 +214,10 @@ public class ProceduralTrackGenerator : MonoBehaviour
     private void OnDestroy()
     {
         StoryLaps.Laying = false;
+        if (Current == this)
+        {
+            Current = null;
+        }
     }
 
     private void Update()
@@ -233,15 +263,17 @@ public class ProceduralTrackGenerator : MonoBehaviour
             return;
         }
 
-        if (LoopRule.DoorFor(Vector3.Dot(toPlayer, wall.right)) == loops.LoopDoor(ForksTaken))
+        if (LoopRule.DoorFor(Vector3.Dot(toPlayer, wall.right)) == LoopDoorAhead)
         {
-            replayCount = memory.CopyLast(replayPieces, replay);
+            replayCount = memory.CopyLast(fixedLaps ? forkReplay : replayPieces, replay);
             replayAt = 0;
             LoopsTaken++;
+            forkAgain = fixedLaps;
         }
 
         ForksTaken++;
         pendingFork = null;
+        PageReady.Forks(ForksTaken, LoopsTaken);
     }
 
     // What the next piece will be, decided before any of it is laid.
@@ -251,6 +283,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
         public int Remembered;     // the prefab a replay was asked for, or -1 for fresh track
         public bool Replaying;
         public bool Fork;
+        public bool Again;         // a fixed corridor's fork laid again after its replay
+        public int At;             // the ordinal it stands at, a replay's from the first time
         public int Seed;           // what the scenery is varied with
         public float ShownBefore;  // what the HUD read here the first time, on a replay
         public Floor Floor;
@@ -273,11 +307,11 @@ public class ProceduralTrackGenerator : MonoBehaviour
             ScheduleNextExit();
         }
 
-        Ready(piece);
+        Ready(piece, laying);
         Place(piece, ref laying);
         Remember(piece, laying, exit);
 
-        LayLap(piece, exit);
+        LayLap(piece, exit, laying);
 
         active.Add(piece);
         Announce(piece);
@@ -298,9 +332,10 @@ public class ProceduralTrackGenerator : MonoBehaviour
             laying.ShownBefore = from.Start;
             laying.Floor = from.Floor;
             laying.Index = laying.Remembered = from.Prefab;
+            laying.At = fixedLaps ? from.At : Ordinal;
 
             // A breath still means nothing to survive, even on track already run.
-            if (Calm(spawned) && piecePrefabs[laying.Index] != null && piecePrefabs[laying.Index].ContainsHazard)
+            if (Calm(laying.At) && piecePrefabs[laying.Index] != null && piecePrefabs[laying.Index].ContainsHazard)
             {
                 var clean = PickCleanIndex();
                 laying.Index = clean >= 0 ? clean : laying.Index;
@@ -310,7 +345,15 @@ public class ProceduralTrackGenerator : MonoBehaviour
         }
 
         laying.Floor = floors.At(spawned);
+        laying.At = Ordinal;
         laying.Fork = ForkDue();
+        if (forkAgain)
+        {
+            forkAgain = false;
+            laying.Fork = laying.Again = true;
+            laying.At = forkAt;
+        }
+
         laying.Index = laying.Fork ? FindFlatIndex() : PickIndex();
         if (laying.Index < 0)
         {
@@ -356,11 +399,12 @@ public class ProceduralTrackGenerator : MonoBehaviour
     }
 
     // Counts the piece as laid and clears what it carried from its last time out of the pool.
-    private void Ready(TrackPiece piece)
+    private void Ready(TrackPiece piece, Laying laying)
     {
-        piece.Calm = Calm(Ordinal);
-        piece.Ordinal = Ordinal;
-        piece.InFixedLap = fixedLaps;
+        piece.Calm = Calm(laying.At);
+        piece.Ordinal = laying.At;
+        // Track laid again was marked the first time it was run.
+        piece.InFixedLap = fixedLaps && !laying.Replaying && !laying.Again;
 
         spawned++;
         piece.gameObject.SetActive(true);
@@ -435,14 +479,14 @@ public class ProceduralTrackGenerator : MonoBehaviour
         {
             // The original, not a swap made for spacing, or each loop drifts further from it.
             var prefab = laying.Remembered >= 0 ? laying.Remembered : laying.Index;
-            memory.Add(new TrackMemory.Piece(prefab, laying.Seed, laidMetres - laidBehind, laying.Floor));
+            memory.Add(new TrackMemory.Piece(prefab, laying.Seed, laidMetres - laidBehind, laying.Floor, laying.At));
         }
     }
 
     // The tell: the looping side's pillars stand as they did where its replay begins.
     private void EchoReplay(TrackPiece fork)
     {
-        if (fork.Scenery == null || !memory.TryOldestOfLast(replayPieces, out var first))
+        if (fork.Scenery == null || !memory.TryOldestOfLast(fixedLaps ? forkReplay : replayPieces, out var first))
         {
             return;
         }
@@ -453,6 +497,11 @@ public class ProceduralTrackGenerator : MonoBehaviour
     // Never in a breath or on top of another hazard, since the wall is one.
     private bool ForkDue()
     {
+        if (fixedLaps)
+        {
+            return forkAt >= 0 && pieceInLap == forkAt;
+        }
+
         return loops != null
             && loops.Due(spawned, lastForkAt)
             && !Calm(spawned)
@@ -505,13 +554,14 @@ public class ProceduralTrackGenerator : MonoBehaviour
         return part;
     }
 
-    private void LayLap(TrackPiece piece, bool exit)
+    private void LayLap(TrackPiece piece, bool exit, Laying laying)
     {
         piece.Lap = lap;
         piece.EndsLap = false;
         piece.Anomaly = AnomalyKind.None;
 
-        if (laps == null)
+        // A detour doesn't count toward the lap: no position, nothing wrong, not in its hash.
+        if (laps == null || laying.Replaying || laying.Again)
         {
             return;
         }
@@ -752,8 +802,9 @@ public class ProceduralTrackGenerator : MonoBehaviour
             }
         }
 
+        // Clear ground up to a fixed corridor's fork, as its wall is a hazard of its own.
         // A breath means nothing to survive, so nothing that can kill you goes in it.
-        if (Calm(Ordinal))
+        if ((fixedLaps && forkAt > pieceInLap && forkAt - pieceInLap <= HazardGap()) || Calm(Ordinal))
         {
             var clean = PickCleanIndex();
             if (clean >= 0)

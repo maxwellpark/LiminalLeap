@@ -636,7 +636,7 @@ public class PlayerTrackMovement : MonoBehaviour
         }
 
         var map = SaveStore.Data.Map(place.Id);
-        if (MapMarker.Passed(map, piece.Ordinal, piece.Floor, piece.Landmark, piece.Anomaly) > 0)
+        if (MapMarker.Passed(map, piece.Ordinal, piece.Floor, piece.Landmark, piece.Anomaly, piece.IsFork) > 0)
         {
             PageReady.MapMarks(map.Marks.Count);
         }
