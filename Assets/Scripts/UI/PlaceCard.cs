@@ -60,6 +60,11 @@ public class PlaceCard : Singleton<PlaceCard>
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(1400f, 200f);
 
+        // A dark plate behind it, as it's shown where the ceiling lights are; fades with the card.
+        var plate = RuntimeUi.CreateFullScreenImage(holder.transform, "Plate", new Color(0f, 0f, 0f, 0.55f));
+        plate.rectTransform.offsetMin = new Vector2(0f, -30f);
+        plate.rectTransform.offsetMax = new Vector2(0f, 10f);
+
         var column = new RuntimeUi.Column(
             holder.transform, new Vector2(0.5f, 1f), TextAlignmentOptions.Center, 0f, 0f, 1400f, 10f);
 
