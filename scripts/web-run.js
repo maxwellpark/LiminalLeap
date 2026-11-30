@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-story"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -700,6 +700,75 @@ async function pilotFixed(browser, url) {
   return failures.length === 0;
 }
 
+// The whole story under the pilot: out of the office, the school and the house in turn, each
+// place's line copied from its summary, with no death on the way, and back to the title.
+const STORY = ["the office", "the school", "the house"];
+
+async function pilotStory(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (n) => page.evaluate((name) => document.documentElement.getAttribute(name), n);
+  const started = Date.now();
+  try {
+    await page.goto(url + "?pilot");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+
+    for (let i = 0; i < STORY.length; i++) {
+      const place = STORY[i];
+      const left = await page
+        .waitForFunction(() => document.documentElement.getAttribute("data-copy-target") !== null, null, { timeout: 300000, polling: 1000 })
+        .then(() => true, () => false);
+      if (!left) {
+        failures.push(`never got out of ${place}: runs ${await attr("data-runs")}, laps ${await attr("data-laps")}`);
+        break;
+      }
+
+      // One run per place: a death would have started another.
+      if (await attr("data-runs") !== String(i + 1)) {
+        failures.push(`died in ${place}: runs ${await attr("data-runs")}`);
+      }
+
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: path.join(out, `pilot-story-${i + 1}.png`) });
+      const [x, y, w, h] = (await attr("data-copy-target")).split(",").map(Number);
+      const at = await page.evaluate(([cx, cy]) => {
+        const c = document.querySelector("#unity-canvas");
+        const r = c.getBoundingClientRect();
+        return { x: r.left + cx * r.width / c.width, y: r.bottom - cy * r.height / c.height };
+      }, [x + w / 2, y + h / 2]);
+      await page.mouse.click(at.x, at.y);
+      await page.waitForTimeout(800);
+      const line = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+      const lines = line.split("\n");
+      console.log(`  ${place}: ${JSON.stringify(lines.slice(1, 3).join(" | "))}`);
+      if (lines[0] !== "Liminal Leap \u00B7 " + place || !/ 0 wrong$/.test(lines[2] || "")) {
+        failures.push(`${place}'s line reads ${JSON.stringify(line.slice(0, 80))}`);
+      }
+
+      // On to the next place, or from the last back to the title.
+      await page.waitForTimeout(1200);
+      await page.focus("canvas");
+      await page.keyboard.press("Space");
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-copy-target") === null, null, { timeout: 20000 }).catch(() => {});
+    }
+
+    if (!failures.length) {
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-run") === "title", null, { timeout: 30000 })
+        .catch(() => failures.push("the house didn't hand back to the title"));
+    }
+    console.log(`  ${Math.round((Date.now() - started) / 1000)} s in all`);
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-story${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
 (async () => {
   const server = await serve(path.resolve(root));
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
@@ -718,6 +787,7 @@ async function pilotFixed(browser, url) {
   if (pilot) {
     ok = await pilotOffice(browser, url);
     ok = (await pilotFixed(browser, url)) && ok;
+    ok = (await pilotStory(browser, url)) && ok;
     await browser.close();
     server.close();
     console.log(ok ? `web-run: the pilot got out, captures in ${out}` : "web-run: failed");
