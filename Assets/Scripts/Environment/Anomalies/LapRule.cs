@@ -92,7 +92,7 @@ public sealed class LapRule
     // Painted under the rules, so the count on the floor has something to count towards.
     public static string GoalLine(int required)
     {
-        return required > 1 ? $"{required} RIGHT IN A ROW    GET OUT" : "RIGHT ONCE    GET OUT";
+        return required > 1 ? $"{required} CORRECT IN A ROW    EXIT PERMITTED" : "1 CORRECT    EXIT PERMITTED";
     }
 
     // Dying doesn't call, so the same lap comes round again with the same answer.
