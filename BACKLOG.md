@@ -45,6 +45,11 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - `scripts/deploy-itch.sh` pushes to whatever the itch page is, public or not; shipwright's
   `itch-push` refuses a public page unless asked. Part of the shared tools choice above, and the
   page must stay restricted until it's made.
+- Commits made in cloud sessions before max-kit 0.29 have `Claude <noreply@anthropic.com>` as
+  committer, so GitHub shows "Max, Claude" on them; many are on master. Removing that is a
+  master rewrite (max-kit's authorship-cleanup skill, at home), which needs the owner's yes.
+- Cloud branches since 0.29 are committed as Max, unsigned, and wait as open PRs to be re-signed
+  at home before they merge (authorship-cleanup's "Re-sign cloud commits at home").
 - A blocked-terms file for this repo: max-kit's shared hooks refuse pushes without one, so each
   push from here so far has been made with the hooks taken off, on an explicit ask.
 

@@ -13,6 +13,7 @@ public enum Feature
     LightAsResource,
     Loops,
     Surfaces,
+    FixedLaps,
 }
 
 // Experiment toggles. Prefs hold manual overrides, test overrides stay in memory.
@@ -47,6 +48,7 @@ public static class Features
             Feature.LightAsResource => false,
             Feature.Loops => true,
             Feature.Surfaces => true,
+            Feature.FixedLaps => false,
             _ => throw new ArgumentOutOfRangeException(nameof(feature), feature, "no default set"),
         };
     }

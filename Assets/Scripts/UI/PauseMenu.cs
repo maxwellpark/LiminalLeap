@@ -121,9 +121,9 @@ public class PauseMenu : Singleton<PauseMenu>
             return;
         }
 
-        keys.text = $"{Controls.Pause}  resume     {Controls.ToTitle}  title";
-        options.text = $"{Controls.ReducedFlashing}  reduced flashing  {(PlayerOptions.ReducedFlashing ? "on" : "off")}     "
-            + $"{Controls.Mute}  sound  {(PlayerOptions.Muted ? "off" : "on")}";
+        keys.text = $"{Controls.Pause}  RESUME     {Controls.ToTitle}  TITLE";
+        options.text = $"{Controls.ReducedFlashing}  REDUCED FLASHING  {(PlayerOptions.ReducedFlashing ? "ON" : "OFF")}     "
+            + $"{Controls.Mute}  SOUND  {(PlayerOptions.Muted ? "OFF" : "ON")}";
     }
 
     private void Show(bool visible)

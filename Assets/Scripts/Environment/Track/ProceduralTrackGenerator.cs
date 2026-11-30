@@ -44,6 +44,19 @@ public class ProceduralTrackGenerator : MonoBehaviour
     private Vector3 nextEnd;
     private Vector3 nextForward;
     private System.Random rng;
+
+    // A place's laps laid as one corridor: the same pieces, scenery and calm stretches every lap
+    // and every run, from the place's seed, while the anomalies are still drawn per lap.
+    private bool fixedLaps;
+    private int placeSeed;
+    private int lapHash;
+
+    // A fixed corridor's signs draw apart from its pieces: after a reset there are no pieces back
+    // to paint on, so sharing the pieces' rng would lay that lap differently.
+    private System.Random signRng;
+
+    // Where a piece falls: in its lap for a fixed corridor, in the run otherwise.
+    private int Ordinal => fixedLaps ? pieceInLap : spawned;
     private int lastIndex = -1;
     private int repeats;
     private int spawned;
@@ -128,6 +141,16 @@ public class ProceduralTrackGenerator : MonoBehaviour
         lap = laps != null ? laps.Lap : 0;
         firstLap = lap;
         pieceInLap = 0;
+        lapHash = 0;
+
+        fixedLaps = laps != null && Features.On(Feature.FixedLaps);
+        if (fixedLaps)
+        {
+            placeSeed = PlaceSeed(place.Id);
+            runSeed = placeSeed;
+            signRng = new System.Random(placeSeed ^ 0x51A9);
+            StartLapLayout();
+        }
 
         // The story's exits are already calls, so forks are for the arcade runs.
         loops = !RunMode.Story && Features.On(Feature.Loops) ? new LoopRule(runSeed, forkEvery, firstForkAfter) : null;
@@ -335,8 +358,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
     // Counts the piece as laid and clears what it carried from its last time out of the pool.
     private void Ready(TrackPiece piece)
     {
-        piece.Calm = Calm(spawned);
-        piece.Ordinal = spawned;
+        piece.Calm = Calm(Ordinal);
+        piece.Ordinal = Ordinal;
 
         spawned++;
         piece.gameObject.SetActive(true);
@@ -372,7 +395,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         // Seeded off the ordinal, so the same seed lays out the same corridor. A replay keeps its own.
         if (!laying.Replaying)
         {
-            laying.Seed = runSeed + spawned;
+            laying.Seed = runSeed + (fixedLaps ? pieceInLap + 1 : spawned);
         }
 
         if (piece.Scenery != null)
@@ -502,7 +525,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
         }
 
         // Clear of the control signage on the first lap laid.
-        if (pieceInLap == (lap == firstLap ? straightLeadIn : 1))
+        // A fixed corridor puts it in the same place every lap.
+        if (pieceInLap == (lap == firstLap || fixedLaps ? straightLeadIn : 1))
         {
             var sign = piece.GetComponent<LapSign>();
             if (sign == null)
@@ -513,15 +537,50 @@ public class ProceduralTrackGenerator : MonoBehaviour
             sign.Paint(lap, lap == laps.CleanLap);
         }
 
+        lapHash = unchecked(lapHash * 31 + piece.PrefabIndex * 7919 + (piece.Calm ? 1 : 0));
         if (exit)
         {
             piece.EndsLap = true;
+            PageReady.LapLayout(lapHash);
             lap++;
             pieceInLap = 0;
+            if (fixedLaps)
+            {
+                StartLapLayout();
+            }
+            else
+            {
+                lapHash = 0;
+            }
         }
         else
         {
             pieceInLap++;
+        }
+    }
+
+    // Every lap of a fixed corridor starts from the same state, so it lays the same pieces.
+    private void StartLapLayout()
+    {
+        rng = new System.Random(placeSeed);
+        lastIndex = -1;
+        repeats = 0;
+        lastHazardAt = int.MinValue / 2;
+        lapHash = 0;
+    }
+
+    // Stable across runs and builds, unlike string.GetHashCode.
+    private static int PlaceSeed(string id)
+    {
+        unchecked
+        {
+            var h = 2166136261u;
+            foreach (var c in id)
+            {
+                h = (h ^ c) * 16777619u;
+            }
+
+            return (int)(h & 0x7FFFFFFF);
         }
     }
 
@@ -562,7 +621,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
             sign = host.gameObject.AddComponent<TrackSign>();
         }
 
-        sign.Paint(SignText.Choose(truth, (float)rng.NextDouble(), lieChance), truth);
+        var roll = fixedLaps ? signRng.NextDouble() : rng.NextDouble();
+        sign.Paint(SignText.Choose(truth, (float)roll, lieChance), truth);
     }
 
     private static SignKind TruthFor(TrackPiece piece)
@@ -671,7 +731,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
             return 0;
         }
 
-        if (spawned < straightLeadIn)
+        if (Ordinal < straightLeadIn)
         {
             var flat = FindFlatIndex();
             if (flat >= 0)
@@ -681,7 +741,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
         }
 
         // Before the breath, which only rules out hazards: a lap's length is its exit's schedule.
-        if (Features.On(Feature.ExitDoors) && spawned >= nextExitAt)
+        // A fixed corridor's exit comes at the same place in every lap.
+        if (Features.On(Feature.ExitDoors) && (fixedLaps ? pieceInLap >= placeLength : spawned >= nextExitAt))
         {
             var exit = FindExitIndex();
             if (exit >= 0)
@@ -691,7 +752,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         }
 
         // A breath means nothing to survive, so nothing that can kill you goes in it.
-        if (Calm(spawned))
+        if (Calm(Ordinal))
         {
             var clean = PickCleanIndex();
             if (clean >= 0)

@@ -55,12 +55,13 @@ A draft for the owner to edit.
 |---|---|
 | A, D or the arrow keys | steer |
 | Space | jump; let go early for a short hop |
-| Left Shift or Q | look back in the mirror |
+| Shift (either) or Q | look back in the mirror |
 | E | leave through an exit |
 | P or Esc | pause; then T for the title, F for reduced flashing, M to mute |
 | R, held | restart |
+| F, M on the title | reduced flashing, mute, without starting a run |
 | Enter, on the title | today's run |
-| Any other key, on the title | the story |
+| Any other key, on the title | the story; a click only focuses the game |
 
 ## Images
 
