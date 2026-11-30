@@ -232,13 +232,13 @@ public class TitleScreen : MonoBehaviour
 
         // Behind the small lines, which sit over the lit floor and read at under 2:1 without it.
         // First, so it draws under them.
-        var band = RuntimeUi.CreateFullScreenImage(canvas.transform, "Band", new Color(0f, 0f, 0f, 0.6f));
+        var band = RuntimeUi.CreateFullScreenImage(canvas.transform, "Band", new Color(0f, 0f, 0f, 0.72f));
         var bandRect = band.rectTransform;
         bandRect.anchorMin = new Vector2(0f, 0.5f);
         bandRect.anchorMax = new Vector2(1f, 0.5f);
         bandRect.pivot = new Vector2(0.5f, 0.5f);
-        bandRect.anchoredPosition = new Vector2(0f, -185f);
-        bandRect.sizeDelta = new Vector2(0f, 250f);
+        bandRect.anchoredPosition = new Vector2(0f, -215f);
+        bandRect.sizeDelta = new Vector2(0f, 340f);
 
         var column = new RuntimeUi.Column(canvas.transform, centre, TextAlignmentOptions.Center, 0f, 180f, 1400f, 14f);
 
