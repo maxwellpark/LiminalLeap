@@ -8,13 +8,7 @@ Buildable now and checked in a browser build, top down (specified 2026-11-30). T
 (`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
 slices are checkable without the licence.
 
-1. **Signs say the same every lap of a fixed corridor, a loop or not.** Sign rolls come from one
-   stream per place today, so a detour's replayed pieces draw extra rolls and every sign after
-   them changes.
-   - Check: a sign's roll comes from the place and the piece's position, and the lap's layout
-     hash includes the signs; `pilot-loop` then fails if a loop changes a later sign.
-   - Touches: `ProceduralTrackGenerator.Announce`, `LayLap`.
-2. **A place's map survives a reload.** Maps are new save data; only dailies have been reloaded
+1. **A place's map survives a reload.** Maps are new save data; only dailies have been reloaded
    in a browser (`save-reload`).
    - Check: a pilot run leaves the office on the fixed corridor, reloads the page, and the boot
      reports the saved marks it read (`data-saved-marks`), no fewer than the run left.
@@ -84,6 +78,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-01: a fixed corridor's signs are rolled by position, so every lap's signs match, a
+  detour or not, and the lap layout check counts them (`max/fixed-signs`).
 - 2026-12-01: the fixed corridor is on for players; the pilot checks every story place's laps
   are laid alike (`max/fixed-laps-on`).
 - 2026-11-30: with the fixed corridor on, each lap of a story place has a fork past every anomaly;
