@@ -310,9 +310,9 @@ public class ProceduralTrackGenerator : MonoBehaviour
         Remember(piece, laying, exit);
 
         active.Add(piece);
-        var sign = Announce(piece, laying);
+        var painted = Announce(piece, laying);
 
-        LayLap(piece, exit, laying, sign);
+        LayLap(piece, exit, laying, painted);
 
         laidMetres += Vector3.Distance(nextEnd, piece.GetEndPosition());
         nextEnd = piece.GetEndPosition();
@@ -553,7 +553,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
     }
 
     // The sign painted for it counts in the lap's layout, so a check sees the signs repeat too.
-    private void LayLap(TrackPiece piece, bool exit, Laying laying, int sign)
+    private void LayLap(TrackPiece piece, bool exit, Laying laying, int painted)
     {
         piece.Lap = lap;
         piece.EndsLap = false;
@@ -587,7 +587,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
             sign.Paint(lap, lap == laps.CleanLap);
         }
 
-        lapHash = unchecked((lapHash * 31 + piece.PrefabIndex * 7919 + (piece.Calm ? 1 : 0)) * 17 + sign);
+        lapHash = unchecked((lapHash * 31 + piece.PrefabIndex * 7919 + (piece.Calm ? 1 : 0)) * 17 + painted);
         if (exit)
         {
             piece.EndsLap = true;
