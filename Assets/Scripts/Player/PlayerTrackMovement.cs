@@ -380,6 +380,7 @@ public class PlayerTrackMovement : MonoBehaviour
             }
 
             piece.Passed = true;
+            MarkMap(piece);
             piece = trackManager.GetClosestPiece(basePos);
         }
 
@@ -623,6 +624,22 @@ public class PlayerTrackMovement : MonoBehaviour
         Strip.Mark(DistanceCovered, StretchMark.Dodged);
         fovKick = pickupFovKick;
         ToastManager.GetInstance().ShowArcade($"AVOIDED   +{reward * Multiplier:F0}");
+    }
+
+    // Saved with the run, at its end, not per piece.
+    private static void MarkMap(TrackPiece piece)
+    {
+        var place = RunMode.Story ? Places.ForRun() : null;
+        if (place == null || !piece.InFixedLap)
+        {
+            return;
+        }
+
+        var map = SaveStore.Data.Map(place.Id);
+        if (MapMarker.Passed(map, piece.Ordinal, piece.Floor, piece.Landmark, piece.Anomaly) > 0)
+        {
+            PageReady.MapMarks(map.Marks.Count);
+        }
     }
 
     private void ResetRun(bool lap = false)

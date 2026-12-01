@@ -56,6 +56,10 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-lap-layouts", seen.slice(-12).join(","));
   },
 
+  PageMapMarksMark: function (count) {
+    document.documentElement.setAttribute("data-map-marks", String(count));
+  },
+
   PageLapMark: function () {
     var root = document.documentElement;
     root.setAttribute("data-laps", String((parseInt(root.getAttribute("data-laps") || "0", 10)) + 1));
