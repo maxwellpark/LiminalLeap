@@ -13,6 +13,7 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <ProjectReference Include="../Rules/Rules.csproj" />
+    <Compile Include="../../../Assets/Tests/EditMode/SignTextTests.cs" Link="SignTextTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/DetourForkTests.cs" Link="DetourForkTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/LapRuleTests.cs" Link="LapRuleTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/LoopRuleTests.cs" Link="LoopRuleTests.cs" />
