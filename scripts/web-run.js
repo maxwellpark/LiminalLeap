@@ -680,6 +680,25 @@ async function pilotFixed(browser, url) {
     await page.waitForTimeout(1500);
     await page.focus("canvas");
     await page.keyboard.press("Space");
+    // Starting over in the office, once this run has marked its map, shows the place's card with
+    // what was marked.
+    await page.waitForFunction(() => {
+      const r = document.documentElement;
+      return Number(r.getAttribute("data-map-marks")) >= 2 || r.getAttribute("data-copy-target") !== null;
+    }, null, { timeout: 300000, polling: 250 }).catch(() => {});
+    if ((await attr("data-copy-target")) === null) {
+      await page.keyboard.down("r");
+      await page.waitForTimeout(1200);
+      await page.keyboard.up("r");
+    }
+    const card = await page
+      .waitForFunction(() => document.documentElement.getAttribute("data-plan") === "card", null, { timeout: 15000 })
+      .then(() => true, () => false);
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: path.join(out, "pilot-plan-card.png") });
+    if (!card) {
+      failures.push(`the place card drew no plan after a start over: marks ${await attr("data-map-marks")}`);
+    }
     // Three laps laid, or out of the office with what it laid.
     await page.waitForFunction(() => {
       const r = document.documentElement;
@@ -697,6 +716,18 @@ async function pilotFixed(browser, url) {
     console.log(`  map marks ${marks}`);
     if (!(marks >= 2)) {
       failures.push(`the map gained ${marks} marks on a fixed corridor`);
+    }
+    // And the summary, once out of the office.
+    const summary = await page
+      .waitForFunction(() => {
+        const r = document.documentElement;
+        return r.getAttribute("data-copy-target") !== null && r.getAttribute("data-plan") === "summary";
+      }, null, { timeout: 300000, polling: 1000 })
+      .then(() => true, () => false);
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: path.join(out, "pilot-plan-summary.png") });
+    if (!summary) {
+      failures.push(`the summary drew no plan: plan ${await attr("data-plan")}, runs ${await attr("data-runs")}`);
     }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
@@ -791,9 +822,12 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    ok = await pilotOffice(browser, url);
-    ok = (await pilotFixed(browser, url)) && ok;
-    ok = (await pilotStory(browser, url)) && ok;
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-story": pilotStory };
+    for (const name of Object.keys(runs)) {
+      if (!only || only === name) {
+        ok = (await runs[name](browser, url)) && ok;
+      }
+    }
     await browser.close();
     server.close();
     console.log(ok ? `web-run: the pilot got out, captures in ${out}` : "web-run: failed");

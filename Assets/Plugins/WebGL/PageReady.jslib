@@ -60,6 +60,10 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-map-marks", String(count));
   },
 
+  PagePlanMark: function (where) {
+    document.documentElement.setAttribute("data-plan", where === 1 ? "card" : "summary");
+  },
+
   PageLapMark: function () {
     var root = document.documentElement;
     root.setAttribute("data-laps", String((parseInt(root.getAttribute("data-laps") || "0", 10)) + 1));
