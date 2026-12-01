@@ -650,7 +650,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
     }
 
     // Painted a few pieces back so it can be read before the thing it describes turns up.
-    // Returns what it painted, as 1 + truth * 4 + shown, or 0 for no sign.
+    // Returns what it painted and the roll that chose it, or 0 for no sign: lies are rare, so the
+    // roll is what shows a sign that could have come out differently.
     private int Announce(TrackPiece piece, Laying laying)
     {
         if (!Features.On(Feature.LyingSigns) || active.Count <= signLeadPieces)
@@ -676,7 +677,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         var roll = fixedLaps ? SignText.FixedRoll(placeSeed, laying.At) : (float)rng.NextDouble();
         var shown = SignText.Choose(truth, roll, lieChance);
         sign.Paint(shown, truth);
-        return 1 + (int)truth * 4 + (int)shown;
+        return 1 + ((int)truth * 4 + (int)shown) * 256 + (int)(roll * 256f);
     }
 
     private static SignKind TruthFor(TrackPiece piece)
