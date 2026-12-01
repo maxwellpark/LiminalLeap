@@ -22,7 +22,10 @@ public static class MapMarker
             added++;
         }
 
-        if (fork && map.Mark(at, MapMarkKind.Fork)) added++;
+        if (fork && map.Mark(at, MapMarkKind.Fork))
+        {
+            added++;
+        }
         return added;
     }
 }

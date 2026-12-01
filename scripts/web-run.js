@@ -54,6 +54,10 @@ for (const arg of process.argv.slice(2)) {
     positional.push(arg);
   }
 }
+// With --pilot only the pilot's own runs are played; any other would be a green with no run.
+if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-loop", "pilot-map-reload", "pilot-story"].includes(only)) {
+  usage(`${only} isn't a pilot run`);
+}
 const [root, out] = positional;
 if (positional.length !== 2 || !fs.existsSync(path.join(root, "index.html"))) {
   usage("needs a build folder with index.html and a captures folder");
