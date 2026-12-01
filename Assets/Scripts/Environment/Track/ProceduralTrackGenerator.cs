@@ -53,7 +53,6 @@ public class ProceduralTrackGenerator : MonoBehaviour
 
     // A fixed corridor's signs draw apart from its pieces: after a reset there are no pieces back
     // to paint on, so sharing the pieces' rng would lay that lap differently.
-    private System.Random signRng;
 
     // Where a piece falls: in its lap for a fixed corridor, in the run otherwise.
     private int Ordinal => fixedLaps ? pieceInLap : spawned;
@@ -158,7 +157,6 @@ public class ProceduralTrackGenerator : MonoBehaviour
         {
             placeSeed = PlaceSeed(place.Id);
             runSeed = placeSeed;
-            signRng = new System.Random(placeSeed ^ 0x51A9);
             StartLapLayout();
         }
 
@@ -311,10 +309,10 @@ public class ProceduralTrackGenerator : MonoBehaviour
         Place(piece, ref laying);
         Remember(piece, laying, exit);
 
-        LayLap(piece, exit, laying);
-
         active.Add(piece);
-        Announce(piece);
+        var painted = Announce(piece, laying);
+
+        LayLap(piece, exit, laying, painted);
 
         laidMetres += Vector3.Distance(nextEnd, piece.GetEndPosition());
         nextEnd = piece.GetEndPosition();
@@ -554,7 +552,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
         return part;
     }
 
-    private void LayLap(TrackPiece piece, bool exit, Laying laying)
+    // The sign painted for it counts in the lap's layout, so a check sees the signs repeat too.
+    private void LayLap(TrackPiece piece, bool exit, Laying laying, int painted)
     {
         piece.Lap = lap;
         piece.EndsLap = false;
@@ -588,7 +587,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
             sign.Paint(lap, lap == laps.CleanLap);
         }
 
-        lapHash = unchecked(lapHash * 31 + piece.PrefabIndex * 7919 + (piece.Calm ? 1 : 0));
+        lapHash = unchecked((lapHash * 31 + piece.PrefabIndex * 7919 + (piece.Calm ? 1 : 0)) * 17 + painted);
         if (exit)
         {
             piece.EndsLap = true;
@@ -651,18 +650,20 @@ public class ProceduralTrackGenerator : MonoBehaviour
     }
 
     // Painted a few pieces back so it can be read before the thing it describes turns up.
-    private void Announce(TrackPiece piece)
+    // Returns what it painted and the roll that chose it, or 0 for no sign: lies are rare, so the
+    // roll is what shows a sign that could have come out differently.
+    private int Announce(TrackPiece piece, Laying laying)
     {
         if (!Features.On(Feature.LyingSigns) || active.Count <= signLeadPieces)
         {
-            return;
+            return 0;
         }
 
         // Only what is worth announcing, or the signs become wallpaper.
         var truth = TruthFor(piece);
         if (truth == SignKind.Clear)
         {
-            return;
+            return 0;
         }
 
         var host = active[active.Count - 1 - signLeadPieces];
@@ -672,8 +673,11 @@ public class ProceduralTrackGenerator : MonoBehaviour
             sign = host.gameObject.AddComponent<TrackSign>();
         }
 
-        var roll = fixedLaps ? signRng.NextDouble() : rng.NextDouble();
-        sign.Paint(SignText.Choose(truth, (float)roll, lieChance), truth);
+        // A fixed corridor's by position, so a detour's extra signs can't shift the ones after it.
+        var roll = fixedLaps ? SignText.FixedRoll(placeSeed, laying.At) : (float)rng.NextDouble();
+        var shown = SignText.Choose(truth, roll, lieChance);
+        sign.Paint(shown, truth);
+        return 1 + ((int)truth * 4 + (int)shown) * 256 + (int)(roll * 256f);
     }
 
     private static SignKind TruthFor(TrackPiece piece)

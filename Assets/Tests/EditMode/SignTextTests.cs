@@ -77,4 +77,26 @@ public class SignTextTests
         // Too many and the signs become wallpaper.
         Assert.Less(lies / (float)total, 0.3f);
     }
+
+    [Test]
+    public void AFixedCorridorsRollIsThePlacesAndThePositionsAlone()
+    {
+        Assert.AreEqual(SignText.FixedRoll(1234, 7), SignText.FixedRoll(1234, 7));
+        Assert.AreNotEqual(SignText.FixedRoll(1234, 7), SignText.FixedRoll(1234, 8));
+        Assert.AreNotEqual(SignText.FixedRoll(1234, 7), SignText.FixedRoll(4321, 7));
+    }
+
+    [Test]
+    public void AFixedRollSpreadsOverItsRange()
+    {
+        var low = 0;
+        for (var at = 0; at < 1000; at++)
+        {
+            var roll = SignText.FixedRoll(99, at);
+            Assert.That(roll, Is.GreaterThanOrEqualTo(0f).And.LessThan(1f));
+            low += roll < 0.5f ? 1 : 0;
+        }
+
+        Assert.That(low, Is.InRange(400, 600), "about half below the middle");
+    }
 }
