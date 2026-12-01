@@ -8,6 +8,18 @@ Buildable now and checked in a browser build, top down (specified 2026-11-30). T
 (`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
 slices are checkable without the licence.
 
+1. **Signs say the same every lap of a fixed corridor, a loop or not.** Sign rolls come from one
+   stream per place today, so a detour's replayed pieces draw extra rolls and every sign after
+   them changes.
+   - Check: a sign's roll comes from the place and the piece's position, and the lap's layout
+     hash includes the signs; `pilot-loop` then fails if a loop changes a later sign.
+   - Touches: `ProceduralTrackGenerator.Announce`, `LayLap`.
+2. **A place's map survives a reload.** Maps are new save data; only dailies have been reloaded
+   in a browser (`save-reload`).
+   - Check: a pilot run leaves the office on the fixed corridor, reloads the page, and the boot
+     reports the saved marks it read (`data-saved-marks`), no fewer than the run left.
+   - Touches: `SaveStore` (a boot mark), `PageReady`, `web-run.js`.
+
 Then, needing the owner or the licence:
 
 - Turn the fixed corridor on for players (a playtest, or the owner's word; see Blocked on owner).
@@ -51,9 +63,6 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - How itch serves `.gz` files: with a gzip header the wasm compiles while it downloads; the
   build's decompression fallback unzips it in script instead. Worth one measured push.
 
-- The fixed corridor (`Feature.FixedLaps`) is built and checked but off: every lap of a place the
-  same pieces, as in Exit 8, now with its map marks, the plan on the card and summary, and a
-  detour fork each lap. Turn it on for players now, or after a playtest?
 - The daily turns over at UTC midnight, which is a US player's afternoon, and their share line
   then shows tomorrow's date. UTC for everyone (one daily worldwide), or local midnight?
 
@@ -64,20 +73,19 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - An attack at a fork's wall makes the player switch doorways before the wall: hard, not unfair,
   as with any middle-lane hazard. A playtest question if it reads as a cheap death.
 
-- A browser run that plays a story lap: left alone the player dies in seconds, so it needs a
-  pilot, and a pilot in the shipped game is a cheat path; a dev build only, if ever.
 - The pursuer's lane scan from live hazards instead of physics queries each frame: cheaper, but
   it changes a safety path only the PlayMode suites can check, so it waits for the licence.
 
 - A place's best counts only the last lap's score, since each lap resets it. Hidden in the
   story today; matters if place bests are ever shown.
-- Forks in the story places, which need a design that fits the exit rule.
 - Vertical and split pursuer attacks (#67), an attack director (#68), distorted telegraphs
   (#69), attacks per place (#70).
 - Statics out of the run state (#22), the new Input System (#7).
 
 ## Done
 
+- 2026-12-01: the fixed corridor is on for players; the pilot checks every story place's laps
+  are laid alike (`max/fixed-laps-on`).
 - 2026-11-30: with the fixed corridor on, each lap of a story place has a fork past every anomaly;
   its looping door replays the stretch before it without counting (`max/detour-forks`).
 - 2026-11-30: a place's summary and its card on arrival draw what runs there have marked of its
