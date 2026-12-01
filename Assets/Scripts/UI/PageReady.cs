@@ -8,7 +8,7 @@ public static class PageReady
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] private static extern void PageReadyMark();
     [DllImport("__Internal")] private static extern void PageRunMark(string mode, string place);
-    [DllImport("__Internal")] private static extern void PageTitleMark(int dailyRuns);
+    [DllImport("__Internal")] private static extern void PageTitleMark(int dailyRuns, int savedMarks);
     [DllImport("__Internal")] private static extern void PageLapMark();
     [DllImport("__Internal")] private static extern void PagePilotMark();
     [DllImport("__Internal")] private static extern void PageLapLayoutMark(int hash);
@@ -45,11 +45,12 @@ public static class PageReady
     }
 
     // On the title, so a check can tell a run that ended there from one still going, and with
-    // today's daily runs as the save has them, so a check can see the save survive a reload.
-    public static void Title(int dailyRuns)
+    // today's daily runs and the places' map marks as the save has them, so a check can see the
+    // save survive a reload.
+    public static void Title(int dailyRuns, int savedMarks)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        PageTitleMark(dailyRuns);
+        PageTitleMark(dailyRuns, savedMarks);
 #endif
     }
 
