@@ -8,18 +8,13 @@ Buildable now and checked in a browser build, top down (specified 2026-11-30). T
 (`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
 slices are checkable without the licence.
 
-1. **The fixed corridor on for players.** The owner's call (2026-12-01): every lap of a story
-   place is laid the same, with its map, plan line and detour fork.
-   - Check: `Features` defaults `FixedLaps` on; `pilot-office` and `pilot-story`, which don't ask
-     for it, see every lap of a place laid alike; the release build's fourteen runs pass.
-   - Touches: `Features`, `web-run.js`, the decisions doc, GOAL.md's numbers.
-2. **Signs say the same every lap of a fixed corridor, a loop or not.** Sign rolls come from one
+1. **Signs say the same every lap of a fixed corridor, a loop or not.** Sign rolls come from one
    stream per place today, so a detour's replayed pieces draw extra rolls and every sign after
    them changes.
    - Check: a sign's roll comes from the place and the piece's position, and the lap's layout
      hash includes the signs; `pilot-loop` then fails if a loop changes a later sign.
    - Touches: `ProceduralTrackGenerator.Announce`, `LayLap`.
-3. **A place's map survives a reload.** Maps are new save data; only dailies have been reloaded
+2. **A place's map survives a reload.** Maps are new save data; only dailies have been reloaded
    in a browser (`save-reload`).
    - Check: a pilot run leaves the office on the fixed corridor, reloads the page, and the boot
      reports the saved marks it read (`data-saved-marks`), no fewer than the run left.
@@ -89,6 +84,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-01: the fixed corridor is on for players; the pilot checks every story place's laps
+  are laid alike (`max/fixed-laps-on`).
 - 2026-11-30: with the fixed corridor on, each lap of a story place has a fork past every anomaly;
   its looping door replays the stretch before it without counting (`max/detour-forks`).
 - 2026-11-30: a place's summary and its card on arrival draw what runs there have marked of its
