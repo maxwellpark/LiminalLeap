@@ -13,6 +13,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PagePilotMark();
     [DllImport("__Internal")] private static extern void PageLapLayoutMark(int hash);
     [DllImport("__Internal")] private static extern void PageMapMarksMark(int count);
+    [DllImport("__Internal")] private static extern void PageForksMark(int forks, int loops);
     [DllImport("__Internal")] private static extern void PagePlanMark(int where);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
@@ -101,6 +102,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePlanMark(where);
+#endif
+    }
+
+    // Forks passed in the run, and how many of them were taken by the looping door.
+    public static void Forks(int forks, int loops)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageForksMark(forks, loops);
 #endif
     }
 

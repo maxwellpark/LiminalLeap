@@ -3,7 +3,7 @@
 // were new, so a run can tell what it uncovered.
 public static class MapMarker
 {
-    public static int Passed(PlaceMap map, int at, Floor floor, int landmark, AnomalyKind anomaly)
+    public static int Passed(PlaceMap map, int at, Floor floor, int landmark, AnomalyKind anomaly, bool fork = false)
     {
         var added = 0;
 
@@ -22,6 +22,7 @@ public static class MapMarker
             added++;
         }
 
+        if (fork && map.Mark(at, MapMarkKind.Fork)) added++;
         return added;
     }
 }

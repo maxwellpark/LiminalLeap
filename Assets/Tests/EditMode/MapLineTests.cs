@@ -69,4 +69,13 @@ public class MapLineTests
         StringAssert.StartsWith("<mspace=", shown);
         Assert.AreEqual(Cells(MapLine.Render(map, 30)), Cells(shown));
     }
+
+    [Test]
+    public void AForkShowsWhereItStandsAndIsWorthALine()
+    {
+        var map = new PlaceMap { Id = "office" };
+        map.Mark(28, MapMarkKind.Fork);
+        Assert.IsTrue(MapLine.HasAnything(map));
+        Assert.AreEqual(MapLine.Fork, Cells(MapLine.Render(map, 30))[28]);
+    }
 }
