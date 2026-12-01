@@ -13,6 +13,8 @@ players of short horror, and the streamers who play it.
 
 - [ ] Every Unity suite passes: `scripts/check.sh` exits 0.
 - [ ] Each story place can be got out of, start to end: `StoryTests` and `LapTests` pass.
+  The browser half holds: the test pilot plays the whole story out, office, school and house,
+  with every call right and no death (`scripts/check-pilot.sh`, `pilot-story`, 2026-11-30).
 - [ ] A place loops back on itself (#51): a junction returns to track already run, with a test.
   Built and compiled in db92197 (LoopTests); open until the test has run.
 - [ ] A WebGL build is on itch: `scripts/deploy-itch.sh` pushed, and a run starts in the browser.
