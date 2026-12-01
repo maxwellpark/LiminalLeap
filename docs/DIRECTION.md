@@ -121,6 +121,9 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Decided 2026-12-01 (owner): the fixed corridor is on for players. Every lap of a story place
+  is laid the same, with its map, plan line and detour fork; the anomalies still vary per lap.
+  To change: `Features.DefaultFor`.
 - Default 2026-11-30 [needs-review]: map slice 1, a place's laps as one fixed corridor, is built
   behind `Feature.FixedLaps`, off. With it on, every lap of a place lays the same pieces,
   scenery seeds and calm stretches, from a seed taken from the place's id, and its exit at the
