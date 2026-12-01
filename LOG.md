@@ -124,3 +124,21 @@ session are in docs/DIRECTION.md, each marked needs-review.
   floor-sign boxes, film grain, a labelled HUD and a plated place card.
 - Ready stays empty: the rest needs the Unity licence or the owner.
 
+
+## 2026-11-30 to 2026-12-01
+
+The map's slices, then the fixed corridor on, all checked in a browser without the licence.
+
+- Map marks (#146), the plan line on the card and summary (#147), detour forks (#148). A review
+  found the pilot looped every lap, so the loop check compared two looped laps; fixed, and a
+  build that counted the detour failed it.
+- The fixed corridor on for players, on the owner's word (#149); every place's laps checked
+  alike by the pilot.
+- Signs rolled by position (#150). A mutant rolling them per run passed until the roll was
+  counted in the lap hash, as lies are rare; it fails now.
+- A place's map survives a reload (#151).
+
+End of batch. Landed: #146 to #151, open and stacked on #144 and #145, none merged (no merge
+ask). Half done: nothing. Blocked on the owner: the licence, itch, players, the shared tools,
+the daily rollover, the story death reason, the splash screen, `.gz` serving, re-signing at home.
+Next: Ready is empty; spec the next items.
