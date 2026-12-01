@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-loop", "pilot-story"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-loop", "pilot-map-reload", "pilot-story"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -53,6 +53,10 @@ for (const arg of process.argv.slice(2)) {
   } else {
     positional.push(arg);
   }
+}
+// With --pilot only the pilot's own runs are played; any other would be a green with no run.
+if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-loop", "pilot-map-reload", "pilot-story"].includes(only)) {
+  usage(`${only} isn't a pilot run`);
 }
 const [root, out] = positional;
 if (positional.length !== 2 || !fs.existsSync(path.join(root, "index.html"))) {
@@ -801,6 +805,48 @@ async function pilotLoop(browser, url) {
   return failures.length === 0;
 }
 
+// A place's map is kept in the save: out of the office on its fixed corridor, a reload's title
+// reads at least the marks the run left.
+async function pilotMapReload(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (n) => page.evaluate((name) => document.documentElement.getAttribute(name), n);
+  const ready = () => page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+  try {
+    await page.goto(url + "?pilot");
+    await ready();
+    await page.waitForTimeout(1500);
+    if ((await attr("data-saved-marks")) !== "0") {
+      failures.push(`a fresh browser's save holds ${await attr("data-saved-marks")} map marks`);
+    }
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+    const left = await page
+      .waitForFunction(() => document.documentElement.getAttribute("data-copy-target") !== null, null, { timeout: 300000, polling: 1000 })
+      .then(() => true, () => false);
+    if (!left) {
+      failures.push("never got out of the office");
+    } else {
+      const marks = Number(await attr("data-map-marks"));
+      await page.waitForTimeout(2000); // the storage write is asynchronous
+      await page.reload();
+      await ready();
+      await page.waitForTimeout(1500);
+      const saved = Number(await attr("data-saved-marks"));
+      console.log(`  ${marks} marks in the run, ${saved} in the save after a reload`);
+      if (!(marks >= 2) || !(saved >= marks)) {
+        failures.push(`the run marked ${marks}, the reloaded save holds ${saved}`);
+      }
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-map-reload${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
 // The whole story under the pilot: out of the office, the school and the house in turn, each
 // place's line copied from its summary, with no death on the way, and back to the title.
 const STORY = ["the office", "the school", "the house"];
@@ -893,7 +939,7 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-loop": pilotLoop, "pilot-story": pilotStory };
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory };
     for (const name of Object.keys(runs)) {
       if (!only || only === name) {
         ok = (await runs[name](browser, url)) && ok;

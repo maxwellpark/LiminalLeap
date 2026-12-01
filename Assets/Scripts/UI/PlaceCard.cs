@@ -35,7 +35,8 @@ public class PlaceCard : Singleton<PlaceCard>
         arrival.text = place.Arrival;
 
         // What earlier runs marked of the place's plan, once there is any; the plate grows to hold it.
-        plan.text = MapLine.Shown(SaveStore.Data.FindMap(place.Id), place.Length);
+        // Only in the story: a daily lays its own corridor in the same place's look.
+        plan.text = RunMode.Story ? MapLine.Shown(SaveStore.Data.FindMap(place.Id), place.Length) : string.Empty;
         plate.offsetMin = new Vector2(0f, plan.text.Length > 0 ? PlateBottomWithPlan : PlateBottom);
         if (plan.text.Length > 0)
         {

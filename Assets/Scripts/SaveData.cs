@@ -224,6 +224,18 @@ public class SaveData
         }
     }
 
+    // Every place's marks together, so a check can see the maps survive a reload.
+    public int MarkCount()
+    {
+        var count = 0;
+        for (var i = 0; Maps != null && i < Maps.Count; i++)
+        {
+            count += Maps[i].Marks?.Count ?? 0;
+        }
+
+        return count;
+    }
+
     // The place's map if a run has made one, without making one: for showing it.
     public PlaceMap FindMap(string id)
     {

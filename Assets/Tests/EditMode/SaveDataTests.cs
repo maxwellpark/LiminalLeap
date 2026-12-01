@@ -178,4 +178,18 @@ public class SaveDataTests
         s.Map("office").Mark(3, MapMarkKind.Fork);
         Assert.AreSame(s.Map("office"), s.FindMap("office"));
     }
+
+    [Test]
+    public void MarksAreCountedAcrossEveryMap()
+    {
+        var s = new SaveData();
+        Assert.AreEqual(0, s.MarkCount());
+        s.Map("office").Mark(3, MapMarkKind.Fork);
+        s.Map("office").Mark(5, MapMarkKind.Landmark, 1);
+        s.Map("school").Mark(0, MapMarkKind.Floor, 2);
+        Assert.AreEqual(3, s.MarkCount());
+
+        s.Maps = null;
+        Assert.AreEqual(0, s.MarkCount(), "an old save without maps");
+    }
 }
