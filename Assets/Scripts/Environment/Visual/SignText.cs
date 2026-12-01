@@ -42,6 +42,22 @@ public static class SignText
         return All[((int)truth + offset) % All.Length];
     }
 
+    // A fixed corridor's roll for the sign at a position: the same every lap, whatever was laid
+    // before it, a detour included.
+    public static float FixedRoll(int placeSeed, int at)
+    {
+        unchecked
+        {
+            var h = (uint)(placeSeed * 73856093) ^ (uint)((at + 1) * 19349663) ^ 0x51A9u;
+            h ^= h >> 13;
+            h *= 0x85ebca6b;
+            h ^= h >> 16;
+            h *= 0xc2b2ae35;
+            h ^= h >> 16;
+            return (h & 0xFFFFFF) / (float)0x1000000;
+        }
+    }
+
     public static bool IsLie(SignKind truth, SignKind shown)
     {
         return truth != shown;

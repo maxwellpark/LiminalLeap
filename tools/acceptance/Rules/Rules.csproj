@@ -7,6 +7,7 @@
     <LangVersion>9.0</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../Assets/Scripts/Environment/Visual/SignText.cs" Link="SignText.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Track/DetourFork.cs" Link="DetourFork.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Track/CalmRhythm.cs" Link="CalmRhythm.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Anomalies/LapRule.cs" Link="LapRule.cs" />
