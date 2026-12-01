@@ -48,7 +48,7 @@ public static class Features
             Feature.LightAsResource => false,
             Feature.Loops => true,
             Feature.Surfaces => true,
-            Feature.FixedLaps => false,
+            Feature.FixedLaps => true,
             _ => throw new ArgumentOutOfRangeException(nameof(feature), feature, "no default set"),
         };
     }

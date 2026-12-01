@@ -658,6 +658,12 @@ async function pilotOffice(browser, url) {
         failures.push(`the pilot died on the way: runs ${await attr("data-runs")}`);
       }
       console.log(`  laps ${await attr("data-laps")}, line: ${JSON.stringify(text.split("\n").slice(0, 3).join(" | "))}`);
+      // The fixed corridor is on for players: every lap of the office laid alike.
+      const layouts = (await attr("data-lap-layouts") || "").split(",").filter((s) => s);
+      console.log(`  layouts ${layouts.join(" ")}`);
+      if (layouts.length < 2 || new Set(layouts).size !== 1) {
+        failures.push(`the office's laps weren't laid alike: ${layouts.join(" ")}`);
+      }
     }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
@@ -827,6 +833,12 @@ async function pilotStory(browser, url) {
         failures.push(`died in ${place}: runs ${await attr("data-runs")}`);
       }
 
+      // Each of the place's laps laid alike: the mark is cleared as each place starts.
+      const own = (await attr("data-lap-layouts") || "").split(",").filter((s) => s);
+      if (own.length < 2 || new Set(own).size !== 1) {
+        failures.push(`${place}'s laps weren't laid alike: ${own.join(" ")}`);
+      }
+
       await page.waitForTimeout(800);
       await page.screenshot({ path: path.join(out, `pilot-story-${i + 1}.png`) });
       const [x, y, w, h] = (await attr("data-copy-target")).split(",").map(Number);
@@ -846,6 +858,7 @@ async function pilotStory(browser, url) {
 
       // On to the next place, or from the last back to the title.
       await page.waitForTimeout(1200);
+      await page.evaluate(() => document.documentElement.removeAttribute("data-lap-layouts"));
       await page.focus("canvas");
       await page.keyboard.press("Space");
       await page.waitForFunction(() => document.documentElement.getAttribute("data-copy-target") === null, null, { timeout: 20000 }).catch(() => {});
