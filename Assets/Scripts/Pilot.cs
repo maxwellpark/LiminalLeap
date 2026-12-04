@@ -2,6 +2,7 @@ using UnityEngine;
 
 // A test pilot for development builds: with "pilot" in the page's address nothing kills the
 // player and each exit is called right, so a browser check can play laps and leave a place.
+// "wrongcall" makes the first call wrong, and "loopdoor" takes a fork's looping door once.
 // Release builds compile it out, so the shipped game has no such door.
 public static class Pilot
 {
