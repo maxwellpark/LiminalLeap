@@ -39,4 +39,5 @@ players of short horror, and the streamers who play it.
 
 ## Last checked
 
-2026-11-26, at bb57655, with the WebGL build checked in a browser (thirteen runs, all passing).
+2026-12-04, at 7f1c2fe, with the WebGL build checked in a browser (fourteen runs, all passing) and
+the test pilot's six runs on a development build.

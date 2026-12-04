@@ -74,6 +74,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-04: a pilot run makes a wrong call in the office and still gets out, so the wrong-call
+  path is checked in a browser too (`max/wrong-call`).
 - 2026-12-01: #144 to #151 reviewed and merged in order (master 3a5341c): the map's marks, line
   and forks, the fixed corridor on for players, its signs and the reload check. Review fixes on
   the way: the arrival card drew a story map over a daily, a one-line `if` without braces, and
