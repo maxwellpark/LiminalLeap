@@ -9,6 +9,7 @@ public static class Pilot
     private static int on = -1;
     private static bool loopDoor;
     private static bool looped;
+    private static bool wrongCall;
 #endif
 
     public static bool On
@@ -30,6 +31,8 @@ public static class Pilot
                 }
                 // Through a fixed corridor's looping door once, to check the detour isn't counted.
                 loopDoor = on == 1 && url.Substring(query).Contains("loopdoor");
+                // Runs past the first exit, which is a wrong call on the opening clean lap.
+                wrongCall = on == 1 && url.Substring(query).Contains("wrongcall");
                 if (on == 1)
                 {
                     PageReady.PilotOn();
@@ -65,6 +68,12 @@ public static class Pilot
     // Right where a player who reads the lap right would be: at the exit when nothing's wrong.
     public static bool TakesExit(LapRule laps)
     {
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+        if (laps != null && wrongCall && laps.History.Count == 0)
+        {
+            return false;
+        }
+#endif
         return laps != null && !laps.HasAnomaly(laps.Lap);
     }
 }
