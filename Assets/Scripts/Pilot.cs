@@ -2,6 +2,7 @@ using UnityEngine;
 
 // A test pilot for development builds: with "pilot" in the page's address nothing kills the
 // player and each exit is called right, so a browser check can play laps and leave a place.
+// "wrongcall" makes the first call wrong, and "loopdoor" takes a fork's looping door once.
 // Release builds compile it out, so the shipped game has no such door.
 public static class Pilot
 {
@@ -9,6 +10,7 @@ public static class Pilot
     private static int on = -1;
     private static bool loopDoor;
     private static bool looped;
+    private static bool wrongCall;
 #endif
 
     public static bool On
@@ -30,6 +32,8 @@ public static class Pilot
                 }
                 // Through a fixed corridor's looping door once, to check the detour isn't counted.
                 loopDoor = on == 1 && url.Substring(query).Contains("loopdoor");
+                // Runs past the first exit, which is a wrong call on the opening clean lap.
+                wrongCall = on == 1 && url.Substring(query).Contains("wrongcall");
                 if (on == 1)
                 {
                     PageReady.PilotOn();
@@ -65,6 +69,12 @@ public static class Pilot
     // Right where a player who reads the lap right would be: at the exit when nothing's wrong.
     public static bool TakesExit(LapRule laps)
     {
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+        if (laps != null && wrongCall && laps.History.Count == 0)
+        {
+            return false;
+        }
+#endif
         return laps != null && !laps.HasAnomaly(laps.Lap);
     }
 }

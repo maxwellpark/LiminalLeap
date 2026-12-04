@@ -4,13 +4,12 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Buildable now and checked in a browser build, top down (specified 2026-11-30). The test pilot
-(`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
-slices are checkable without the licence.
+Nothing is buildable now without the owner or the licence. The test pilot
+(`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so browser-checkable
+work can be specified and built without the licence when there is some.
 
-Then, needing the owner or the licence:
+Needing the owner or the licence:
 
-- Turn the fixed corridor on for players (a playtest, or the owner's word; see Blocked on owner).
 - The hidden door and second way out, once its content is designed (owner).
 - The Unity suites, once the licence is set up.
 
@@ -75,6 +74,8 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-04: a pilot run makes a wrong call in the office and still gets out, so the wrong-call
+  path is checked in a browser too (`max/wrong-call`).
 - 2026-12-01: #144 to #151 reviewed and merged in order (master 3a5341c): the map's marks, line
   and forks, the fixed corridor on for players, its signs and the reload check. Review fixes on
   the way: the arrival card drew a story map over a daily, a one-line `if` without braces, and

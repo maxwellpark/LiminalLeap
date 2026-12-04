@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-loop", "pilot-map-reload", "pilot-story"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -55,7 +55,7 @@ for (const arg of process.argv.slice(2)) {
   }
 }
 // With --pilot only the pilot's own runs are played; any other would be a green with no run.
-if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-loop", "pilot-map-reload", "pilot-story"].includes(only)) {
+if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story"].includes(only)) {
   usage(`${only} isn't a pilot run`);
 }
 const [root, out] = positional;
@@ -753,6 +753,60 @@ async function pilotFixed(browser, url) {
   return failures.length === 0;
 }
 
+// A wrong call: the pilot runs past the office's first exit, which is clean, so the lap starts
+// again with the count lost; it then plays on and gets out, and the line says one call was wrong.
+async function pilotWrong(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (n) => page.evaluate((name) => document.documentElement.getAttribute(name), n);
+  try {
+    await page.goto(url + "?pilot&wrongcall");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+    const gotOut = await page
+      .waitForFunction(() => document.documentElement.getAttribute("data-copy-target") !== null, null, { timeout: 420000, polling: 1000 })
+      .then(() => true, () => false);
+    await page.screenshot({ path: path.join(out, "pilot-wrong.png") });
+    if (!gotOut) {
+      failures.push(`never got out of the office after a wrong call: runs ${await attr("data-runs")}, laps ${await attr("data-laps")}`);
+    } else {
+      const [x, y, w, h] = (await attr("data-copy-target")).split(",").map(Number);
+      const at = await page.evaluate(([cx, cy]) => {
+        const c = document.querySelector("#unity-canvas");
+        const r = c.getBoundingClientRect();
+        return { x: r.left + cx * r.width / c.width, y: r.bottom - cy * r.height / c.height };
+      }, [x + w / 2, y + h / 2]);
+      await page.waitForTimeout(800);
+      await page.mouse.click(at.x, at.y);
+      await page.waitForTimeout(800);
+      const text = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+      const lines = text.split("\n");
+      console.log(`  laps ${await attr("data-laps")}, line: ${JSON.stringify(lines.slice(0, 3).join(" | "))}`);
+      if (!(lines[1] || "").startsWith("\u2B1B")) {
+        failures.push("the strip doesn't open with a wrong call: " + JSON.stringify(lines[1] || ""));
+      }
+      if (!/ 1 wrong$/.test(lines[2] || "")) {
+        failures.push("the line doesn't say one call was wrong: " + JSON.stringify(lines[2] || ""));
+      }
+      if (await attr("data-runs") !== "1") {
+        failures.push(`the pilot died on the way: runs ${await attr("data-runs")}`);
+      }
+      // The wrong call sent the lap back to its start, which the page counts.
+      if (!(Number(await attr("data-laps")) >= 1)) {
+        failures.push(`the lap wasn't started again after the wrong call: laps ${await attr("data-laps")}`);
+      }
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-wrong${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
 // A fixed corridor's looping door, taken once: the detour lays the stretch before the fork again
 // and offers the fork again, and counts for nothing, so the lap is still the lap.
 async function pilotLoop(browser, url) {
@@ -939,7 +993,7 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory };
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory };
     for (const name of Object.keys(runs)) {
       if (!only || only === name) {
         ok = (await runs[name](browser, url)) && ok;
