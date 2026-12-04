@@ -4,13 +4,12 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Buildable now and checked in a browser build, top down (specified 2026-11-30). The test pilot
-(`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so the map's
-slices are checkable without the licence.
+Nothing is buildable now without the owner or the licence. The test pilot
+(`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so browser-checkable
+work can be specified and built without the licence when there is some.
 
-Then, needing the owner or the licence:
+Needing the owner or the licence:
 
-- Turn the fixed corridor on for players (a playtest, or the owner's word; see Blocked on owner).
 - The hidden door and second way out, once its content is designed (owner).
 - The Unity suites, once the licence is set up.
 
