@@ -764,7 +764,6 @@ async function pilotMirror(browser, url) {
           }
           const key = `${lap}:${at}`;
           if (wanted.includes(key) && !grabs[key]) {
-            await page.waitForTimeout(200);
             grabs[key] = await page.screenshot({ path: path.join(out, `pilot-mirror-${kind}-${key.replace(":", "-")}.png`) });
             if (key === "1:15") {
               if (anomaly !== kind || shows !== "Behind" || ends !== "1") {

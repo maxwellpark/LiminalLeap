@@ -168,7 +168,11 @@ public class TrackScenery : MonoBehaviour
 
         if (material == null)
         {
+            // Glowing, so it carries down a dim corridor the way the exit sign does.
             material = new Material(Shader.Find("Standard")) { color = colour };
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", colour * 0.9f);
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         }
 
         part = GameObject.CreatePrimitive(PrimitiveType.Cube);
