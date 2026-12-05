@@ -1180,6 +1180,18 @@ async function pilotStory(browser, url) {
         failures.push(`${place}'s laps weren't laid alike: ${own.join(" ")}`);
       }
 
+      // The house's summary lists the building's log and ends on the line about the one behind.
+      if (i === STORY.length - 1) {
+        const log = (await attr("data-log")) || "";
+        const parts = log.split("|");
+        console.log(`  ${place}'s log: ${JSON.stringify(log)}`);
+        if (!/^VISIT 3   LEFT AT \d+ M$/.test(parts[parts.length - 2] || "") || parts[parts.length - 1] !== "THE ONE BEHIND YOU WAS AN EARLIER VISIT") {
+          failures.push(`the house's summary lists ${JSON.stringify(log)}`);
+        }
+      } else if ((await attr("data-log")) !== null) {
+        failures.push(`${place}'s summary listed the log`);
+      }
+
       await page.waitForTimeout(800);
       await page.screenshot({ path: path.join(out, `pilot-story-${i + 1}.png`) });
       const [x, y, w, h] = (await attr("data-copy-target")).split(",").map(Number);

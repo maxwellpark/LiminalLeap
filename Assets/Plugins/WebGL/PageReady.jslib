@@ -77,6 +77,10 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-note", UTF8ToString(note));
   },
 
+  PageLogMark: function (lines) {
+    document.documentElement.setAttribute("data-log", UTF8ToString(lines));
+  },
+
   PageForksMark: function (forks, loops) {
     document.documentElement.setAttribute("data-forks", String(forks));
     document.documentElement.setAttribute("data-loops", String(loops));

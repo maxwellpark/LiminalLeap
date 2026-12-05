@@ -17,6 +17,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageForksMark(int forks, int loops);
     [DllImport("__Internal")] private static extern void PagePlanMark(int where);
     [DllImport("__Internal")] private static extern void PageVisitMark(int visits, string note);
+    [DllImport("__Internal")] private static extern void PageLogMark(string lines);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
@@ -121,6 +122,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PageVisitMark(visits, note);
+#endif
+    }
+
+    // What the story's last summary lists of the building's log, lines joined by a bar.
+    public static void Log(string lines)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageLogMark(lines);
 #endif
     }
 

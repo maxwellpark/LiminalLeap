@@ -75,4 +75,35 @@ public static class VisitLog
 
         return save.Visits;
     }
+
+    // The last line of the story, in the building's voice.
+    public const string Closing = "THE ONE BEHIND YOU WAS AN EARLIER VISIT";
+
+    // The latest visits as filed, oldest first, under a count of the ones left out. Nothing
+    // when the building has filed none.
+    public static string[] Listing(SaveData save, int maxLines)
+    {
+        var notes = save.VisitNotes;
+        if (notes == null || notes.Count == 0 || maxLines <= 0)
+        {
+            return new string[0];
+        }
+
+        var shown = Math.Min(notes.Count, maxLines);
+        var hidden = save.Visits - shown;
+        var lines = new System.Collections.Generic.List<string>();
+        if (hidden > 0)
+        {
+            lines.Add($"AND {hidden} MORE");
+        }
+
+        for (var i = notes.Count - shown; i < notes.Count; i++)
+        {
+            // The oldest note kept is visit (Visits - Count + 1), however long the history.
+            var visit = save.Visits - notes.Count + i + 1;
+            lines.Add($"VISIT {visit}   {notes[i]}");
+        }
+
+        return lines.ToArray();
+    }
 }

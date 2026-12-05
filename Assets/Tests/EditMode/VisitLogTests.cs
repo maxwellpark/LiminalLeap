@@ -147,4 +147,72 @@ public class VisitLogTests
         Assert.AreEqual("LOST FOOTING AT 40 M", s.VisitNotes[0]);
         Assert.AreEqual("LEFT AT 95 M", s.VisitNotes[1], "a way out has no cause to file");
     }
+
+    [Test]
+    public void NothingFiledListsNothing()
+    {
+        Assert.AreEqual(0, VisitLog.Listing(SaveData.Fresh(), 4).Length);
+    }
+
+    [Test]
+    public void ASmallHistoryListsEveryVisitNumberedOldestFirst()
+    {
+        var s = SaveData.Fresh();
+        VisitLog.File(s, IncidentNote.For(DeathCause.Hazard, 10f));
+        VisitLog.File(s, IncidentNote.Left(60f));
+
+        var lines = VisitLog.Listing(s, 4);
+
+        CollectionAssert.AreEqual(new[] { "VISIT 1   STRUCK AT 10 M", "VISIT 2   LEFT AT 60 M" }, lines);
+    }
+
+    // The count of what is left out is the visits, not the notes kept, so it holds past NotesKept.
+    [Test]
+    public void ALongHistoryCapsAtAFewLinesAndSaysHowManyMore()
+    {
+        var s = SaveData.Fresh();
+        for (var i = 1; i <= 15; i++)
+        {
+            VisitLog.File(s, IncidentNote.Left(i * 10));
+        }
+
+        var lines = VisitLog.Listing(s, 3);
+
+        CollectionAssert.AreEqual(
+            new[] { "AND 12 MORE", "VISIT 13   LEFT AT 130 M", "VISIT 14   LEFT AT 140 M", "VISIT 15   LEFT AT 150 M" },
+            lines);
+    }
+
+    [Test]
+    public void ExactlyAsManyVisitsAsLinesSaysNothingMore()
+    {
+        var s = SaveData.Fresh();
+        for (var i = 1; i <= 3; i++)
+        {
+            VisitLog.File(s, IncidentNote.Left(i));
+        }
+
+        var lines = VisitLog.Listing(s, 3);
+
+        Assert.AreEqual(3, lines.Length);
+        StringAssert.StartsWith("VISIT 1", lines[0]);
+    }
+
+    [Test]
+    public void TheListingAndItsClosingFitTheSummary()
+    {
+        var s = SaveData.Fresh();
+        for (var i = 0; i < 30; i++)
+        {
+            VisitLog.File(s, IncidentNote.For(DeathCause.Floor, 99999f));
+        }
+
+        foreach (var line in VisitLog.Listing(s, 4))
+        {
+            Assert.LessOrEqual(line.Length, 40, line);
+        }
+
+        Assert.LessOrEqual(VisitLog.Closing.Length, 40);
+        StringAssert.DoesNotContain("DIE", VisitLog.Closing);
+    }
 }
