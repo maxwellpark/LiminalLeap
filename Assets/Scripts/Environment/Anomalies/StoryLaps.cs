@@ -24,6 +24,7 @@ public static class StoryLaps
         {
             placeId = place.Id;
             Rule = new LapRule(Seeds.Next(), place.Calls, place.AnomalyChance, place.BehindShare);
+            Pilot.Force(Rule);
         }
 
         return Rule;

@@ -45,6 +45,11 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-muted", String(muted));
   },
 
+  // The piece the player just passed, in a development build only (see Pilot).
+  PagePieceMark: function (piece) {
+    document.documentElement.setAttribute("data-piece", UTF8ToString(piece));
+  },
+
   PagePilotMark: function () {
     document.documentElement.setAttribute("data-pilot", "1");
   },

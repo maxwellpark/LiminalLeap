@@ -84,6 +84,8 @@ public class TrackScenery : MonoBehaviour
         pillar.localScale = new Vector3(rest.x, Mathf.Max(2f, tall), rest.z);
     }
 
+    public bool IsWrong => wrong;
+
     // Against a baseline Vary never produces, or it isn't wrong, just varied.
     public void MakeWrong(AnomalyKind kind)
     {

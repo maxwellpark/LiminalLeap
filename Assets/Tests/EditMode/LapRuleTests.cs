@@ -441,4 +441,37 @@ public class LapRuleTests
             Assert.AreEqual(Shared(0f).HasAnomaly(lap), Shared(1f).HasAnomaly(lap), "lap " + lap);
         }
     }
+
+    [Test]
+    public void AForcedAnomalyIsInEveryLapAfterTheCleanOne()
+    {
+        var rule = new LapRule(7, 3, 0f);
+        rule.Force(AnomalyKind.HangingPillars, AnomalyView.Behind, 12);
+
+        Assert.IsFalse(rule.HasAnomaly(0), "the clean lap stays clean");
+        for (var lap = 1; lap < 20; lap++)
+        {
+            Assert.IsTrue(rule.HasAnomaly(lap), "lap " + lap);
+            Assert.AreEqual(AnomalyKind.HangingPillars, rule.KindFor(lap));
+            Assert.AreEqual(AnomalyView.Behind, rule.ViewFor(lap));
+            Assert.AreEqual(12, rule.StretchStart(lap, 30));
+        }
+
+        Assert.IsTrue(rule.InStretch(1, 12, 30));
+        Assert.IsTrue(rule.InStretch(1, 15, 30));
+        Assert.IsFalse(rule.InStretch(1, 16, 30));
+    }
+
+    [Test]
+    public void ForcingNoAnomalyChangesNothing()
+    {
+        var plain = Rule(chance: 0.5f);
+        var forced = Rule(chance: 0.5f);
+        forced.Force(AnomalyKind.None, AnomalyView.Behind, 9);
+        for (var lap = 0; lap < 60; lap++)
+        {
+            Assert.AreEqual(plain.KindFor(lap), forced.KindFor(lap), "lap " + lap);
+            Assert.AreEqual(plain.StretchStart(lap, 30), forced.StretchStart(lap, 30), "lap " + lap);
+        }
+    }
 }

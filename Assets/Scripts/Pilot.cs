@@ -3,6 +3,8 @@ using UnityEngine;
 // A test pilot for development builds: with "pilot" in the page's address nothing kills the
 // player and each exit is called right, so a browser check can play laps and leave a place.
 // "wrongcall" makes the first call wrong, and "loopdoor" takes a fork's looping door once.
+// "lookback" holds the mirror up all run, since nothing here hurts it, and
+// "anomaly=Kind:Ahead|Behind" and "stretch=N" put that one anomaly in every lap after the clean one.
 // Release builds compile it out, so the shipped game has no such door.
 public static class Pilot
 {
@@ -11,6 +13,11 @@ public static class Pilot
     private static bool loopDoor;
     private static bool looped;
     private static bool wrongCall;
+    private static bool lookBack;
+    private static bool forced;
+    private static AnomalyKind forcedKind;
+    private static AnomalyView forcedView;
+    private static int forcedStart;
 #endif
 
     public static bool On
@@ -34,6 +41,11 @@ public static class Pilot
                 loopDoor = on == 1 && url.Substring(query).Contains("loopdoor");
                 // Runs past the first exit, which is a wrong call on the opening clean lap.
                 wrongCall = on == 1 && url.Substring(query).Contains("wrongcall");
+                lookBack = on == 1 && url.Substring(query).Contains("lookback");
+                if (on == 1)
+                {
+                    ReadForced(url.Substring(query));
+                }
                 if (on == 1)
                 {
                     PageReady.PilotOn();
@@ -45,6 +57,67 @@ public static class Pilot
             return false;
 #endif
         }
+    }
+
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+    // "anomaly=HangingPillars:Behind" and "stretch=12", each optional but the first.
+    private static void ReadForced(string query)
+    {
+        foreach (var part in query.TrimStart('?').Split('&'))
+        {
+            var pair = part.Split('=');
+            if (pair.Length != 2)
+            {
+                continue;
+            }
+
+            if (pair[0] == "anomaly")
+            {
+                var named = pair[1].Split(':');
+                forced = System.Enum.TryParse(named[0], true, out forcedKind) && forcedKind != AnomalyKind.None;
+                forcedView = named.Length > 1 && named[1].ToLowerInvariant() == "behind" ? AnomalyView.Behind : AnomalyView.Ahead;
+            }
+            else if (pair[0] == "stretch" && int.TryParse(pair[1], out var start))
+            {
+                forcedStart = start;
+            }
+        }
+    }
+#endif
+
+    // Puts the address's anomaly into a rule, when it names one.
+    public static void Force(LapRule rule)
+    {
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+        if (On && forced && rule != null)
+        {
+            rule.Force(forcedKind, forcedView, forcedStart);
+        }
+#endif
+    }
+
+    public static bool Looking
+    {
+        get
+        {
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+            return On && lookBack;
+#else
+            return false;
+#endif
+        }
+    }
+
+    // Tells the page which piece the player just left, for the checks that read the lap's layout.
+    public static void Passed(TrackPiece piece)
+    {
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+        if (On && piece.InLap >= 0)
+        {
+            var track = ProceduralTrackGenerator.Current;
+            PageReady.Piece($"{piece.Lap}:{piece.InLap}:{piece.Anomaly}:{piece.Shows}:{(piece.EndsStretch ? 1 : 0)}:{(track != null ? track.WrongAhead() : 0)}");
+        }
+#endif
     }
 
     // The door to steer for at a fork: on, or the looping one the first time when asked to.
@@ -109,7 +182,7 @@ public class PilotInput : IInputSource
     public bool JumpReleased => keys.JumpReleased;
     public bool RestartPressed => keys.RestartPressed;
     public bool RestartHeld => keys.RestartHeld;
-    public bool LookingBack => keys.LookingBack;
+    public bool LookingBack => keys.LookingBack || Pilot.Looking;
     public bool BankPressed => Clean || keys.BankPressed;
     public Vector2 Pointer => keys.Pointer;
     public bool PointerPressed => keys.PointerPressed;

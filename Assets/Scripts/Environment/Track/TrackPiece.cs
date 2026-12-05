@@ -14,6 +14,24 @@ public class TrackPiece : MonoBehaviour
     public bool EndsLap { get; set; }
     public AnomalyKind Anomaly { get; set; }
 
+    // Whether that shows ahead as the piece is laid, or only once the player has passed it, and where
+    // the piece sits in its lap (-1 for a detour's), and whether it ends the anomaly's stretch.
+    public AnomalyView Shows { get; set; }
+    public int InLap { get; set; } = -1;
+    public bool EndsStretch { get; set; }
+
+    // A behind anomaly turns up as the player leaves the piece, so the view ahead never carried it.
+    public bool ShowBehind()
+    {
+        if (Shows != AnomalyView.Behind || Anomaly == AnomalyKind.None || Scenery == null)
+        {
+            return false;
+        }
+
+        Scenery.MakeWrong(Anomaly);
+        return true;
+    }
+
     // Which of the place's props stands here, or -1, and whether this lap is a fixed corridor's,
     // where a position means the same place every lap, so the map can record it.
     public int Landmark { get; private set; } = -1;

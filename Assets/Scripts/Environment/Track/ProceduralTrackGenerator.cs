@@ -558,6 +558,9 @@ public class ProceduralTrackGenerator : MonoBehaviour
         piece.Lap = lap;
         piece.EndsLap = false;
         piece.Anomaly = AnomalyKind.None;
+        piece.Shows = AnomalyView.Ahead;
+        piece.InLap = -1;
+        piece.EndsStretch = false;
 
         // A detour doesn't count toward the lap: no position, nothing wrong, not in its hash.
         if (laps == null || laying.Replaying || laying.Again)
@@ -565,10 +568,15 @@ public class ProceduralTrackGenerator : MonoBehaviour
             return;
         }
 
+        piece.InLap = pieceInLap;
         if (laps.InStretch(lap, pieceInLap, placeLength))
         {
             piece.Anomaly = laps.KindFor(lap);
-            if (piece.Scenery != null)
+            piece.Shows = laps.ViewFor(lap);
+            piece.EndsStretch = !laps.InStretch(lap, pieceInLap + 1, placeLength);
+
+            // One that only shows behind waits until the player has passed the piece.
+            if (piece.Scenery != null && piece.Shows == AnomalyView.Ahead)
             {
                 piece.Scenery.MakeWrong(piece.Anomaly);
             }
@@ -848,6 +856,22 @@ public class ProceduralTrackGenerator : MonoBehaviour
         var piece = Instantiate(piecePrefabs[index], transform);
         piece.PrefabIndex = index;
         return piece;
+    }
+
+    // Pieces still ahead that already carry their anomaly: none for a behind one, or it showed ahead.
+    public int WrongAhead()
+    {
+        var count = 0;
+        for (var i = 0; i < active.Count; i++)
+        {
+            var scenery = active[i].Scenery;
+            if (!active[i].Passed && scenery != null && scenery.IsWrong)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     private void Recycle(TrackPiece piece)
