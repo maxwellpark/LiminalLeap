@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -558,6 +558,62 @@ async function saveReload(browser, url) {
   }
   await context.close();
   console.log(`${failures.length ? "FAIL" : "ok  "} save-reload${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
+// The story keeps a numbered log of visits: a player who touches nothing is ended by something,
+// the card says which visit and what the building filed, re-entering counts the next one, and a
+// reload carries on from the save.
+async function visitNote(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  const page = await context.newPage();
+  const failures = [];
+  const ready = () => page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+  const visit = () => page.evaluate(() => document.documentElement.getAttribute("data-visit"));
+  const note = () => page.evaluate(() => document.documentElement.getAttribute("data-note"));
+  const waitVisit = (n) => page.waitForFunction((want) => document.documentElement.getAttribute("data-visit") === want, String(n), { timeout: 180000 });
+  const LINE = /^(STRUCK|LOST FOOTING|REACHED) AT \d+ M$/;
+  try {
+    await page.goto(url);
+    await ready();
+    await page.waitForTimeout(1500);
+    if ((await visit()) !== null) {
+      failures.push(`a fresh browser's page already carries visit ${await visit()}`);
+    }
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+    await waitVisit(1);
+    if (!LINE.test((await note()) || "")) {
+      failures.push(`the first visit's line reads "${await note()}"`);
+    }
+    await page.waitForTimeout(2000); // the card fades in, and the storage write is asynchronous
+    await page.screenshot({ path: path.join(out, "visit-note-1.png") });
+
+    // Space on the card goes back in, and the next death is the next visit.
+    await page.keyboard.press("Space");
+    await waitVisit(2);
+    if (!LINE.test((await note()) || "")) {
+      failures.push(`the second visit's line reads "${await note()}"`);
+    }
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: path.join(out, "visit-note-2.png") });
+
+    // The count is in the save, so a reload goes on from it rather than back to 1.
+    await page.reload();
+    await ready();
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    await page.keyboard.press("Space");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-visit") !== null, null, { timeout: 180000 });
+    const after = await visit();
+    if (after !== "3") {
+      failures.push(`after a reload the next visit is ${after}, not 3`);
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} visit-note${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
   return failures.length === 0;
 }
 
@@ -1216,6 +1272,9 @@ async function pilotStory(browser, url) {
   }
   if (!only || only === "save-reload") {
     ok = (await saveReload(browser, url)) && ok;
+  }
+  if (!only || only === "visit-note") {
+    ok = (await visitNote(browser, url)) && ok;
   }
   if (!only || only === "daily-copy") {
     ok = (await dailyCopy(browser, url)) && ok;

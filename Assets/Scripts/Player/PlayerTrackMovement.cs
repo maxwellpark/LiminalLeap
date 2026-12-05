@@ -554,6 +554,12 @@ public class PlayerTrackMovement : MonoBehaviour
             SaveStore.Data.Ghost = GhostTrace.Best(SaveStore.Data.Ghost, ghostRecorder.Build());
         }
 
+        // Filed before the dispatch, so the summary and the save both see this visit.
+        if (RunMode.Story && outcome != RunOutcome.Abandoned)
+        {
+            VisitLog.End(SaveStore.Data, outcome, cause, DistanceCovered);
+        }
+
         GameManager.EventService.Dispatch(new OnDeathEvent(DistanceCovered, outcome, cause));
 
         // The outcome is reported by RunSummary, so no toast for it here.

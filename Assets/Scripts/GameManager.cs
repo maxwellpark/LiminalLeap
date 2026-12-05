@@ -49,7 +49,6 @@ public class GameManager : Singleton<GameManager>
             if (place != null)
             {
                 SaveStore.Data.PlaceBest(place.Id).Record(score);
-                FileVisit(evt);
             }
         }
         else
@@ -68,14 +67,5 @@ public class GameManager : Singleton<GameManager>
         data.HighScore = SaveStore.Data.HighScore;
 
         EventService.Dispatch<OnDataUpdatedEvent>();
-    }
-
-    // The building keeps a line for each visit, however it ended.
-    private static void FileVisit(OnDeathEvent evt)
-    {
-        var note = evt.Outcome == RunOutcome.Died
-            ? IncidentNote.For(evt.Cause, evt.DistanceCovered)
-            : IncidentNote.Left(evt.DistanceCovered);
-        VisitLog.File(SaveStore.Data, note);
     }
 }

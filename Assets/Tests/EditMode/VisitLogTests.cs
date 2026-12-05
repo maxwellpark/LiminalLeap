@@ -135,4 +135,16 @@ public class VisitLogTests
         Assert.AreEqual(1, VisitLog.File(s, "LEFT AT 1 M"));
         Assert.AreEqual(1, s.VisitNotes.Count);
     }
+
+    [Test]
+    public void AVisitThatEndsInDeathFilesItsCauseAndAWayOutFilesLeaving()
+    {
+        var s = SaveData.Fresh();
+
+        VisitLog.End(s, RunOutcome.Died, DeathCause.Floor, 40f);
+        VisitLog.End(s, RunOutcome.Banked, DeathCause.Floor, 95f);
+
+        Assert.AreEqual("LOST FOOTING AT 40 M", s.VisitNotes[0]);
+        Assert.AreEqual("LEFT AT 95 M", s.VisitNotes[1], "a way out has no cause to file");
+    }
 }

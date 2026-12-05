@@ -68,6 +68,40 @@ public class RunSummary : Singleton<RunSummary>
         {
             ShowPlace(place, laps.History);
         }
+        else if (evt.Outcome == RunOutcome.Died && place != null)
+        {
+            ShowVisit(place);
+        }
+    }
+
+    // A death in the story is the building filing a visit: no score, nothing to copy.
+    private void ShowVisit(Place place)
+    {
+        if (headline == null)
+        {
+            return;
+        }
+
+        var data = SaveStore.Data;
+        var note = data.VisitNotes.Count > 0 ? data.VisitNotes[data.VisitNotes.Count - 1] : string.Empty;
+
+        headline.text = place.EndedHeading;
+        headline.color = new Color(1f, 0.45f, 0.4f);
+        score.text = "<size=26>" + VisitLog.Heading(data.Visits);
+        score.color = RuntimeUi.Ink;
+        detail.text = note;
+        best.text = string.Empty;
+        strip.text = string.Empty;
+        PageReady.Visit(data.Visits, note);
+
+        Share = null;
+        Copied = false;
+        ShareClipboard.Disarm();
+        copyTarget = default;
+        prompt.text = RunAgain;
+
+        visibleAt = -1f;
+        WaitingForInput = true;
     }
 
     private void ShowPlace(Place place, System.Collections.Generic.IReadOnlyList<bool> calls)

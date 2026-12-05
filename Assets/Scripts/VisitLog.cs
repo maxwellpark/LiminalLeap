@@ -55,6 +55,12 @@ public static class VisitLog
         return $"{Visitor}  VISIT {visit}";
     }
 
+    // However the visit ended: a death has its cause, a way out reads as leaving.
+    public static int End(SaveData save, RunOutcome outcome, DeathCause cause, float metres)
+    {
+        return File(save, outcome == RunOutcome.Died ? IncidentNote.For(cause, metres) : IncidentNote.Left(metres));
+    }
+
     // Returns the visit's number.
     public static int File(SaveData save, string note)
     {

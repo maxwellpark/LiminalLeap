@@ -70,6 +70,13 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-plan", where === 1 ? "card" : "summary");
   },
 
+  // The visit the story's card shows and the building's line on it.
+  PageVisitMark: function (visits, note) {
+    var root = document.documentElement;
+    root.setAttribute("data-visit", String(visits));
+    root.setAttribute("data-note", UTF8ToString(note));
+  },
+
   PageForksMark: function (forks, loops) {
     document.documentElement.setAttribute("data-forks", String(forks));
     document.documentElement.setAttribute("data-loops", String(loops));
