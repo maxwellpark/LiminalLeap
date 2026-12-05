@@ -10,6 +10,14 @@ public enum AnomalyKind
     WrongCount,      // the floor count skips, when only a fade can change it
 }
 
+// Where a stretch anomaly shows: in the view ahead as you come to it, or only in the mirror once
+// you have passed it.
+public enum AnomalyView
+{
+    Ahead,
+    Behind,
+}
+
 public enum LapCall
 {
     Onward,   // right to run past: the next lap carries on
@@ -34,6 +42,7 @@ public sealed class LapRule
     public int Seed { get; }
     public int Required { get; }
     public float Chance { get; }
+    public float BehindShare { get; }  // of the stretch anomalies, those that only show behind you
 
     public int Lap { get; private set; }        // the lap the player is in
     public int CleanLap { get; private set; }   // first lap after a start or a wrong call
@@ -44,11 +53,12 @@ public sealed class LapRule
     // Every call made in the place, right or wrong, for the share line.
     public IReadOnlyList<bool> History => history;
 
-    public LapRule(int seed, int required, float chance)
+    public LapRule(int seed, int required, float chance, float behindShare = 0f)
     {
         Seed = seed;
         Required = Math.Max(1, required);
         Chance = Math.Max(0f, Math.Min(1f, chance));
+        BehindShare = Math.Max(0f, Math.Min(1f, behindShare));
     }
 
     // The first lap after a start is always clean, so there's a baseline to tell wrong from.
@@ -60,6 +70,18 @@ public sealed class LapRule
     public AnomalyKind KindFor(int lap)
     {
         return HasAnomaly(lap) ? Kinds[(int)(Hash01(Seed, lap, 2) * Kinds.Length) % Kinds.Length] : AnomalyKind.None;
+    }
+
+    // The count is painted at the lap's start, before anything could be passed, so it is always ahead.
+    public AnomalyView ViewFor(int lap)
+    {
+        var kind = KindFor(lap);
+        if (kind == AnomalyKind.None || kind == AnomalyKind.WrongCount)
+        {
+            return AnomalyView.Ahead;
+        }
+
+        return Hash01(Seed, lap, 4) < BehindShare ? AnomalyView.Behind : AnomalyView.Ahead;
     }
 
     // Away from both ends, so it isn't in the lead-in and there's time to decide after it.

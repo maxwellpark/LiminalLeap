@@ -19,10 +19,11 @@ public static class StoryLaps
         }
 
         // Retuned from the overlay counts as a new rule, and the count starts again.
-        if (Rule == null || placeId != place.Id || Rule.Required != place.Calls || Rule.Chance != place.AnomalyChance)
+        if (Rule == null || placeId != place.Id || Rule.Required != place.Calls || Rule.Chance != place.AnomalyChance
+            || Rule.BehindShare != place.BehindShare)
         {
             placeId = place.Id;
-            Rule = new LapRule(Seeds.Next(), place.Calls, place.AnomalyChance);
+            Rule = new LapRule(Seeds.Next(), place.Calls, place.AnomalyChance, place.BehindShare);
         }
 
         return Rule;

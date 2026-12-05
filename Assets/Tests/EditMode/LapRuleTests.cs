@@ -332,4 +332,113 @@ public class LapRuleTests
             Assert.AreEqual(said, calls, line);
         }
     }
+
+    private static LapRule Shared(float share, int seed = 7)
+    {
+        return new LapRule(seed, 3, 1f, share);
+    }
+
+    [Test]
+    public void AnomalyViewsDefaultToAhead()
+    {
+        var rule = Rule(chance: 1f);
+        for (var lap = 1; lap < 200; lap++)
+        {
+            Assert.AreEqual(AnomalyView.Ahead, rule.ViewFor(lap), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void ACleanLapHasNoBehindView()
+    {
+        var rule = new LapRule(7, 3, 0f, 1f);
+        for (var lap = 0; lap < 100; lap++)
+        {
+            Assert.AreEqual(AnomalyView.Ahead, rule.ViewFor(lap), "lap " + lap);
+        }
+
+        Assert.AreEqual(AnomalyView.Ahead, Shared(1f).ViewFor(0), "the first lap is clean");
+    }
+
+    [Test]
+    public void TheViewIsStablePerSeedAndLap()
+    {
+        for (var lap = 1; lap < 60; lap++)
+        {
+            Assert.AreEqual(Shared(0.5f).ViewFor(lap), Shared(0.5f).ViewFor(lap), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void AShareOfOneIsBehindForEveryStretchAnomalyAndShareZeroNever()
+    {
+        var all = Shared(1f);
+        var none = Shared(0f);
+        for (var lap = 1; lap < 300; lap++)
+        {
+            var kind = all.KindFor(lap);
+            var behind = kind != AnomalyKind.WrongCount;
+            Assert.AreEqual(behind ? AnomalyView.Behind : AnomalyView.Ahead, all.ViewFor(lap), "lap " + lap + " " + kind);
+            Assert.AreEqual(AnomalyView.Ahead, none.ViewFor(lap), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void TheCountIsPaintedAtTheLapsStartSoItIsNeverBehind()
+    {
+        var seen = 0;
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var rule = Shared(1f, seed);
+            for (var lap = 1; lap < 40; lap++)
+            {
+                if (rule.KindFor(lap) == AnomalyKind.WrongCount)
+                {
+                    seen++;
+                    Assert.AreEqual(AnomalyView.Ahead, rule.ViewFor(lap));
+                }
+            }
+        }
+
+        Assert.Greater(seen, 0, "no wrong count drawn, so this proves nothing");
+    }
+
+    [Test]
+    public void TheSharesHoldOverManySeeds()
+    {
+        foreach (var share in new[] { 0.34f, 0.5f, 0.67f })
+        {
+            var behind = 0;
+            var total = 0;
+            for (var seed = 0; seed < 200; seed++)
+            {
+                var rule = Shared(share, seed);
+                for (var lap = 1; lap < 30; lap++)
+                {
+                    if (rule.KindFor(lap) == AnomalyKind.None || rule.KindFor(lap) == AnomalyKind.WrongCount)
+                    {
+                        continue;
+                    }
+
+                    total++;
+                    if (rule.ViewFor(lap) == AnomalyView.Behind)
+                    {
+                        behind++;
+                    }
+                }
+            }
+
+            Assert.AreEqual(share, behind / (float)total, 0.04f, "share " + share);
+        }
+    }
+
+    [Test]
+    public void TheViewDoesNotChangeWhichKindOrLapIsWrong()
+    {
+        for (var lap = 0; lap < 100; lap++)
+        {
+            Assert.AreEqual(Shared(0f).KindFor(lap), Shared(1f).KindFor(lap), "lap " + lap);
+            Assert.AreEqual(Shared(0f).HasAnomaly(lap), Shared(1f).HasAnomaly(lap), "lap " + lap);
+        }
+    }
 }
