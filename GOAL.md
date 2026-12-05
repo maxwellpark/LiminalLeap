@@ -28,7 +28,7 @@ players of short horror, and the streamers who play it.
   used so far.
 - Run loop allocations over baseline, from `AllocationTests`: 577 B/frame.
 - WebGL build size, from `scripts/build-web.sh`: 11 MB of a 25 MB budget.
-- Pure tests under .NET, from `scripts/acceptance.sh`: 174 passing.
+- Pure tests under .NET, from `scripts/acceptance.sh`: 185 passing.
 
 ## Out of scope
 
@@ -39,5 +39,5 @@ players of short horror, and the streamers who play it.
 
 ## Last checked
 
-2026-12-04, at 7f1c2fe, with the WebGL build checked in a browser (fourteen runs, all passing) and
-the test pilot's six runs on a development build.
+2026-12-05, at dd551bb, with the WebGL build checked in a browser (fourteen runs, all passing) and
+the test pilot's runs on a development build (the six story runs, five mirror runs and five ahead runs).

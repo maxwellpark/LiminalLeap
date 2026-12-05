@@ -14,7 +14,7 @@ longer memory of track behind the player so the mirror has something to show.
 | 5 | The clean lap shows the mirror nothing wrong | `pilot-mirror`: lap 0 counts 0 wrong parts in the mirror | pass | verified (browser) |
 | 6 | At the end of the stretch the mirror sees the anomaly | `pilot-mirror`: wrong parts in the mirror's view within fog range, WrongLight 5, HangingPillars 9 to 11, LowLights 5, WallDoor 5, WallNotice 5 (at least 3 asked) | pass | verified (browser) |
 | 7 | The same anomalies shown ahead are seen ahead (so 6 isn't passing for want of anything to see) | `pilot-ahead`: 5, 11, 6, 5, 6 wrong parts in view ahead the piece before the stretch | pass | verified (browser) |
-| 8 | Laps stay laid alike, and the story still plays through | all six earlier pilot runs pass on the same build: `pilot-office` layouts match, `pilot-fixed`, `pilot-wrong`, `pilot-loop`, `pilot-map-reload`, `pilot-story` (288 s, every call right, no death) | pass | verified (browser) |
+| 8 | Laps stay laid alike, and the story still plays through | the release build (11 MB) passes all fourteen browser runs, and all six earlier pilot runs pass on the development build: `pilot-office` layouts match, `pilot-fixed`, `pilot-wrong`, `pilot-loop`, `pilot-map-reload`, `pilot-story` (288 s, every call right, no death) | pass | verified (browser) |
 | 9 | The test pilot's new options exist only in development builds | `Pilot.cs` branches and `Pilot.Passed` sit under `DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR`; `data-piece` is only ever set from there | pass | by reading, and the release `pilot-off` run |
 
 ## Captures
