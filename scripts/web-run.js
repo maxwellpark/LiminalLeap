@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -55,7 +55,7 @@ for (const arg of process.argv.slice(2)) {
   }
 }
 // With --pilot only the pilot's own runs are played; any other would be a green with no run.
-if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror"].includes(only)) {
+if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"].includes(only)) {
   usage(`${only} isn't a pilot run`);
 }
 const [root, out] = positional;
@@ -789,8 +789,8 @@ async function pilotMirror(browser, url) {
         if (seenBehindClean !== 0) {
           failures.push(`the clean lap showed the mirror ${seenBehindClean} wrong parts`);
         }
-        if (seenBehind < 1) {
-          failures.push("the mirror saw none of the anomaly at the end of its stretch");
+        if (seenBehind < 3) {
+          failures.push(`the mirror saw ${seenBehind} wrong parts at the end of its stretch, fewer than 3`);
         }
       }
     } catch (e) {
@@ -798,6 +798,56 @@ async function pilotMirror(browser, url) {
     }
     await context.close();
     console.log(`${failures.length ? "FAIL" : "ok  "} pilot-mirror ${kind}${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+    allOk = allOk && failures.length === 0;
+  }
+  return allOk;
+}
+
+// The same anomalies shown ahead, the way the rule always had them: at the piece before the stretch
+// the view ahead must see wrong parts, so the mirror check above isn't passing for want of anything
+// to see. The captures are what a person looks at.
+async function pilotAhead(browser, url) {
+  let allOk = true;
+  for (const kind of MIRROR_KINDS) {
+    const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+    const page = await context.newPage();
+    const failures = [];
+    let seen = -1;
+    try {
+      await page.goto(`${url}?pilot&fixedlaps&lookback&anomaly=${kind}:Ahead&stretch=12`);
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+      await page.waitForTimeout(1500);
+      await page.focus("canvas");
+      await page.keyboard.press("Space");
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+      let last = "";
+      const until = Date.now() + 240000;
+      while (seen < 0 && Date.now() < until) {
+        const mark = (await page.evaluate(() => document.documentElement.getAttribute("data-piece"))) || "";
+        if (mark && mark !== last) {
+          last = mark;
+          const [lap, at, , , , , , aheadView] = mark.split(":");
+          if (lap === "1" && at === "11") {
+            seen = Number(aheadView);
+            await page.waitForTimeout(100);
+            await page.screenshot({ path: path.join(out, `pilot-ahead-${kind}.png`) });
+          }
+        }
+        await page.waitForTimeout(40);
+      }
+      if (seen < 0) {
+        failures.push("never reached the piece before the stretch on lap 1");
+      } else {
+        console.log(`  ${kind}: wrong parts the view ahead sees ${seen}`);
+        if (seen < 1) {
+          failures.push("the view ahead saw none of an anomaly laid ahead");
+        }
+      }
+    } catch (e) {
+      failures.push(String(e.message || e).split("\n")[0]);
+    }
+    await context.close();
+    console.log(`${failures.length ? "FAIL" : "ok  "} pilot-ahead ${kind}${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
     allOk = allOk && failures.length === 0;
   }
   return allOk;
@@ -1119,7 +1169,7 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory, "pilot-mirror": pilotMirror };
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory, "pilot-mirror": pilotMirror, "pilot-ahead": pilotAhead };
     for (const name of Object.keys(runs)) {
       if (!only || only === name) {
         ok = (await runs[name](browser, url)) && ok;

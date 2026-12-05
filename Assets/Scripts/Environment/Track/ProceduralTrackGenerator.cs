@@ -7,7 +7,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
     [SerializeField] private TrackPiece[] piecePrefabs;
     [SerializeField] private Transform player;
     [SerializeField] private int piecesAhead = 8;       // pieces kept spawned in front
-    [SerializeField] private float recycleBehind = 6f;  // recycle once the player is this far past a piece
+    [SerializeField] private float recycleBehind = 40f;  // recycle once the player is this far past a piece; the mirror shows what is left
     [SerializeField] private Vector3 startPosition = Vector3.zero;
     [SerializeField] private Vector3 startForward = Vector3.forward;
     [SerializeField] private int seed = 12345;          // used when no run mode has been chosen
