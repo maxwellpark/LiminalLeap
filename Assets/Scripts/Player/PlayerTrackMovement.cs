@@ -380,6 +380,8 @@ public class PlayerTrackMovement : MonoBehaviour
             }
 
             piece.Passed = true;
+            piece.ShowBehind();
+            Pilot.Passed(piece);
             MarkMap(piece);
             piece = trackManager.GetClosestPiece(basePos);
         }

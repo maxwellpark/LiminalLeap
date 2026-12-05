@@ -8,6 +8,16 @@ public enum AnomalyKind
     HangingPillars,  // pillars that stop short of the floor
     LowLights,       // strip lights hung at head height
     WrongCount,      // the floor count skips, when only a fade can change it
+    WallDoor,        // a door stands in a wall that was bare, in each piece of the stretch
+    WallNotice,      // a notice is pinned to a wall that had nothing on it
+}
+
+// Where a stretch anomaly shows: in the view ahead as you come to it, or only in the mirror once
+// you have passed it.
+public enum AnomalyView
+{
+    Ahead,
+    Behind,
 }
 
 public enum LapCall
@@ -29,11 +39,14 @@ public sealed class LapRule
         AnomalyKind.HangingPillars,
         AnomalyKind.LowLights,
         AnomalyKind.WrongCount,
+        AnomalyKind.WallDoor,
+        AnomalyKind.WallNotice,
     };
 
     public int Seed { get; }
     public int Required { get; }
     public float Chance { get; }
+    public float BehindShare { get; }  // of the stretch anomalies, those that only show behind you
 
     public int Lap { get; private set; }        // the lap the player is in
     public int CleanLap { get; private set; }   // first lap after a start or a wrong call
@@ -41,30 +54,80 @@ public sealed class LapRule
 
     private readonly List<bool> history = new();
 
+    // A check's way to put one anomaly in every lap after the clean one, at a fixed place in it.
+    private bool forced;
+    private AnomalyKind forcedKind;
+    private AnomalyView forcedView;
+    private int forcedStart;
+
     // Every call made in the place, right or wrong, for the share line.
     public IReadOnlyList<bool> History => history;
 
-    public LapRule(int seed, int required, float chance)
+    public LapRule(int seed, int required, float chance, float behindShare = 0f)
     {
         Seed = seed;
         Required = Math.Max(1, required);
         Chance = Math.Max(0f, Math.Min(1f, chance));
+        BehindShare = Math.Max(0f, Math.Min(1f, behindShare));
+    }
+
+    // Every lap but the clean one carries this anomaly, its stretch starting at the given piece.
+    // For a development build's test pilot; a player's rule never has it.
+    public void Force(AnomalyKind kind, AnomalyView view, int stretchStart)
+    {
+        forced = kind != AnomalyKind.None;
+        forcedKind = kind;
+        forcedView = view;
+        forcedStart = stretchStart;
     }
 
     // The first lap after a start is always clean, so there's a baseline to tell wrong from.
     public bool HasAnomaly(int lap)
     {
-        return lap != CleanLap && Hash01(Seed, lap, 1) < Chance;
+        return lap != CleanLap && (forced || Hash01(Seed, lap, 1) < Chance);
     }
 
     public AnomalyKind KindFor(int lap)
     {
-        return HasAnomaly(lap) ? Kinds[(int)(Hash01(Seed, lap, 2) * Kinds.Length) % Kinds.Length] : AnomalyKind.None;
+        if (!HasAnomaly(lap))
+        {
+            return AnomalyKind.None;
+        }
+
+        return forced ? forcedKind : Kinds[(int)(Hash01(Seed, lap, 2) * Kinds.Length) % Kinds.Length];
+    }
+
+    // The mirror's frame sits low and the track behind it fades, so only what stands on a wall or glows
+    // a colour that isn't the building's reads in it.
+    public static bool ReadsInMirror(AnomalyKind kind)
+    {
+        return kind == AnomalyKind.WrongLight || kind == AnomalyKind.WallDoor || kind == AnomalyKind.WallNotice;
+    }
+
+    public AnomalyView ViewFor(int lap)
+    {
+        var kind = KindFor(lap);
+        if (kind != AnomalyKind.None && forced)
+        {
+            return forcedView;
+        }
+
+        if (!ReadsInMirror(kind))
+        {
+            return AnomalyView.Ahead;
+        }
+
+        return Hash01(Seed, lap, 4) < BehindShare ? AnomalyView.Behind : AnomalyView.Ahead;
     }
 
     // Away from both ends, so it isn't in the lead-in and there's time to decide after it.
     public int StretchStart(int lap, int lapPieces)
     {
+        if (forced)
+        {
+            return forcedStart;
+        }
+
         var first = lapPieces / 4;
         var span = Math.Max(1, lapPieces / 2 - StretchPieces);
         return first + (int)(Hash01(Seed, lap, 3) * span) % span;

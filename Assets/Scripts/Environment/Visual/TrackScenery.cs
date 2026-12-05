@@ -27,6 +27,17 @@ public class TrackScenery : MonoBehaviour
     private Vector3[] lightRestPosition;
     private bool captured;
     private bool wrong;
+    private AnomalyKind wrongKind;
+
+    // One on each wall so either lane sees it past the pillars, in the gap at the piece's middle.
+    private const float WallFace = 8.35f;
+    private const float PieceMiddle = 5f;
+    private readonly GameObject[] doors = new GameObject[2];
+    private readonly GameObject[] notices = new GameObject[2];
+    private static readonly string[] DoorNames = { "AnomalyDoorLeft", "AnomalyDoorRight" };
+    private static readonly string[] NoticeNames = { "AnomalyNoticeLeft", "AnomalyNoticeRight" };
+    private static Material doorMaterial;
+    private static Material noticeMaterial;
 
     // Seeded by piece ordinal, so the same seed gives the same corridor.
     public void Vary(int seed)
@@ -84,6 +95,8 @@ public class TrackScenery : MonoBehaviour
         pillar.localScale = new Vector3(rest.x, Mathf.Max(2f, tall), rest.z);
     }
 
+    public bool IsWrong => wrong;
+
     // Against a baseline Vary never produces, or it isn't wrong, just varied.
     public void MakeWrong(AnomalyKind kind)
     {
@@ -127,11 +140,106 @@ public class TrackScenery : MonoBehaviour
 
                 break;
 
+            case AnomalyKind.WallDoor:
+            case AnomalyKind.WallNotice:
+                BuildWall(kind);
+                var built = kind == AnomalyKind.WallDoor ? doors : notices;
+                built[0].SetActive(true);
+                built[1].SetActive(true);
+                break;
+
             default:
                 return;
         }
 
         wrong = true;
+        wrongKind = kind;
+    }
+
+    // Builds a behind anomaly's parts as the piece is laid, so passing it doesn't make them mid-run.
+    public void Prepare(AnomalyKind kind)
+    {
+        if (kind == AnomalyKind.WallDoor || kind == AnomalyKind.WallNotice)
+        {
+            BuildWall(kind);
+        }
+    }
+
+    // A door is pale against the dark blockwork; a notice is a bright sheet that reads as paper from
+    // down the corridor. Both are built off and switched on.
+    private void BuildWall(AnomalyKind kind)
+    {
+        var door = kind == AnomalyKind.WallDoor;
+        var parts = door ? doors : notices;
+        for (var side = 0; side < 2; side++)
+        {
+            if (parts[side] != null)
+            {
+                continue;
+            }
+
+            var at = new Vector3(side == 0 ? -WallFace : WallFace, door ? 2.1f : 2.7f, PieceMiddle);
+            parts[side] = door
+                ? WallPart(DoorNames[side], at, new Vector3(0.14f, 4.2f, 2.6f), ref doorMaterial, new Color(0.78f, 0.74f, 0.62f))
+                : WallPart(NoticeNames[side], at, new Vector3(0.06f, 1.6f, 2.2f), ref noticeMaterial, new Color(0.92f, 0.9f, 0.82f));
+            parts[side].SetActive(false);
+        }
+    }
+
+    private GameObject WallPart(string name, Vector3 at, Vector3 size, ref Material material, Color colour)
+    {
+        if (material == null)
+        {
+            // Glowing, so it carries down a dim corridor the way the exit sign does.
+            material = new Material(Shader.Find("Standard")) { color = colour };
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", colour * 0.9f);
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+        }
+
+        var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = name;
+        part.transform.SetParent(transform, false);
+        part.transform.localPosition = at;
+        part.transform.localScale = size;
+        part.GetComponent<Renderer>().sharedMaterial = material;
+        Destroy(part.GetComponent<Collider>());
+        return part;
+    }
+
+    // How many of the wrong parts this piece carries stand in a camera's view and within fog range,
+    // for a check that the mirror sees an anomaly and the view ahead doesn't.
+    public int WrongInView(Plane[] planes, Vector3 from, float range)
+    {
+        if (!wrong)
+        {
+            return 0;
+        }
+
+        var parts = wrongKind switch
+        {
+            AnomalyKind.HangingPillars => pillars,
+            AnomalyKind.WallDoor => new[] { doors[0].transform, doors[1].transform },
+            AnomalyKind.WallNotice => new[] { notices[0].transform, notices[1].transform },
+            _ => lights,
+        };
+        var seen = 0;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (parts[i] == null || !parts[i].gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            var part = parts[i].GetComponentInChildren<Renderer>();
+            if (part != null && (part.bounds.center - from).sqrMagnitude < range * range
+                && GeometryUtility.TestPlanesAABB(planes, part.bounds))
+            {
+                seen++;
+            }
+        }
+
+        return seen;
     }
 
     // Pooled pieces come back carrying whatever was wrong with them last time.
@@ -144,6 +252,19 @@ public class TrackScenery : MonoBehaviour
 
         wrong = false;
         plain ??= new MaterialPropertyBlock();
+
+        for (var side = 0; side < 2; side++)
+        {
+            if (doors[side] != null)
+            {
+                doors[side].SetActive(false);
+            }
+
+            if (notices[side] != null)
+            {
+                notices[side].SetActive(false);
+            }
+        }
 
         for (var i = 0; i < pillars.Length; i++)
         {

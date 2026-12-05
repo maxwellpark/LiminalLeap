@@ -72,6 +72,13 @@ public class UnobservedShifter : Singleton<UnobservedShifter>, IRunResettable
                 continue;
             }
 
+            // Track kept behind for the mirror is in view there, so nothing moves on it.
+            var piece = hazards[i].GetComponentInParent<TrackPiece>();
+            if (piece != null && piece.Passed)
+            {
+                continue;
+            }
+
             TryMove(body);
         }
     }

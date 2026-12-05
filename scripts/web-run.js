@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -55,7 +55,7 @@ for (const arg of process.argv.slice(2)) {
   }
 }
 // With --pilot only the pilot's own runs are played; any other would be a green with no run.
-if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story"].includes(only)) {
+if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"].includes(only)) {
   usage(`${only} isn't a pilot run`);
 }
 const [root, out] = positional;
@@ -677,6 +677,191 @@ async function pilotOffice(browser, url) {
   return failures.length === 0;
 }
 
+// A mean absolute difference between two screenshots' luma inside the mirror's panel, on 10 px
+// block averages so the film grain, new every frame, washes out.
+async function frameDiff(context, a, b) {
+  const page = await context.newPage();
+  const value = await page.evaluate(async ([x, y]) => {
+    const load = async (b64) => {
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const bmp = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const c = document.createElement("canvas");
+      c.width = bmp.width;
+      c.height = bmp.height;
+      const g = c.getContext("2d");
+      g.drawImage(bmp, 0, 0);
+      return g.getImageData(0, 0, c.width, c.height);
+    };
+    const [pi, qi] = [await load(x), await load(y)];
+    const [p, q, width, height] = [pi.data, qi.data, pi.width, pi.height];
+    // The panel's inside, as fractions of the frame, with the bezel left out.
+    const [x0, x1, y0, y1] = [Math.floor(width * 0.22), Math.floor(width * 0.78), Math.floor(height * 0.27), Math.floor(height * 0.75)];
+    const luma = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+    const step = 10;
+    let sum = 0;
+    let n = 0;
+    for (let by = y0; by + step <= y1; by += step) {
+      for (let bx = x0; bx + step <= x1; bx += step) {
+        let sp = 0;
+        let sq = 0;
+        for (let yy = by; yy < by + step; yy++) {
+          for (let xx = bx; xx < bx + step; xx++) {
+            const i = (yy * width + xx) * 4;
+            sp += luma(p, i);
+            sq += luma(q, i);
+          }
+        }
+        sum += Math.abs(sp - sq) / (step * step);
+        n++;
+      }
+    }
+    return sum / n;
+  }, [a.toString("base64"), b.toString("base64")]);
+  await page.close();
+  return value;
+}
+
+// The stretch is fixed at the office's pieces 12 to 15 so lap 0 (clean) and lap 1 line up. A screenshot
+// diff is too noisy to gate on, so the game counts wrong parts in each camera's view and the frame
+// difference is only printed; the ceiling's kinds are checked too, to say how much of them the mirror sees.
+// Behind views are only drawn for what reads in the mirror; the ceiling's kinds are checked here too,
+// forced, to say how much of them it sees.
+const MIRROR_KINDS = ["WrongLight", "HangingPillars", "LowLights", "WallDoor", "WallNotice"];
+const MIRROR_MIN = { WallDoor: 3, WallNotice: 3 };
+async function pilotMirror(browser, url) {
+  let allOk = true;
+  for (const kind of MIRROR_KINDS) {
+    const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+    const page = await context.newPage();
+    const failures = [];
+    const grabs = {};
+    let wrongAhead = 0;
+    let seenAhead = 0;
+    let seenBehindClean = 0;
+    let seenBehind = 0;
+    let fewestAhead = 99;
+    try {
+      await page.goto(`${url}?pilot&fixedlaps&lookback&anomaly=${kind}:Behind&stretch=12`);
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+      await page.waitForTimeout(1500);
+      await page.focus("canvas");
+      await page.keyboard.press("Space");
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+      const wanted = ["0:5", "0:15", "1:5", "1:15"];
+      let last = "";
+      const until = Date.now() + 240000;
+      while (Object.keys(grabs).length < wanted.length && Date.now() < until) {
+        const mark = (await page.evaluate(() => document.documentElement.getAttribute("data-piece"))) || "";
+        if (mark && mark !== last) {
+          last = mark;
+          const [lap, at, anomaly, shows, ends, ahead, behindView, aheadView, laidAhead] = mark.split(":");
+          wrongAhead = Math.max(wrongAhead, Number(ahead));
+          // Mid-lap only: the last pieces before an exit have nothing laid past it.
+          if ((Number(lap) > 0 || Number(at) > 2) && Number(at) <= 20) {
+            fewestAhead = Math.min(fewestAhead, Number(laidAhead));
+          }
+          seenAhead = Math.max(seenAhead, Number(aheadView));
+          if (lap === "0") {
+            seenBehindClean = Math.max(seenBehindClean, Number(behindView));
+          } else if (ends === "1") {
+            seenBehind = Number(behindView);
+          }
+          const key = `${lap}:${at}`;
+          if (wanted.includes(key) && !grabs[key]) {
+            grabs[key] = await page.screenshot({ path: path.join(out, `pilot-mirror-${kind}-${key.replace(":", "-")}.png`) });
+            if (key === "1:15") {
+              if (anomaly !== kind || shows !== "Behind" || ends !== "1") {
+                failures.push(`the stretch's last piece reads ${mark}`);
+              }
+            }
+          }
+        }
+        await page.waitForTimeout(40);
+      }
+      if (Object.keys(grabs).length < wanted.length) {
+        failures.push(`only reached ${Object.keys(grabs).join(" ") || "nothing"} of ${wanted.join(" ")}`);
+      } else {
+        const noise = await frameDiff(context, grabs["0:5"], grabs["1:5"]);
+        const shown = await frameDiff(context, grabs["0:15"], grabs["1:15"]);
+        // The frames differ by where the screenshot landed as much as by the anomaly, so the numbers
+        // are only printed; the captures are for a person to look at.
+        console.log(`  ${kind}: frames differ ${shown.toFixed(2)} (two laps' same piece before it: ${noise.toFixed(2)}); wrong parts the mirror sees ${seenBehind}, ahead ${seenAhead}, wrong pieces ahead ${wrongAhead}, fewest pieces laid ahead mid-lap ${fewestAhead}`);
+        if (wrongAhead !== 0) {
+          failures.push(`${wrongAhead} pieces ahead already carried it`);
+        }
+        if (seenAhead !== 0) {
+          failures.push(`the view ahead saw ${seenAhead} wrong parts`);
+        }
+        // Track kept behind for the mirror mustn't eat the corridor laid in front: 8 are asked for.
+        if (fewestAhead < 6) {
+          failures.push(`only ${fewestAhead} pieces were laid ahead at the fewest`);
+        }
+        if (seenBehindClean !== 0) {
+          failures.push(`the clean lap showed the mirror ${seenBehindClean} wrong parts`);
+        }
+        const least = MIRROR_MIN[kind] || 3;
+        if (seenBehind < least) {
+          failures.push(`the mirror saw ${seenBehind} wrong parts at the end of its stretch, fewer than ${least}`);
+        }
+      }
+    } catch (e) {
+      failures.push(String(e.message || e).split("\n")[0]);
+    }
+    await context.close();
+    console.log(`${failures.length ? "FAIL" : "ok  "} pilot-mirror ${kind}${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+    allOk = allOk && failures.length === 0;
+  }
+  return allOk;
+}
+
+// The same anomalies shown ahead, so the mirror check isn't passing for want of anything to see.
+async function pilotAhead(browser, url) {
+  let allOk = true;
+  for (const kind of MIRROR_KINDS) {
+    const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+    const page = await context.newPage();
+    const failures = [];
+    let seen = -1;
+    try {
+      await page.goto(`${url}?pilot&fixedlaps&lookback&anomaly=${kind}:Ahead&stretch=12`);
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+      await page.waitForTimeout(1500);
+      await page.focus("canvas");
+      await page.keyboard.press("Space");
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+      let last = "";
+      const until = Date.now() + 240000;
+      while (seen < 0 && Date.now() < until) {
+        const mark = (await page.evaluate(() => document.documentElement.getAttribute("data-piece"))) || "";
+        if (mark && mark !== last) {
+          last = mark;
+          const [lap, at, , , , , , aheadView] = mark.split(":");
+          if (lap === "1" && at === "11") {
+            seen = Number(aheadView);
+            await page.waitForTimeout(100);
+            await page.screenshot({ path: path.join(out, `pilot-ahead-${kind}.png`) });
+          }
+        }
+        await page.waitForTimeout(40);
+      }
+      if (seen < 0) {
+        failures.push("never reached the piece before the stretch on lap 1");
+      } else {
+        console.log(`  ${kind}: wrong parts the view ahead sees ${seen}`);
+        if (seen < 1) {
+          failures.push("the view ahead saw none of an anomaly laid ahead");
+        }
+      }
+    } catch (e) {
+      failures.push(String(e.message || e).split("\n")[0]);
+    }
+    await context.close();
+    console.log(`${failures.length ? "FAIL" : "ok  "} pilot-ahead ${kind}${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+    allOk = allOk && failures.length === 0;
+  }
+  return allOk;
+}
+
 // The fixed corridor flag under the pilot: every lap of the office is laid the same, whether it
 // follows a reset or rolls on from the last.
 async function pilotFixed(browser, url) {
@@ -993,7 +1178,7 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory };
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory, "pilot-mirror": pilotMirror, "pilot-ahead": pilotAhead };
     for (const name of Object.keys(runs)) {
       if (!only || only === name) {
         ok = (await runs[name](browser, url)) && ok;

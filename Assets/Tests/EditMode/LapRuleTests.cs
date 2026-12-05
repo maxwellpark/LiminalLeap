@@ -184,7 +184,7 @@ public class LapRuleTests
             seen.Add(rule.KindFor(lap));
         }
 
-        Assert.AreEqual(4, seen.Count, string.Join(",", seen));
+        Assert.AreEqual(6, seen.Count, string.Join(",", seen));
         Assert.IsFalse(seen.Contains(AnomalyKind.None));
     }
 
@@ -331,5 +331,182 @@ public class LapRuleTests
             Assert.AreEqual(LapCall.Leave, call, "required " + required);
             Assert.AreEqual(said, calls, line);
         }
+    }
+
+    private static LapRule Shared(float share, int seed = 7)
+    {
+        return new LapRule(seed, 3, 1f, share);
+    }
+
+    [Test]
+    public void AnomalyViewsDefaultToAhead()
+    {
+        var rule = Rule(chance: 1f);
+        for (var lap = 1; lap < 200; lap++)
+        {
+            Assert.AreEqual(AnomalyView.Ahead, rule.ViewFor(lap), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void ACleanLapHasNoBehindView()
+    {
+        var rule = new LapRule(7, 3, 0f, 1f);
+        for (var lap = 0; lap < 100; lap++)
+        {
+            Assert.AreEqual(AnomalyView.Ahead, rule.ViewFor(lap), "lap " + lap);
+        }
+
+        Assert.AreEqual(AnomalyView.Ahead, Shared(1f).ViewFor(0), "the first lap is clean");
+    }
+
+    [Test]
+    public void TheViewIsStablePerSeedAndLap()
+    {
+        for (var lap = 1; lap < 60; lap++)
+        {
+            Assert.AreEqual(Shared(0.5f).ViewFor(lap), Shared(0.5f).ViewFor(lap), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void AShareOfOneIsBehindForEveryAnomalyTheMirrorCanReadAndShareZeroNever()
+    {
+        var all = Shared(1f);
+        var none = Shared(0f);
+        for (var lap = 1; lap < 300; lap++)
+        {
+            var kind = all.KindFor(lap);
+            var behind = LapRule.ReadsInMirror(kind);
+            Assert.AreEqual(behind ? AnomalyView.Behind : AnomalyView.Ahead, all.ViewFor(lap), "lap " + lap + " " + kind);
+            Assert.AreEqual(AnomalyView.Ahead, none.ViewFor(lap), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void TheCountIsPaintedAtTheLapsStartSoItIsNeverBehind()
+    {
+        var seen = 0;
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var rule = Shared(1f, seed);
+            for (var lap = 1; lap < 40; lap++)
+            {
+                if (rule.KindFor(lap) == AnomalyKind.WrongCount)
+                {
+                    seen++;
+                    Assert.AreEqual(AnomalyView.Ahead, rule.ViewFor(lap));
+                }
+            }
+        }
+
+        Assert.Greater(seen, 0, "no wrong count drawn, so this proves nothing");
+    }
+
+    [Test]
+    public void TheSharesHoldOverManySeeds()
+    {
+        foreach (var share in new[] { 0.34f, 0.5f, 0.67f })
+        {
+            var behind = 0;
+            var total = 0;
+            for (var seed = 0; seed < 200; seed++)
+            {
+                var rule = Shared(share, seed);
+                for (var lap = 1; lap < 30; lap++)
+                {
+                    if (!LapRule.ReadsInMirror(rule.KindFor(lap)))
+                    {
+                        continue;
+                    }
+
+                    total++;
+                    if (rule.ViewFor(lap) == AnomalyView.Behind)
+                    {
+                        behind++;
+                    }
+                }
+            }
+
+            Assert.AreEqual(share, behind / (float)total, 0.04f, "share " + share);
+        }
+    }
+
+    [Test]
+    public void TheViewDoesNotChangeWhichKindOrLapIsWrong()
+    {
+        for (var lap = 0; lap < 100; lap++)
+        {
+            Assert.AreEqual(Shared(0f).KindFor(lap), Shared(1f).KindFor(lap), "lap " + lap);
+            Assert.AreEqual(Shared(0f).HasAnomaly(lap), Shared(1f).HasAnomaly(lap), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void AForcedAnomalyIsInEveryLapAfterTheCleanOne()
+    {
+        var rule = new LapRule(7, 3, 0f);
+        rule.Force(AnomalyKind.HangingPillars, AnomalyView.Behind, 12);
+
+        Assert.IsFalse(rule.HasAnomaly(0), "the clean lap stays clean");
+        for (var lap = 1; lap < 20; lap++)
+        {
+            Assert.IsTrue(rule.HasAnomaly(lap), "lap " + lap);
+            Assert.AreEqual(AnomalyKind.HangingPillars, rule.KindFor(lap));
+            Assert.AreEqual(AnomalyView.Behind, rule.ViewFor(lap));
+            Assert.AreEqual(12, rule.StretchStart(lap, 30));
+        }
+
+        Assert.IsTrue(rule.InStretch(1, 12, 30));
+        Assert.IsTrue(rule.InStretch(1, 15, 30));
+        Assert.IsFalse(rule.InStretch(1, 16, 30));
+    }
+
+    [Test]
+    public void ForcingNoAnomalyChangesNothing()
+    {
+        var plain = Rule(chance: 0.5f);
+        var forced = Rule(chance: 0.5f);
+        forced.Force(AnomalyKind.None, AnomalyView.Behind, 9);
+        for (var lap = 0; lap < 60; lap++)
+        {
+            Assert.AreEqual(plain.KindFor(lap), forced.KindFor(lap), "lap " + lap);
+            Assert.AreEqual(plain.StretchStart(lap, 30), forced.StretchStart(lap, 30), "lap " + lap);
+        }
+    }
+
+    [Test]
+    public void OnlyWhatTheMirrorCanReadShowsBehind()
+    {
+        Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WrongLight));
+        Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WallDoor));
+        Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WallNotice));
+
+        // The ceiling's parts sit above the mirror's frame, and the count is painted at the start.
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.HangingPillars));
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.LowLights));
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.WrongCount));
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.None));
+    }
+
+    [Test]
+    public void TheNewWallAnomaliesAreDrawnAndHaveAStretch()
+    {
+        var seen = new System.Collections.Generic.HashSet<AnomalyKind>();
+        for (var seed = 0; seed < 60; seed++)
+        {
+            var rule = new LapRule(seed, 3, 1f, 1f);
+            for (var lap = 1; lap < 30; lap++)
+            {
+                seen.Add(rule.KindFor(lap));
+            }
+        }
+
+        Assert.IsTrue(seen.Contains(AnomalyKind.WallDoor));
+        Assert.IsTrue(seen.Contains(AnomalyKind.WallNotice));
+
+        var forced = new LapRule(7, 3, 0f);
+        forced.Force(AnomalyKind.WallDoor, AnomalyView.Behind, 12);
+        Assert.IsTrue(forced.InStretch(1, 13, 30), "a wall door has a stretch, unlike the count");
     }
 }

@@ -142,3 +142,23 @@ End of batch. Landed: #146 to #151, open and stacked on #144 and #145, none merg
 ask). Half done: nothing. Blocked on the owner: the licence, itch, players, the shared tools,
 the daily rollover, the story death reason, the splash screen, `.gz` serving, re-signing at home.
 Next: Ready is empty; spec the next items.
+
+## 2026-12-05
+
+Owner asked for the game's USP and story to be improved; specified three items (docs/DIRECTION.md,
+BACKLOG.md Ready) and built the first, anomalies only the mirror shows, on `max/mirror-anomalies`.
+
+- The pure rule (181 tests then): a view per stretch anomaly, ahead or behind, by place share.
+- The generator: a behind anomaly's `MakeWrong` waits until the player has passed the piece, so the
+  view ahead never carries it and the lap's layout hash is unchanged. The pilot gained `lookback`,
+  `anomaly=Kind:View` and `stretch=N`, and the page a development-only `data-piece` mark with how many
+  wrong parts the mirror and the view ahead can see.
+- Found: the mirror showed about one piece behind you, since track was recycled 6 m past; so a
+  stretch changed behind you was gone before it could be read. Now 40 m. Found: of the ceiling's
+  anomalies only the wrong-colour lights read in the mirror, so only they and the new wall ones get a
+  behind view.
+- Two new anomalies, a wall door and a wall notice, on both walls past the pillars. A pixel diff of
+  two laps' frames was too noisy to gate on (screenshots land a piece apart), so `pilot-mirror`
+  counts the wrong parts inside each camera's view in the game and prints the frame difference only.
+  The captures are for a person to look at; the notice and door read, but small.
+- Not run: the Unity suites (no licence), the release suite on the final tree, a playtest.

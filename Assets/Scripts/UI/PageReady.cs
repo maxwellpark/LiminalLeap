@@ -11,6 +11,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageTitleMark(int dailyRuns, int savedMarks);
     [DllImport("__Internal")] private static extern void PageLapMark();
     [DllImport("__Internal")] private static extern void PagePilotMark();
+    [DllImport("__Internal")] private static extern void PagePieceMark(string piece);
     [DllImport("__Internal")] private static extern void PageLapLayoutMark(int hash);
     [DllImport("__Internal")] private static extern void PageMapMarksMark(int count);
     [DllImport("__Internal")] private static extern void PageForksMark(int forks, int loops);
@@ -87,6 +88,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePilotMark();
+#endif
+    }
+
+    // The piece just passed and what the cameras see of its anomaly. Only called in a development build.
+    public static void Piece(string piece)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PagePieceMark(piece);
 #endif
     }
 
