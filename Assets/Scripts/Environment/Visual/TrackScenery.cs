@@ -29,13 +29,13 @@ public class TrackScenery : MonoBehaviour
     private bool wrong;
     private AnomalyKind wrongKind;
 
-    // Built the first time a piece is given one, then switched on and off, one on each wall so either
-    // lane sees it past the pillars. Local to the piece, whose walls stand 8.5 m out, whose pillars
-    // stand 2.5 and 7.5 m along, and whose middle is the gap between them.
+    // One on each wall so either lane sees it past the pillars, in the gap at the piece's middle.
     private const float WallFace = 8.35f;
     private const float PieceMiddle = 5f;
     private readonly GameObject[] doors = new GameObject[2];
     private readonly GameObject[] notices = new GameObject[2];
+    private static readonly string[] DoorNames = { "AnomalyDoorLeft", "AnomalyDoorRight" };
+    private static readonly string[] NoticeNames = { "AnomalyNoticeLeft", "AnomalyNoticeRight" };
     private static Material doorMaterial;
     private static Material noticeMaterial;
 
@@ -141,23 +141,11 @@ public class TrackScenery : MonoBehaviour
                 break;
 
             case AnomalyKind.WallDoor:
-                // A door in each wall that nothing was behind, pale against the dark blockwork.
-                for (var side = 0; side < 2; side++)
-                {
-                    doors[side] = WallPart(doors[side], "AnomalyDoor" + side, new Vector3(side == 0 ? -WallFace : WallFace, 2.1f, PieceMiddle), new Vector3(0.14f, 4.2f, 2.6f), ref doorMaterial, new Color(0.78f, 0.74f, 0.62f));
-                    doors[side].SetActive(true);
-                }
-
-                break;
-
             case AnomalyKind.WallNotice:
-                // A sheet pinned to each wall, bright enough to read as paper from down the corridor.
-                for (var side = 0; side < 2; side++)
-                {
-                    notices[side] = WallPart(notices[side], "AnomalyNotice" + side, new Vector3(side == 0 ? -WallFace : WallFace, 2.7f, PieceMiddle), new Vector3(0.06f, 1.6f, 2.2f), ref noticeMaterial, new Color(0.92f, 0.9f, 0.82f));
-                    notices[side].SetActive(true);
-                }
-
+                BuildWall(kind);
+                var built = kind == AnomalyKind.WallDoor ? doors : notices;
+                built[0].SetActive(true);
+                built[1].SetActive(true);
                 break;
 
             default:
@@ -168,13 +156,38 @@ public class TrackScenery : MonoBehaviour
         wrongKind = kind;
     }
 
-    private GameObject WallPart(GameObject part, string name, Vector3 at, Vector3 size, ref Material material, Color colour)
+    // Builds a behind anomaly's parts as the piece is laid, so passing it doesn't make them mid-run.
+    public void Prepare(AnomalyKind kind)
     {
-        if (part != null)
+        if (kind == AnomalyKind.WallDoor || kind == AnomalyKind.WallNotice)
         {
-            return part;
+            BuildWall(kind);
         }
+    }
 
+    // A door is pale against the dark blockwork; a notice is a bright sheet that reads as paper from
+    // down the corridor. Both are built off and switched on.
+    private void BuildWall(AnomalyKind kind)
+    {
+        var door = kind == AnomalyKind.WallDoor;
+        var parts = door ? doors : notices;
+        for (var side = 0; side < 2; side++)
+        {
+            if (parts[side] != null)
+            {
+                continue;
+            }
+
+            var at = new Vector3(side == 0 ? -WallFace : WallFace, door ? 2.1f : 2.7f, PieceMiddle);
+            parts[side] = door
+                ? WallPart(DoorNames[side], at, new Vector3(0.14f, 4.2f, 2.6f), ref doorMaterial, new Color(0.78f, 0.74f, 0.62f))
+                : WallPart(NoticeNames[side], at, new Vector3(0.06f, 1.6f, 2.2f), ref noticeMaterial, new Color(0.92f, 0.9f, 0.82f));
+            parts[side].SetActive(false);
+        }
+    }
+
+    private GameObject WallPart(string name, Vector3 at, Vector3 size, ref Material material, Color colour)
+    {
         if (material == null)
         {
             // Glowing, so it carries down a dim corridor the way the exit sign does.
@@ -184,7 +197,7 @@ public class TrackScenery : MonoBehaviour
             material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         }
 
-        part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
         part.name = name;
         part.transform.SetParent(transform, false);
         part.transform.localPosition = at;

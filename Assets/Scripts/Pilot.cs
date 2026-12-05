@@ -3,8 +3,8 @@ using UnityEngine;
 // A test pilot for development builds: with "pilot" in the page's address nothing kills the
 // player and each exit is called right, so a browser check can play laps and leave a place.
 // "wrongcall" makes the first call wrong, and "loopdoor" takes a fork's looping door once.
-// "lookback" holds the mirror up all run, since nothing here hurts it, and
-// "anomaly=Kind:Ahead|Behind" and "stretch=N" put that one anomaly in every lap after the clean one.
+// "lookback" holds the mirror up all run, since nothing here hurts it; "anomaly=Kind:Ahead|Behind"
+// and "stretch=N" put that one anomaly in every lap after the clean one.
 // Release builds compile it out, so the shipped game has no such door.
 public static class Pilot
 {
@@ -61,7 +61,6 @@ public static class Pilot
     }
 
 #if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
-    // "anomaly=HangingPillars:Behind" and "stretch=12", each optional but the first.
     private static void ReadForced(string query)
     {
         foreach (var part in query.TrimStart('?').Split('&'))
@@ -133,7 +132,7 @@ public static class Pilot
             var mirror = RearView.Instance != null ? RearView.Instance.MirrorCamera : null;
             var seenBehind = track != null ? track.WrongInView(mirror, FogRange) : 0;
             var seenAhead = track != null ? track.WrongInView(Camera.main, FogRange) : 0;
-            PageReady.Piece($"{piece.Lap}:{piece.InLap}:{piece.Anomaly}:{piece.Shows}:{(piece.EndsStretch ? 1 : 0)}:{(track != null ? track.WrongAhead() : 0)}:{seenBehind}:{seenAhead}");
+            PageReady.Piece($"{piece.Lap}:{piece.InLap}:{piece.Anomaly}:{piece.Shows}:{(piece.EndsStretch ? 1 : 0)}:{(track != null ? track.WrongAhead() : 0)}:{seenBehind}:{seenAhead}:{(track != null ? track.PiecesAhead() : 0)}");
         }
 #endif
     }

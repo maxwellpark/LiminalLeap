@@ -132,7 +132,9 @@ None open. The ones taken are below.
 - Default 2026-12-05 [needs-review]: track stays behind the player for 40 m (`recycleBehind`, was
   6). Why: at 6 m the mirror showed about one piece of corridor and then void, so nothing that
   changes behind you could be read in it. It makes the mirror show about four pieces of what you ran
-  through, for a few more live pieces. To change: `ProceduralTrackGenerator.recycleBehind`.
+  through. The look-ahead counts only the pieces ahead, so the corridor in front is as long as
+  before, and the call for running past an exit is still made 6 m past it, not when the piece is
+  recycled. To change: `ProceduralTrackGenerator.recycleBehind`.
 - Default 2026-12-05 [needs-review]: a behind view is drawn only for what reads in the mirror: the
   wrong-colour lights and the two wall anomalies. The ceiling's low lights and hanging pillars stay
   ahead-only. Why: the mirror's frame sits low and the fading track behind it hides them; checked in

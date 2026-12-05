@@ -97,9 +97,8 @@ public sealed class LapRule
         return forced ? forcedKind : Kinds[(int)(Hash01(Seed, lap, 2) * Kinds.Length) % Kinds.Length];
     }
 
-    // The mirror's frame sits low and the track behind it fades, so the ceiling's lights and pillars
-    // hardly show in it, and the count is painted at the lap's start. What stands on a wall, or glows
-    // a colour that isn't the building's, does.
+    // The mirror's frame sits low and the track behind it fades, so only what stands on a wall or glows
+    // a colour that isn't the building's reads in it.
     public static bool ReadsInMirror(AnomalyKind kind)
     {
         return kind == AnomalyKind.WrongLight || kind == AnomalyKind.WallDoor || kind == AnomalyKind.WallNotice;

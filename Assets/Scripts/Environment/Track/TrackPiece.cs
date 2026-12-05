@@ -20,6 +20,9 @@ public class TrackPiece : MonoBehaviour
     public int InLap { get; set; } = -1;
     public bool EndsStretch { get; set; }
 
+    // Set once the player ran past this lap-ending piece, so the call is made once.
+    public bool RanPastCalled { get; set; }
+
     // A behind anomaly turns up as the player leaves the piece, so the view ahead never carried it.
     public bool ShowBehind()
     {

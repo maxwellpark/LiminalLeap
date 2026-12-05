@@ -8,6 +8,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
     [SerializeField] private Transform player;
     [SerializeField] private int piecesAhead = 8;       // pieces kept spawned in front
     [SerializeField] private float recycleBehind = 40f;  // recycle once the player is this far past a piece; the mirror shows what is left
+    private const float RanPastAfter = 6f;                // an exit left behind this far is a call
     [SerializeField] private Vector3 startPosition = Vector3.zero;
     [SerializeField] private Vector3 startForward = Vector3.forward;
     [SerializeField] private int seed = 12345;          // used when no run mode has been chosen
@@ -225,18 +226,12 @@ public class ProceduralTrackGenerator : MonoBehaviour
             return;
         }
 
+        CheckRanPast();
+
         while (active.Count > 0
             && TrackChainer.ShouldRecycle(active[0].GetEndPosition(), active[0].GetEndForward(), player.position, recycleBehind))
         {
-            var gone = active[0];
-
-            // Behind you and never taken, which is a call too. ResetRun recycles without asking.
-            if (laps != null && gone.EndsLap && gone.Lap == laps.Lap)
-            {
-                RanPast();
-            }
-
-            Recycle(gone);
+            Recycle(active[0]);
             active.RemoveAt(0);
         }
 
@@ -245,9 +240,47 @@ public class ProceduralTrackGenerator : MonoBehaviour
             TryCommit();
         }
 
-        while (active.Count < piecesAhead && pendingFork == null)
+        while (PiecesAhead() < piecesAhead && pendingFork == null)
         {
             SpawnNext();
+        }
+    }
+
+    // The track kept behind for the mirror doesn't count toward what is laid in front.
+    public int PiecesAhead()
+    {
+        var behind = 0;
+        while (behind < active.Count && active[behind].Passed)
+        {
+            behind++;
+        }
+
+        return active.Count - behind;
+    }
+
+    // Behind you and never taken is a call too, made once the player is clear of the exit and
+    // not when the piece is recycled, which is later now. ResetRun recycles without asking.
+    private void CheckRanPast()
+    {
+        if (laps == null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < active.Count; i++)
+        {
+            var piece = active[i];
+            if (!TrackChainer.ShouldRecycle(piece.GetEndPosition(), piece.GetEndForward(), player.position, RanPastAfter))
+            {
+                return;
+            }
+
+            if (piece.EndsLap && piece.Lap == laps.Lap && !piece.RanPastCalled)
+            {
+                piece.RanPastCalled = true;
+                RanPast();
+                return;
+            }
         }
     }
 
@@ -407,6 +440,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         spawned++;
         piece.gameObject.SetActive(true);
         piece.Passed = false;
+        piece.RanPastCalled = false;
 
         // A recycled piece still carries the last sign it was given.
         var stale = piece.GetComponent<TrackSign>();
@@ -575,10 +609,17 @@ public class ProceduralTrackGenerator : MonoBehaviour
             piece.Shows = laps.ViewFor(lap);
             piece.EndsStretch = !laps.InStretch(lap, pieceInLap + 1, placeLength);
 
-            // One that only shows behind waits until the player has passed the piece.
-            if (piece.Scenery != null && piece.Shows == AnomalyView.Ahead)
+            // One that only shows behind waits until the player has passed the piece, built now.
+            if (piece.Scenery != null)
             {
-                piece.Scenery.MakeWrong(piece.Anomaly);
+                if (piece.Shows == AnomalyView.Ahead)
+                {
+                    piece.Scenery.MakeWrong(piece.Anomaly);
+                }
+                else
+                {
+                    piece.Scenery.Prepare(piece.Anomaly);
+                }
             }
         }
 

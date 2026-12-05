@@ -141,6 +141,40 @@ public class PlacesTests
     }
 
     [Test]
+    public void EveryPlaceHasABehindShareThatGrowsThroughTheStory()
+    {
+        var shares = new[] { Get("office").BehindShare, Get("school").BehindShare, Get("house").BehindShare };
+        foreach (var share in shares)
+        {
+            Assert.GreaterOrEqual(share, 0f);
+            Assert.LessOrEqual(share, 1f);
+        }
+
+        Assert.Less(shares[0], shares[1], "the mirror matters more as the story goes on");
+        Assert.Less(shares[1], shares[2]);
+    }
+
+    [Test]
+    public void RetuningTheBehindShareGivesAPlaceANewRule()
+    {
+        var office = Get("office");
+        var share = office.BehindShare;
+        StoryLaps.Clear();
+
+        try
+        {
+            var before = StoryLaps.For(office);
+            office.BehindShare = share + 0.1f;
+            Assert.AreNotSame(before, StoryLaps.For(office), "the old share would still apply");
+        }
+        finally
+        {
+            office.BehindShare = share;
+            StoryLaps.Clear();
+        }
+    }
+
+    [Test]
     public void AdvancingWalksThePlacesThenFinishes()
     {
         var save = SaveData.Fresh();

@@ -91,8 +91,7 @@ public static class PageReady
 #endif
     }
 
-    // The piece just passed: lap, place in it, its anomaly, where that shows, whether it ends the
-    // stretch, and how many pieces ahead already carry one. Only ever called in a development build.
+    // The piece just passed and what the cameras see of its anomaly. Only called in a development build.
     public static void Piece(string piece)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR

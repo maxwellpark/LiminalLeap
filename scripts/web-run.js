@@ -678,7 +678,7 @@ async function pilotOffice(browser, url) {
 }
 
 // A mean absolute difference between two screenshots' luma inside the mirror's panel, on 10 px
-// block averages so the film grain, new every frame, washes out. Measured in a blank page.
+// block averages so the film grain, new every frame, washes out.
 async function frameDiff(context, a, b) {
   const page = await context.newPage();
   const value = await page.evaluate(async ([x, y]) => {
@@ -721,10 +721,9 @@ async function frameDiff(context, a, b) {
   return value;
 }
 
-// An anomaly that only shows behind, with the mirror up the whole run and the stretch fixed at
-// pieces 12 to 15 of the office: lap 0 is clean and lap 1 carries it. The game counts the wrong parts
-// inside each camera's view within fog range as each piece is passed: the mirror must see some at the
-// stretch's end, the view ahead never, and the clean lap none, and no piece ahead may carry it.
+// The stretch is fixed at the office's pieces 12 to 15 so lap 0 (clean) and lap 1 line up. A screenshot
+// diff is too noisy to gate on, so the game counts wrong parts in each camera's view and the frame
+// difference is only printed; the ceiling's kinds are checked too, to say how much of them the mirror sees.
 // Behind views are only drawn for what reads in the mirror; the ceiling's kinds are checked here too,
 // forced, to say how much of them it sees.
 const MIRROR_KINDS = ["WrongLight", "HangingPillars", "LowLights", "WallDoor", "WallNotice"];
@@ -740,6 +739,7 @@ async function pilotMirror(browser, url) {
     let seenAhead = 0;
     let seenBehindClean = 0;
     let seenBehind = 0;
+    let fewestAhead = 99;
     try {
       await page.goto(`${url}?pilot&fixedlaps&lookback&anomaly=${kind}:Behind&stretch=12`);
       await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
@@ -754,8 +754,11 @@ async function pilotMirror(browser, url) {
         const mark = (await page.evaluate(() => document.documentElement.getAttribute("data-piece"))) || "";
         if (mark && mark !== last) {
           last = mark;
-          const [lap, at, anomaly, shows, ends, ahead, behindView, aheadView] = mark.split(":");
+          const [lap, at, anomaly, shows, ends, ahead, behindView, aheadView, laidAhead] = mark.split(":");
           wrongAhead = Math.max(wrongAhead, Number(ahead));
+          if (Number(lap) > 0 || Number(at) > 2) {
+            fewestAhead = Math.min(fewestAhead, Number(laidAhead));
+          }
           seenAhead = Math.max(seenAhead, Number(aheadView));
           if (lap === "0") {
             seenBehindClean = Math.max(seenBehindClean, Number(behindView));
@@ -788,6 +791,10 @@ async function pilotMirror(browser, url) {
         if (seenAhead !== 0) {
           failures.push(`the view ahead saw ${seenAhead} wrong parts`);
         }
+        // Track kept behind for the mirror mustn't eat the corridor laid in front: 8 are asked for.
+        if (fewestAhead < 6) {
+          failures.push(`only ${fewestAhead} pieces were laid ahead at the fewest`);
+        }
         if (seenBehindClean !== 0) {
           failures.push(`the clean lap showed the mirror ${seenBehindClean} wrong parts`);
         }
@@ -806,9 +813,7 @@ async function pilotMirror(browser, url) {
   return allOk;
 }
 
-// The same anomalies shown ahead, the way the rule always had them: at the piece before the stretch
-// the view ahead must see wrong parts, so the mirror check above isn't passing for want of anything
-// to see. The captures are what a person looks at.
+// The same anomalies shown ahead, so the mirror check isn't passing for want of anything to see.
 async function pilotAhead(browser, url) {
   let allOk = true;
   for (const kind of MIRROR_KINDS) {
