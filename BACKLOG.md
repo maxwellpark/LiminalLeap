@@ -131,7 +131,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
   it; track now stays behind the player for 40 m, since the mirror used to show about one piece and
   then void; two new wall anomalies (a door, a notice) on both walls; behind views only for what
   reads in the mirror (wrong-colour lights, the door, the notice). Browser runs `pilot-mirror` and
-  `pilot-ahead`; 185 pure tests.
+  `pilot-ahead`; 185 pure tests. Merged as #154 (specs) and #155 (master 6be6d31).
 - 2026-12-04: a pilot run makes a wrong call in the office and still gets out, so the wrong-call
   path is checked in a browser too (`max/wrong-call`).
 - 2026-12-01: #144 to #151 reviewed and merged in order (master 3a5341c): the map's marks, line
