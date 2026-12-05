@@ -121,6 +121,27 @@ None open. The ones taken are below.
 
 ## Decisions and defaults
 
+- Decided 2026-12-05 (owner): build three things to sharpen the pitch and the story, specified in
+  BACKLOG.md Ready: anomalies only the mirror shows, a visitor log that carries the story, and
+  late footsteps as a second mirror. USP 1 (anomalies at speed) and USPs 5 and 6 above.
+- Default 2026-12-05 [needs-review]: a behind anomaly changes the scenery only once the player has
+  passed it, so the view ahead never shows it and the lap layout hash, taken at laying, still
+  matches. Behind views are drawn per place (office 0.34, school 0.5, house 0.67), so the mirror
+  matters more as the story goes on. Why: today every anomaly is visible ahead, so the exit rule
+  never needs the mirror. To change: `Place` and `LapRule`.
+- Default 2026-12-05 [needs-review]: the story's voice is a building that keeps a log. Each story
+  run is a numbered visit (you are visitor 0412, as if 411 came first), each ending files one line
+  that never says died or killed, and the places' headings change voice: the office's is
+  impersonal, the school's is attendance, the house's is personal. The thing in the mirror is an
+  earlier visit of you, which the house's ending says plainly. The share line keeps its format.
+  Why: it answers "say what killed you" without breaking the quiet story, and it is the
+  "starts weird, becomes human" through-line made from copy and the save, with no art. To change:
+  `Places`, `IncidentNote`.
+- Default 2026-12-05 [needs-review]: the pursuer's attack cues pan to the lane only from the
+  charge on, and the first warning stays centred. Why: its lean into the lane is what the mirror
+  shows, so an early pan would make the mirror redundant. Sound is the late, cheap read and the
+  mirror the early, costly one, which keeps "information, never protection" and gives a player
+  who can't use the mirror a way to play. To change: `AttackPan`.
 - Decided 2026-12-01 (owner): the fixed corridor is on for players. Every lap of a story place
   is laid the same, with its map, plan line and detour fork; the anomalies still vary per lap.
   To change: `Features.DefaultFor`.
