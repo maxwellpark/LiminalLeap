@@ -29,12 +29,13 @@ public class TrackScenery : MonoBehaviour
     private bool wrong;
     private AnomalyKind wrongKind;
 
-    // Built the first time a piece is given one, then switched on and off. Local to the piece, whose
-    // walls stand 8.5 m out and whose middle is 5 m along.
+    // Built the first time a piece is given one, then switched on and off, one on each wall so either
+    // lane sees it past the pillars. Local to the piece, whose walls stand 8.5 m out, whose pillars
+    // stand 2.5 and 7.5 m along, and whose middle is the gap between them.
     private const float WallFace = 8.35f;
     private const float PieceMiddle = 5f;
-    private GameObject door;
-    private GameObject notice;
+    private readonly GameObject[] doors = new GameObject[2];
+    private readonly GameObject[] notices = new GameObject[2];
     private static Material doorMaterial;
     private static Material noticeMaterial;
 
@@ -140,15 +141,23 @@ public class TrackScenery : MonoBehaviour
                 break;
 
             case AnomalyKind.WallDoor:
-                // A door in the left wall that nothing was behind, pale against the dark blockwork.
-                door = WallPart(door, "AnomalyDoor", new Vector3(-WallFace, 2.1f, PieceMiddle), new Vector3(0.14f, 4.2f, 2.6f), ref doorMaterial, new Color(0.78f, 0.74f, 0.62f));
-                door.SetActive(true);
+                // A door in each wall that nothing was behind, pale against the dark blockwork.
+                for (var side = 0; side < 2; side++)
+                {
+                    doors[side] = WallPart(doors[side], "AnomalyDoor" + side, new Vector3(side == 0 ? -WallFace : WallFace, 2.1f, PieceMiddle), new Vector3(0.14f, 4.2f, 2.6f), ref doorMaterial, new Color(0.78f, 0.74f, 0.62f));
+                    doors[side].SetActive(true);
+                }
+
                 break;
 
             case AnomalyKind.WallNotice:
-                // A sheet pinned to the right wall, bright enough to read as paper from down the corridor.
-                notice = WallPart(notice, "AnomalyNotice", new Vector3(WallFace, 2.7f, PieceMiddle), new Vector3(0.06f, 1.6f, 2.2f), ref noticeMaterial, new Color(0.92f, 0.9f, 0.82f));
-                notice.SetActive(true);
+                // A sheet pinned to each wall, bright enough to read as paper from down the corridor.
+                for (var side = 0; side < 2; side++)
+                {
+                    notices[side] = WallPart(notices[side], "AnomalyNotice" + side, new Vector3(side == 0 ? -WallFace : WallFace, 2.7f, PieceMiddle), new Vector3(0.06f, 1.6f, 2.2f), ref noticeMaterial, new Color(0.92f, 0.9f, 0.82f));
+                    notices[side].SetActive(true);
+                }
+
                 break;
 
             default:
@@ -197,8 +206,8 @@ public class TrackScenery : MonoBehaviour
         var parts = wrongKind switch
         {
             AnomalyKind.HangingPillars => pillars,
-            AnomalyKind.WallDoor => new[] { door.transform },
-            AnomalyKind.WallNotice => new[] { notice.transform },
+            AnomalyKind.WallDoor => new[] { doors[0].transform, doors[1].transform },
+            AnomalyKind.WallNotice => new[] { notices[0].transform, notices[1].transform },
             _ => lights,
         };
         var seen = 0;
@@ -231,14 +240,17 @@ public class TrackScenery : MonoBehaviour
         wrong = false;
         plain ??= new MaterialPropertyBlock();
 
-        if (door != null)
+        for (var side = 0; side < 2; side++)
         {
-            door.SetActive(false);
-        }
+            if (doors[side] != null)
+            {
+                doors[side].SetActive(false);
+            }
 
-        if (notice != null)
-        {
-            notice.SetActive(false);
+            if (notices[side] != null)
+            {
+                notices[side].SetActive(false);
+            }
         }
 
         for (var i = 0; i < pillars.Length; i++)
