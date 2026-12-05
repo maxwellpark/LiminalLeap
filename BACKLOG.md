@@ -4,9 +4,86 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Nothing is buildable now without the owner or the licence. The test pilot
-(`scripts/check-pilot.sh`) plays laps and leaves places in a development build, so browser-checkable
-work can be specified and built without the licence when there is some.
+Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down. Each moves the
+Outcome in GOAL.md (the only warning is in your mirror, and the exit rule decides) rather than a Done
+when line; none needs the licence, and each is checked in a browser build plus pure tests under .NET.
+Why these: the four anomalies are all visible ahead, so the exit rule and the mirror run as two games
+side by side; the story's cold notices are flavour with nothing behind them; and sound is a missing
+second read (DIRECTION.md, USPs 5 and 6).
+
+1. **Anomalies only the mirror shows.** Some anomalies change after you pass them, so you only see
+   them by looking back, which costs the view ahead.
+   1. *The pure rule.* `LapRule` draws a view for each stretch anomaly (ahead or behind) beside its
+      kind, from the same seed, with a place's share of behind views on `Place` (office 0.34,
+      school 0.5, house 0.67: the mirror matters more as the story goes on). `WrongCount` stays
+      ahead, since it is painted at the lap's start.
+      - Check, test first, under .NET: the view is stable per seed and lap, an anomaly-free lap has
+        none, the shares hold over many seeds, and `LapRule`'s existing tests still pass.
+      - Touches: `LapRule`, `Places`, `LapRuleTests`.
+   2. *The generator.* A behind anomaly's `MakeWrong` is applied when the player passes the piece
+      (the signal the map's marker already reads), not when it is laid, so the view ahead never shows
+      it. The lap's layout hash is taken at laying, so fixed laps still match. A recycled piece is
+      made right again.
+      - Check: in a development build `data-anomaly` carries `<kind>:<ahead|behind>` for the lap.
+        New pilot run `pilot-mirror` (`?pilot&fixedlaps&lookback`): the pilot holds the mirror up
+        for the stretch's trailing three pieces. A capture of the view ahead at the stretch's start
+        is within noise of the same capture on a clean lap, and the mirror capture at its end
+        differs from the clean lap's by more than a threshold measured once and written into
+        `web-run.js`. Pilot's earlier runs, `data-lap-layouts` and the wrong-call run are unchanged.
+      - Touches: `ProceduralTrackGenerator`, `TrackScenery`, `Pilot.cs`, `PageReady`,
+        `scripts/web-run.js`, `docs/acceptance/`.
+   3. *Two new authored anomalies, behind only.* A door standing in a wall that was bare when you ran
+      past it, and a notice taped to the wall that wasn't there (copy in the building's voice).
+      Stand-ins from primitives, like the props.
+      - Check: pure tests for the kinds and views; `pilot-mirror` runs over each new kind through a
+        pilot address that forces one (`?anomaly=<kind>`, development only), and the mirror capture
+        differs as above.
+      - Touches: `LapRule`, `TrackScenery`, the capture's thresholds.
+   - Default for the set: [needs-review] 8 kinds (the four, three of them with a behind view, and the
+     two new ones).
+2. **The building keeps a visitor log (story).** Each visit is numbered, each ending files a one-line
+   incident note, and the notices change voice place by place.
+   1. *Why you died, and the log's data.* `KillPlayer` takes a cause (a hazard, the floor's edge, the
+      pursuer: its two call sites tell them apart), carried in the run-ended event. A pure `VisitLog` keeps the visit count in the save (a
+      save version up, old saves read as 0 visits) and `IncidentNote.For(cause, metres, place)`
+      writes the line: "STRUCK AT 214 M", "LOST FOOTING AT 214 M", "REACHED AT 214 M"
+      (never "died" or "killed": DIRECTION.md keeps the story quiet).
+      - Check, test first, under .NET: numbering from 412 (so you are visitor 0412, as if 411 came
+        before), a round trip through the save, one line per cause, metres rounded, no line over
+        the summary's width.
+      - Touches: `PlayerTrackMovement`, `Events`, `SaveData`, a new `VisitLog` and `IncidentNote`.
+   2. *Show it.* The story's run summary shows "VISITOR 0412  VISIT 3" and the incident line, and
+      each place has its own heading in the building's voice (office "VISIT ENDED", school "MARKED
+      ABSENT", house "YOU LEFT THE LIGHT ON"), on `Place`. The daily and free runs are unchanged.
+      - Check: new release-suite run `visit-note`: start the story, touch nothing, and the summary's
+        text carries a visitor line and an incident line; re-enter with Space and `data-visit`
+        counts up; after a reload it carries on from the save. `data-visit` is new.
+      - Touches: `RunSummary`, `Places`, `PageReady`, `web-run.js`.
+   3. *The log as the ending.* The house's leave summary lists the visits as the building filed
+      them, and ends on a line that says the one behind you was an earlier visit, in the same cold
+      voice. It adds nothing to the share line, which keeps its format.
+      - Check: `pilot-story` ends on the house's summary carrying the log; a pure test that the
+        listing caps at a few lines for a long history ("AND 11 MORE").
+      - Touches: `RunSummary`, `VisitLog`, `pilot-story`.
+   - The notices' copy is the owner's to approve (Blocked on owner), so the strings stay in one
+     place, `Places`, and the checks read them from there.
+3. **Late footsteps as a second mirror.** The pursuer leans into its attack lane, and that lean is
+   what the mirror shows, so a pan from its position would give the lane away and make the mirror
+   redundant. So the sound is the late read: the early cue stays centred, and the later ones pan to
+   the lane, leaving less time to switch.
+   1. *The pure pan.* `AttackPan.For(phase, lane)` gives centred for the warning, and left, centre
+      or right (full width, +-0.9) for the charge and imminent cues; a mono option reads as centre.
+      - Check, test first, under .NET: the warning is 0 in every lane, the later cues' sign
+        follows the lane, centre is 0, and the width is the same for every phase after the warning.
+      - Touches: a new `AttackPan`, tests.
+   2. *Wire it.* `AudioManager` plays the attack cues through a source whose `panStereo` comes from
+      `AttackPan`, and records the last cue's phase and pan in `data-pan` (`<phase>:<lane>:<pan>`).
+      - Check: the pilot's run to its first exit (nothing kills it, so attacks fire and pass) reads
+        a `data-pan` with a later phase whose pan sign matches its lane, and the warning's is
+        0; a muted page keeps the mark. New pilot assertion in `pilot-office`.
+      - Touches: `AudioManager`, `Pursuer` (the cue sites), `PageReady`, `web-run.js`.
+   - Default: [needs-review] the early cue is the only centred one, and the pan is full width.
+     Whether it still leaks too much is a playtest question; the knob is `AttackPan`.
 
 Needing the owner or the licence:
 
@@ -22,6 +99,10 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Blocked on owner
 
+- The visitor log's copy (Ready 2): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
+  LIGHT ON"), the incident lines, the starting visitor number (0412) and the house's closing line
+  about the one behind you. Written as defaults so the build isn't held up, all in `Places` and
+  `IncidentNote`; the writing is yours to change.
 - Unity licence on a cloud machine: the automation Unity ID, the LiminalLeap 1Password vault
   and service account, `OP_SERVICE_ACCOUNT_TOKEN` in the environment, and the 1Password
   sign-in address (docs/SETUP.md). Blocks every Unity suite, so "Every Unity suite passes" and
