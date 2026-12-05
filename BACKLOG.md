@@ -4,43 +4,14 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down. Each moves the
+Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down; item 1 is
+built (Done). Each moves the
 Outcome in GOAL.md (the only warning is in your mirror, and the exit rule decides) rather than a Done
 when line; none needs the licence, and each is checked in a browser build plus pure tests under .NET.
 Why these: the four anomalies are all visible ahead, so the exit rule and the mirror run as two games
 side by side; the story's cold notices are flavour with nothing behind them; and sound is a missing
 second read (DIRECTION.md, USPs 5 and 6).
 
-1. **Anomalies only the mirror shows.** Some anomalies change after you pass them, so you only see
-   them by looking back, which costs the view ahead.
-   1. *The pure rule.* `LapRule` draws a view for each stretch anomaly (ahead or behind) beside its
-      kind, from the same seed, with a place's share of behind views on `Place` (office 0.34,
-      school 0.5, house 0.67: the mirror matters more as the story goes on). `WrongCount` stays
-      ahead, since it is painted at the lap's start.
-      - Check, test first, under .NET: the view is stable per seed and lap, an anomaly-free lap has
-        none, the shares hold over many seeds, and `LapRule`'s existing tests still pass.
-      - Touches: `LapRule`, `Places`, `LapRuleTests`.
-   2. *The generator.* A behind anomaly's `MakeWrong` is applied when the player passes the piece
-      (the signal the map's marker already reads), not when it is laid, so the view ahead never shows
-      it. The lap's layout hash is taken at laying, so fixed laps still match. A recycled piece is
-      made right again.
-      - Check: in a development build `data-anomaly` carries `<kind>:<ahead|behind>` for the lap.
-        New pilot run `pilot-mirror` (`?pilot&fixedlaps&lookback`): the pilot holds the mirror up
-        for the stretch's trailing three pieces. A capture of the view ahead at the stretch's start
-        is within noise of the same capture on a clean lap, and the mirror capture at its end
-        differs from the clean lap's by more than a threshold measured once and written into
-        `web-run.js`. Pilot's earlier runs, `data-lap-layouts` and the wrong-call run are unchanged.
-      - Touches: `ProceduralTrackGenerator`, `TrackScenery`, `Pilot.cs`, `PageReady`,
-        `scripts/web-run.js`, `docs/acceptance/`.
-   3. *Two new authored anomalies, behind only.* A door standing in a wall that was bare when you ran
-      past it, and a notice taped to the wall that wasn't there (copy in the building's voice).
-      Stand-ins from primitives, like the props.
-      - Check: pure tests for the kinds and views; `pilot-mirror` runs over each new kind through a
-        pilot address that forces one (`?anomaly=<kind>`, development only), and the mirror capture
-        differs as above.
-      - Touches: `LapRule`, `TrackScenery`, the capture's thresholds.
-   - Default for the set: [needs-review] 8 kinds (the four, three of them with a behind view, and the
-     two new ones).
 2. **The building keeps a visitor log (story).** Each visit is numbered, each ending files a one-line
    incident note, and the notices change voice place by place.
    1. *Why you died, and the log's data.* `KillPlayer` takes a cause (a hazard, the floor's edge, the
@@ -155,6 +126,12 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-05: anomalies only the mirror shows (`max/mirror-anomalies`): a stretch anomaly gets an ahead
+  or a behind view, drawn per place; a behind one changes the scenery only once the player has passed
+  it; track now stays behind the player for 40 m, since the mirror used to show about one piece and
+  then void; two new wall anomalies (a door, a notice) on both walls; behind views only for what
+  reads in the mirror (wrong-colour lights, the door, the notice). Browser runs `pilot-mirror` and
+  `pilot-ahead`; 185 pure tests.
 - 2026-12-04: a pilot run makes a wrong call in the office and still gets out, so the wrong-call
   path is checked in a browser too (`max/wrong-call`).
 - 2026-12-01: #144 to #151 reviewed and merged in order (master 3a5341c): the map's marks, line

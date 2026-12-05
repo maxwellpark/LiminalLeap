@@ -129,6 +129,19 @@ None open. The ones taken are below.
   matches. Behind views are drawn per place (office 0.34, school 0.5, house 0.67), so the mirror
   matters more as the story goes on. Why: today every anomaly is visible ahead, so the exit rule
   never needs the mirror. To change: `Place` and `LapRule`.
+- Default 2026-12-05 [needs-review]: track stays behind the player for 40 m (`recycleBehind`, was
+  6). Why: at 6 m the mirror showed about one piece of corridor and then void, so nothing that
+  changes behind you could be read in it. It makes the mirror show about four pieces of what you ran
+  through, for a few more live pieces. To change: `ProceduralTrackGenerator.recycleBehind`.
+- Default 2026-12-05 [needs-review]: a behind view is drawn only for what reads in the mirror: the
+  wrong-colour lights and the two wall anomalies. The ceiling's low lights and hanging pillars stay
+  ahead-only. Why: the mirror's frame sits low and the fading track behind it hides them; checked in
+  a browser capture, where the orange strips and a pale door or notice show and the others don't. To
+  change: `LapRule.ReadsInMirror`.
+- Default 2026-12-05 [needs-review]: the two new anomalies are a door in each wall and a notice on
+  each wall, in the gap between the pillars at the middle of each of the stretch's four pieces, glowing
+  so they carry down the dark. Stand-ins from primitives. Whether they read at running speed, and
+  whether the notice wants real copy, wait for a playtest. To change: `TrackScenery.MakeWrong`.
 - Default 2026-12-05 [needs-review]: the story's voice is a building that keeps a log. Each story
   run is a numbered visit (you are visitor 0412, as if 411 came first), each ending files one line
   that never says died or killed, and the places' headings change voice: the office's is
