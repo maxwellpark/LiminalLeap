@@ -725,7 +725,10 @@ async function frameDiff(context, a, b) {
 // pieces 12 to 15 of the office: lap 0 is clean and lap 1 carries it. The game counts the wrong parts
 // inside each camera's view within fog range as each piece is passed: the mirror must see some at the
 // stretch's end, the view ahead never, and the clean lap none, and no piece ahead may carry it.
-const MIRROR_KINDS = ["WrongLight", "HangingPillars", "LowLights"];
+// Behind views are only drawn for what reads in the mirror; the ceiling's kinds are checked here too,
+// forced, to say how much of them it sees.
+const MIRROR_KINDS = ["WrongLight", "HangingPillars", "LowLights", "WallDoor", "WallNotice"];
+const MIRROR_MIN = { WallDoor: 2, WallNotice: 2 };
 async function pilotMirror(browser, url) {
   let allOk = true;
   for (const kind of MIRROR_KINDS) {
@@ -789,8 +792,9 @@ async function pilotMirror(browser, url) {
         if (seenBehindClean !== 0) {
           failures.push(`the clean lap showed the mirror ${seenBehindClean} wrong parts`);
         }
-        if (seenBehind < 3) {
-          failures.push(`the mirror saw ${seenBehind} wrong parts at the end of its stretch, fewer than 3`);
+        const least = MIRROR_MIN[kind] || 3;
+        if (seenBehind < least) {
+          failures.push(`the mirror saw ${seenBehind} wrong parts at the end of its stretch, fewer than ${least}`);
         }
       }
     } catch (e) {

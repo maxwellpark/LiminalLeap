@@ -29,6 +29,15 @@ public class TrackScenery : MonoBehaviour
     private bool wrong;
     private AnomalyKind wrongKind;
 
+    // Built the first time a piece is given one, then switched on and off. Local to the piece, whose
+    // walls stand 8.5 m out and whose middle is 5 m along.
+    private const float WallFace = 8.35f;
+    private const float PieceMiddle = 5f;
+    private GameObject door;
+    private GameObject notice;
+    private static Material doorMaterial;
+    private static Material noticeMaterial;
+
     // Seeded by piece ordinal, so the same seed gives the same corridor.
     public void Vary(int seed)
     {
@@ -130,12 +139,46 @@ public class TrackScenery : MonoBehaviour
 
                 break;
 
+            case AnomalyKind.WallDoor:
+                // A door in the left wall that nothing was behind, pale against the dark blockwork.
+                door = WallPart(door, "AnomalyDoor", new Vector3(-WallFace, 2.1f, PieceMiddle), new Vector3(0.14f, 4.2f, 2.6f), ref doorMaterial, new Color(0.78f, 0.74f, 0.62f));
+                door.SetActive(true);
+                break;
+
+            case AnomalyKind.WallNotice:
+                // A sheet pinned to the right wall, bright enough to read as paper from down the corridor.
+                notice = WallPart(notice, "AnomalyNotice", new Vector3(WallFace, 2.7f, PieceMiddle), new Vector3(0.06f, 1.6f, 2.2f), ref noticeMaterial, new Color(0.92f, 0.9f, 0.82f));
+                notice.SetActive(true);
+                break;
+
             default:
                 return;
         }
 
         wrong = true;
         wrongKind = kind;
+    }
+
+    private GameObject WallPart(GameObject part, string name, Vector3 at, Vector3 size, ref Material material, Color colour)
+    {
+        if (part != null)
+        {
+            return part;
+        }
+
+        if (material == null)
+        {
+            material = new Material(Shader.Find("Standard")) { color = colour };
+        }
+
+        part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = name;
+        part.transform.SetParent(transform, false);
+        part.transform.localPosition = at;
+        part.transform.localScale = size;
+        part.GetComponent<Renderer>().sharedMaterial = material;
+        Destroy(part.GetComponent<Collider>());
+        return part;
     }
 
     // How many of the wrong parts this piece carries stand in a camera's view and within fog range,
@@ -147,7 +190,13 @@ public class TrackScenery : MonoBehaviour
             return 0;
         }
 
-        var parts = wrongKind == AnomalyKind.HangingPillars ? pillars : lights;
+        var parts = wrongKind switch
+        {
+            AnomalyKind.HangingPillars => pillars,
+            AnomalyKind.WallDoor => new[] { door.transform },
+            AnomalyKind.WallNotice => new[] { notice.transform },
+            _ => lights,
+        };
         var seen = 0;
         for (var i = 0; i < parts.Length; i++)
         {
@@ -177,6 +226,16 @@ public class TrackScenery : MonoBehaviour
 
         wrong = false;
         plain ??= new MaterialPropertyBlock();
+
+        if (door != null)
+        {
+            door.SetActive(false);
+        }
+
+        if (notice != null)
+        {
+            notice.SetActive(false);
+        }
 
         for (var i = 0; i < pillars.Length; i++)
         {

@@ -184,7 +184,7 @@ public class LapRuleTests
             seen.Add(rule.KindFor(lap));
         }
 
-        Assert.AreEqual(4, seen.Count, string.Join(",", seen));
+        Assert.AreEqual(6, seen.Count, string.Join(",", seen));
         Assert.IsFalse(seen.Contains(AnomalyKind.None));
     }
 
@@ -370,14 +370,14 @@ public class LapRuleTests
     }
 
     [Test]
-    public void AShareOfOneIsBehindForEveryStretchAnomalyAndShareZeroNever()
+    public void AShareOfOneIsBehindForEveryAnomalyTheMirrorCanReadAndShareZeroNever()
     {
         var all = Shared(1f);
         var none = Shared(0f);
         for (var lap = 1; lap < 300; lap++)
         {
             var kind = all.KindFor(lap);
-            var behind = kind != AnomalyKind.WrongCount;
+            var behind = LapRule.ReadsInMirror(kind);
             Assert.AreEqual(behind ? AnomalyView.Behind : AnomalyView.Ahead, all.ViewFor(lap), "lap " + lap + " " + kind);
             Assert.AreEqual(AnomalyView.Ahead, none.ViewFor(lap), "lap " + lap);
         }
@@ -415,7 +415,7 @@ public class LapRuleTests
                 var rule = Shared(share, seed);
                 for (var lap = 1; lap < 30; lap++)
                 {
-                    if (rule.KindFor(lap) == AnomalyKind.None || rule.KindFor(lap) == AnomalyKind.WrongCount)
+                    if (!LapRule.ReadsInMirror(rule.KindFor(lap)))
                     {
                         continue;
                     }
@@ -473,5 +473,40 @@ public class LapRuleTests
             Assert.AreEqual(plain.KindFor(lap), forced.KindFor(lap), "lap " + lap);
             Assert.AreEqual(plain.StretchStart(lap, 30), forced.StretchStart(lap, 30), "lap " + lap);
         }
+    }
+
+    [Test]
+    public void OnlyWhatTheMirrorCanReadShowsBehind()
+    {
+        Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WrongLight));
+        Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WallDoor));
+        Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WallNotice));
+
+        // The ceiling's parts sit above the mirror's frame, and the count is painted at the start.
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.HangingPillars));
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.LowLights));
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.WrongCount));
+        Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.None));
+    }
+
+    [Test]
+    public void TheNewWallAnomaliesAreDrawnAndHaveAStretch()
+    {
+        var seen = new System.Collections.Generic.HashSet<AnomalyKind>();
+        for (var seed = 0; seed < 60; seed++)
+        {
+            var rule = new LapRule(seed, 3, 1f, 1f);
+            for (var lap = 1; lap < 30; lap++)
+            {
+                seen.Add(rule.KindFor(lap));
+            }
+        }
+
+        Assert.IsTrue(seen.Contains(AnomalyKind.WallDoor));
+        Assert.IsTrue(seen.Contains(AnomalyKind.WallNotice));
+
+        var forced = new LapRule(7, 3, 0f);
+        forced.Force(AnomalyKind.WallDoor, AnomalyView.Behind, 12);
+        Assert.IsTrue(forced.InStretch(1, 13, 30), "a wall door has a stretch, unlike the count");
     }
 }
