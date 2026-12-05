@@ -722,10 +722,9 @@ async function frameDiff(context, a, b) {
 }
 
 // An anomaly that only shows behind, with the mirror up the whole run and the stretch fixed at
-// pieces 12 to 15 of the office: lap 0 is clean and lap 1 carries it, laid alike, so the same piece
-// passed on both laps shows the same view but for the anomaly. Before the stretch the two frames
-// differ by noise alone; at its end, in the mirror, they differ by far more. Ahead, nothing is
-// wrong until the player has passed it.
+// pieces 12 to 15 of the office: lap 0 is clean and lap 1 carries it. The game counts the wrong parts
+// inside each camera's view within fog range as each piece is passed: the mirror must see some at the
+// stretch's end, the view ahead never, and the clean lap none, and no piece ahead may carry it.
 const MIRROR_KINDS = ["WrongLight", "HangingPillars", "LowLights"];
 async function pilotMirror(browser, url) {
   let allOk = true;
@@ -735,6 +734,9 @@ async function pilotMirror(browser, url) {
     const failures = [];
     const grabs = {};
     let wrongAhead = 0;
+    let seenAhead = 0;
+    let seenBehindClean = 0;
+    let seenBehind = 0;
     try {
       await page.goto(`${url}?pilot&fixedlaps&lookback&anomaly=${kind}:Behind&stretch=12`);
       await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
@@ -749,8 +751,14 @@ async function pilotMirror(browser, url) {
         const mark = (await page.evaluate(() => document.documentElement.getAttribute("data-piece"))) || "";
         if (mark && mark !== last) {
           last = mark;
-          const [lap, at, anomaly, shows, ends, ahead] = mark.split(":");
+          const [lap, at, anomaly, shows, ends, ahead, behindView, aheadView] = mark.split(":");
           wrongAhead = Math.max(wrongAhead, Number(ahead));
+          seenAhead = Math.max(seenAhead, Number(aheadView));
+          if (lap === "0") {
+            seenBehindClean = Math.max(seenBehindClean, Number(behindView));
+          } else if (ends === "1") {
+            seenBehind = Number(behindView);
+          }
           const key = `${lap}:${at}`;
           if (wanted.includes(key) && !grabs[key]) {
             await page.waitForTimeout(200);
@@ -769,12 +777,20 @@ async function pilotMirror(browser, url) {
       } else {
         const noise = await frameDiff(context, grabs["0:5"], grabs["1:5"]);
         const shown = await frameDiff(context, grabs["0:15"], grabs["1:15"]);
-        console.log(`  ${kind}: noise ${noise.toFixed(2)}, anomaly ${shown.toFixed(2)}, wrong ahead ${wrongAhead}`);
+        // The frames differ by where the screenshot landed as much as by the anomaly, so the numbers
+        // are only printed; the captures are for a person to look at.
+        console.log(`  ${kind}: frames differ ${shown.toFixed(2)} (two laps' same piece before it: ${noise.toFixed(2)}); wrong parts the mirror sees ${seenBehind}, ahead ${seenAhead}, wrong pieces ahead ${wrongAhead}`);
         if (wrongAhead !== 0) {
           failures.push(`${wrongAhead} pieces ahead already carried it`);
         }
-        if (!(shown > noise * MIRROR_RATIO + MIRROR_FLOOR)) {
-          failures.push(`the mirror at the stretch's end differs by ${shown.toFixed(2)}, noise ${noise.toFixed(2)}`);
+        if (seenAhead !== 0) {
+          failures.push(`the view ahead saw ${seenAhead} wrong parts`);
+        }
+        if (seenBehindClean !== 0) {
+          failures.push(`the clean lap showed the mirror ${seenBehindClean} wrong parts`);
+        }
+        if (seenBehind < 1) {
+          failures.push("the mirror saw none of the anomaly at the end of its stretch");
         }
       }
     } catch (e) {
@@ -786,11 +802,6 @@ async function pilotMirror(browser, url) {
   }
   return allOk;
 }
-
-// Measured once on a development build, then written here: how far above the noise between two
-// laps' frames the anomaly's frame must sit.
-const MIRROR_RATIO = 2;
-const MIRROR_FLOOR = 1;
 
 // The fixed corridor flag under the pilot: every lap of the office is laid the same, whether it
 // follows a reset or rolls on from the last.

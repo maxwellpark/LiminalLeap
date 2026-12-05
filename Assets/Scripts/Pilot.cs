@@ -14,6 +14,7 @@ public static class Pilot
     private static bool looped;
     private static bool wrongCall;
     private static bool lookBack;
+    private const float FogRange = 30f;   // metres; the office's fog is still thin there
     private static bool forced;
     private static AnomalyKind forcedKind;
     private static AnomalyView forcedView;
@@ -129,7 +130,10 @@ public static class Pilot
         if (On && piece.InLap >= 0)
         {
             var track = ProceduralTrackGenerator.Current;
-            PageReady.Piece($"{piece.Lap}:{piece.InLap}:{piece.Anomaly}:{piece.Shows}:{(piece.EndsStretch ? 1 : 0)}:{(track != null ? track.WrongAhead() : 0)}");
+            var mirror = RearView.Instance != null ? RearView.Instance.MirrorCamera : null;
+            var seenBehind = track != null ? track.WrongInView(mirror, FogRange) : 0;
+            var seenAhead = track != null ? track.WrongInView(Camera.main, FogRange) : 0;
+            PageReady.Piece($"{piece.Lap}:{piece.InLap}:{piece.Anomaly}:{piece.Shows}:{(piece.EndsStretch ? 1 : 0)}:{(track != null ? track.WrongAhead() : 0)}:{seenBehind}:{seenAhead}");
         }
 #endif
     }

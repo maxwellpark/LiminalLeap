@@ -27,6 +27,7 @@ public class TrackScenery : MonoBehaviour
     private Vector3[] lightRestPosition;
     private bool captured;
     private bool wrong;
+    private AnomalyKind wrongKind;
 
     // Seeded by piece ordinal, so the same seed gives the same corridor.
     public void Vary(int seed)
@@ -134,6 +135,36 @@ public class TrackScenery : MonoBehaviour
         }
 
         wrong = true;
+        wrongKind = kind;
+    }
+
+    // How many of the wrong parts this piece carries stand in a camera's view and within fog range,
+    // for a check that the mirror sees an anomaly and the view ahead doesn't.
+    public int WrongInView(Plane[] planes, Vector3 from, float range)
+    {
+        if (!wrong)
+        {
+            return 0;
+        }
+
+        var parts = wrongKind == AnomalyKind.HangingPillars ? pillars : lights;
+        var seen = 0;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (parts[i] == null || !parts[i].gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            var part = parts[i].GetComponentInChildren<Renderer>();
+            if (part != null && (part.bounds.center - from).sqrMagnitude < range * range
+                && GeometryUtility.TestPlanesAABB(planes, part.bounds))
+            {
+                seen++;
+            }
+        }
+
+        return seen;
     }
 
     // Pooled pieces come back carrying whatever was wrong with them last time.

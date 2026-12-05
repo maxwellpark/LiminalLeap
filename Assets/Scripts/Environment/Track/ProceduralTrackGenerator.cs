@@ -874,6 +874,28 @@ public class ProceduralTrackGenerator : MonoBehaviour
         return count;
     }
 
+    // Wrong parts a camera can see within fog range, whichever piece carries them.
+    public int WrongInView(Camera camera, float range)
+    {
+        if (camera == null)
+        {
+            return 0;
+        }
+
+        var planes = GeometryUtility.CalculateFrustumPlanes(camera);
+        var seen = 0;
+        for (var i = 0; i < active.Count; i++)
+        {
+            var scenery = active[i].Scenery;
+            if (scenery != null)
+            {
+                seen += scenery.WrongInView(planes, camera.transform.position, range);
+            }
+        }
+
+        return seen;
+    }
+
     private void Recycle(TrackPiece piece)
     {
         piece.gameObject.SetActive(false);
