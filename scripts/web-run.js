@@ -756,7 +756,8 @@ async function pilotMirror(browser, url) {
           last = mark;
           const [lap, at, anomaly, shows, ends, ahead, behindView, aheadView, laidAhead] = mark.split(":");
           wrongAhead = Math.max(wrongAhead, Number(ahead));
-          if (Number(lap) > 0 || Number(at) > 2) {
+          // Mid-lap only: the last pieces before an exit have nothing laid past it.
+          if ((Number(lap) > 0 || Number(at) > 2) && Number(at) <= 20) {
             fewestAhead = Math.min(fewestAhead, Number(laidAhead));
           }
           seenAhead = Math.max(seenAhead, Number(aheadView));
@@ -784,7 +785,7 @@ async function pilotMirror(browser, url) {
         const shown = await frameDiff(context, grabs["0:15"], grabs["1:15"]);
         // The frames differ by where the screenshot landed as much as by the anomaly, so the numbers
         // are only printed; the captures are for a person to look at.
-        console.log(`  ${kind}: frames differ ${shown.toFixed(2)} (two laps' same piece before it: ${noise.toFixed(2)}); wrong parts the mirror sees ${seenBehind}, ahead ${seenAhead}, wrong pieces ahead ${wrongAhead}`);
+        console.log(`  ${kind}: frames differ ${shown.toFixed(2)} (two laps' same piece before it: ${noise.toFixed(2)}); wrong parts the mirror sees ${seenBehind}, ahead ${seenAhead}, wrong pieces ahead ${wrongAhead}, fewest pieces laid ahead mid-lap ${fewestAhead}`);
         if (wrongAhead !== 0) {
           failures.push(`${wrongAhead} pieces ahead already carried it`);
         }
