@@ -677,7 +677,8 @@ async function pilotOffice(browser, url) {
   return failures.length === 0;
 }
 
-// A mean absolute difference between two screenshots' luma, measured in a blank page.
+// A mean absolute difference between two screenshots' luma inside the mirror's panel, on 10 px
+// block averages so the film grain, new every frame, washes out. Measured in a blank page.
 async function frameDiff(context, a, b) {
   const page = await context.newPage();
   const value = await page.evaluate(async ([x, y]) => {
@@ -689,14 +690,32 @@ async function frameDiff(context, a, b) {
       c.height = bmp.height;
       const g = c.getContext("2d");
       g.drawImage(bmp, 0, 0);
-      return g.getImageData(0, 0, c.width, c.height).data;
+      return g.getImageData(0, 0, c.width, c.height);
     };
-    const [p, q] = [await load(x), await load(y)];
+    const [pi, qi] = [await load(x), await load(y)];
+    const [p, q, width, height] = [pi.data, qi.data, pi.width, pi.height];
+    // The panel's inside, as fractions of the frame, with the bezel left out.
+    const [x0, x1, y0, y1] = [Math.floor(width * 0.22), Math.floor(width * 0.78), Math.floor(height * 0.27), Math.floor(height * 0.75)];
+    const luma = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+    const step = 10;
     let sum = 0;
-    for (let i = 0; i < p.length; i += 4) {
-      sum += Math.abs(p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11 - (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11));
+    let n = 0;
+    for (let by = y0; by + step <= y1; by += step) {
+      for (let bx = x0; bx + step <= x1; bx += step) {
+        let sp = 0;
+        let sq = 0;
+        for (let yy = by; yy < by + step; yy++) {
+          for (let xx = bx; xx < bx + step; xx++) {
+            const i = (yy * width + xx) * 4;
+            sp += luma(p, i);
+            sq += luma(q, i);
+          }
+        }
+        sum += Math.abs(sp - sq) / (step * step);
+        n++;
+      }
     }
-    return sum / (p.length / 4);
+    return sum / n;
   }, [a.toString("base64"), b.toString("base64")]);
   await page.close();
   return value;
@@ -735,9 +754,8 @@ async function pilotMirror(browser, url) {
           const key = `${lap}:${at}`;
           if (wanted.includes(key) && !grabs[key]) {
             await page.waitForTimeout(200);
-            grabs[key] = await page.screenshot();
+            grabs[key] = await page.screenshot({ path: path.join(out, `pilot-mirror-${kind}-${key.replace(":", "-")}.png`) });
             if (key === "1:15") {
-              await page.screenshot({ path: path.join(out, `pilot-mirror-${kind}.png`) });
               if (anomaly !== kind || shows !== "Behind" || ends !== "1") {
                 failures.push(`the stretch's last piece reads ${mark}`);
               }

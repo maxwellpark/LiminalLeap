@@ -85,6 +85,20 @@ public static class Pilot
     }
 #endif
 
+    // With an anomaly forced, the pilot holds the same lane on every lap, so two laps' frames at one
+    // piece differ by the anomaly and not by where the camera stood.
+    public static bool Forcing
+    {
+        get
+        {
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+            return On && forced;
+#else
+            return false;
+#endif
+        }
+    }
+
     // Puts the address's anomaly into a rule, when it names one.
     public static void Force(LapRule rule)
     {
@@ -175,7 +189,7 @@ public class PilotInput : IInputSource
                 return Pilot.Door(track.LoopDoorAhead, track.LoopsTaken) == LoopRule.LeftDoor ? -1f : 1f;
             }
 
-            return Clean ? 1f : keys.Horizontal;
+            return Clean || Pilot.Forcing ? 1f : keys.Horizontal;
         }
     }
     public bool JumpPressed => keys.JumpPressed;
