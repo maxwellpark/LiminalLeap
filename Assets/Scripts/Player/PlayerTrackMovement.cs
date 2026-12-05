@@ -474,9 +474,15 @@ public class PlayerTrackMovement : MonoBehaviour
             return;
         }
 
-        if (other.CompareTag("KillFloor") || other.GetComponent<Hazard>() != null)
+        if (other.CompareTag("KillFloor"))
         {
-            KillPlayer();
+            KillPlayer(DeathCause.Floor);
+            return;
+        }
+
+        if (other.GetComponent<Hazard>() != null)
+        {
+            KillPlayer(DeathCause.Hazard);
             return;
         }
 
@@ -505,7 +511,7 @@ public class PlayerTrackMovement : MonoBehaviour
         var player = FindFirstObjectByType<PlayerTrackMovement>();
         if (player != null)
         {
-            player.KillPlayer();
+            player.KillPlayer(DeathCause.Pursuer);
         }
     }
 
@@ -516,7 +522,7 @@ public class PlayerTrackMovement : MonoBehaviour
         ToastManager.GetInstance().ShowArcade($"NEAR MISS   \u00D7{Multiplier:F1}");
     }
 
-    public void KillPlayer()
+    public void KillPlayer(DeathCause cause)
     {
         // The test pilot plays on through anything, so a check can reach the laps behind it.
         if (Pilot.On)
@@ -524,19 +530,19 @@ public class PlayerTrackMovement : MonoBehaviour
             return;
         }
 
-        FinishRun(RunOutcome.Died);
+        FinishRun(RunOutcome.Died, cause);
     }
 
-    private void FinishRun(RunOutcome outcome)
+    private void FinishRun(RunOutcome outcome, DeathCause cause = DeathCause.Hazard)
     {
         if (!dying)
         {
-            StartCoroutine(EndSequence(outcome));
+            StartCoroutine(EndSequence(outcome, cause));
         }
     }
 
     // Reset behind the wipe, so the respawn isn't a teleport.
-    private System.Collections.IEnumerator EndSequence(RunOutcome outcome)
+    private System.Collections.IEnumerator EndSequence(RunOutcome outcome, DeathCause cause)
     {
         dying = true;
         live = false;
@@ -548,7 +554,7 @@ public class PlayerTrackMovement : MonoBehaviour
             SaveStore.Data.Ghost = GhostTrace.Best(SaveStore.Data.Ghost, ghostRecorder.Build());
         }
 
-        GameManager.EventService.Dispatch(new OnDeathEvent(DistanceCovered, outcome));
+        GameManager.EventService.Dispatch(new OnDeathEvent(DistanceCovered, outcome, cause));
 
         // The outcome is reported by RunSummary, so no toast for it here.
         if (outcome == RunOutcome.Died)

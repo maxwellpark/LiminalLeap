@@ -6,6 +6,9 @@ namespace Events
         public float DistanceCovered { get; }
         public RunOutcome Outcome { get; }
 
+        // What ended a death. Only a Died outcome has one that means anything.
+        public DeathCause Cause { get; }
+
         // Kept so existing subscribers don't all have to learn about outcomes at once.
         public bool Completed => Outcome is RunOutcome.Completed or RunOutcome.Banked;
 
@@ -14,10 +17,11 @@ namespace Events
         {
         }
 
-        public OnDeathEvent(float distance, RunOutcome outcome)
+        public OnDeathEvent(float distance, RunOutcome outcome, DeathCause cause = DeathCause.Hazard)
         {
             DistanceCovered = distance;
             Outcome = outcome;
+            Cause = cause;
         }
     }
 
