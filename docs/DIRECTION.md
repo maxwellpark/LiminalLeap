@@ -299,3 +299,9 @@ Taken without a decision, since each is cheap to change.
   emoji stay in the copied text only. Built: coloured outline squares.
 - Default 2026-11-24 [needs-review]: 1Password vault `LiminalLeap` with items `itch` and
   `unity` (`op/`).
+- Default 2026-12-06 [needs-review]: a death in the story now stops on a card, the building's
+  heading, "VISITOR 0412  VISIT n" and the incident line, and waits for Space, as the daily's death
+  does. Before it fell straight through to a respawn. Why: the visit log needs somewhere to be read.
+  A way out files "LEFT AT n M", which the spec didn't list. The house's leave summary lists the
+  last three visits under a count of the rest, in a row below the stack, and ends on the line about
+  the one behind you. To change: `RunSummary.ShowVisit`, `LogLines`, `VisitLog.Closing`.

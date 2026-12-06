@@ -99,7 +99,7 @@ public class PlaceRecord
 [Serializable]
 public class SaveData
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
 
     public int Version = CurrentVersion;
     public float HighScore;
@@ -114,6 +114,10 @@ public class SaveData
     public int StoryFinishes;
     public List<PlaceRecord> PlaceBests = new();
     public List<PlaceMap> Maps = new();
+
+    // The building's log of the story's visits: how many, and a line for the latest.
+    public int Visits;
+    public List<string> VisitNotes = new();
 
     public static SaveData Fresh()
     {
@@ -134,7 +138,7 @@ public class SaveData
             return false;
         }
 
-        // v2 ghost and variant stats, v3 daily bests, v4 story, v5 place maps: only fields to fill in.
+        // v2 ghost and variant stats, v3 daily bests, v4 story, v5 place maps, v6 the visit log: only fields to fill in.
         Version = CurrentVersion;
         return true;
     }
@@ -314,5 +318,6 @@ public class SaveData
         Dailies ??= new List<DailyRecord>();
         PlaceBests ??= new List<PlaceRecord>();
         Maps ??= new List<PlaceMap>();
+        VisitNotes ??= new List<string>();
     }
 }

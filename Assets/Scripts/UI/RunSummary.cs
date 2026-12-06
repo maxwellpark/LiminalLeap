@@ -19,6 +19,7 @@ public class RunSummary : Singleton<RunSummary>
     private TextMeshProUGUI best;
     private TextMeshProUGUI prompt;
     private TextMeshProUGUI strip;
+    private TextMeshProUGUI log;
     private TextMeshProUGUI copyLabel;
     private Image copyBack;
     private Rect copyTarget;
@@ -27,6 +28,8 @@ public class RunSummary : Singleton<RunSummary>
     private static readonly Vector3[] Corners = new Vector3[4];
     private static readonly Color CopyRest = new(1f, 1f, 1f, 0.08f);
     private static readonly Color CopyHover = new(0.45f, 0.86f, 0.95f, 0.3f);
+
+    private const int LogLines = 3;
 
     private const string RunAgain = "PRESS SPACE TO RE-ENTER";
 
@@ -68,6 +71,41 @@ public class RunSummary : Singleton<RunSummary>
         {
             ShowPlace(place, laps.History);
         }
+        else if (evt.Outcome == RunOutcome.Died && place != null)
+        {
+            ShowVisit(place);
+        }
+    }
+
+    // A death in the story is the building filing a visit: no score, nothing to copy.
+    private void ShowVisit(Place place)
+    {
+        if (headline == null)
+        {
+            return;
+        }
+
+        var data = SaveStore.Data;
+        var note = data.VisitNotes.Count > 0 ? data.VisitNotes[data.VisitNotes.Count - 1] : string.Empty;
+
+        headline.text = place.EndedHeading;
+        log.text = string.Empty;
+        headline.color = new Color(1f, 0.45f, 0.4f);
+        score.text = "<size=26>" + VisitLog.Heading(data.Visits);
+        score.color = RuntimeUi.Ink;
+        detail.text = note;
+        best.text = string.Empty;
+        strip.text = string.Empty;
+        PageReady.Visit(data.Visits, note);
+
+        Share = null;
+        Copied = false;
+        ShareClipboard.Disarm();
+        copyTarget = default;
+        prompt.text = RunAgain;
+
+        visibleAt = -1f;
+        WaitingForInput = true;
     }
 
     private void ShowPlace(Place place, System.Collections.Generic.IReadOnlyList<bool> calls)
@@ -96,7 +134,17 @@ public class RunSummary : Singleton<RunSummary>
         strip.text = ShareLine.PlacePreview(calls);
 
         // A place has no best to show, and its one-line row is free for the end of the story.
-        best.text = ShareLine.StoryOver(Places.Next(place) == null, Places.Story[0].Short);
+        var last = Places.Next(place) == null;
+        best.text = ShareLine.StoryOver(last, Places.Story[0].Short);
+
+        // The building shows the last place's leaver what it filed.
+        log.text = string.Empty;
+        if (last)
+        {
+            var lines = VisitLog.Listing(SaveStore.Data, LogLines);
+            log.text = string.Join("\n", lines) + "\n\n" + VisitLog.Closing;
+            PageReady.Log(string.Join("|", lines) + "|" + VisitLog.Closing);
+        }
 
         Share = ShareLine.ForPlace(place.Short, calls);
         Copied = false;
@@ -175,6 +223,7 @@ public class RunSummary : Singleton<RunSummary>
         var banking = Features.On(Feature.ExitDoors);
         var kept = evt.Outcome != RunOutcome.Died || !banking;
 
+        log.text = string.Empty;
         headline.text = evt.Outcome switch
         {
             RunOutcome.Banked => "YOU LEFT",
@@ -292,6 +341,12 @@ public class RunSummary : Singleton<RunSummary>
         BuildCopyBack(holder.transform);
         column.Space(28f);
         prompt = column.Add("Prompt", RuntimeUi.Caption, RuntimeUi.Muted);
+
+        // Under the stack, since it runs to several lines and only the story's last place fills it.
+        log = RuntimeUi.CreateText(
+            holder.transform, "Log", new Vector2(0.5f, 1f), new Vector2(0f, -548f), new Vector2(900f, 160f),
+            RuntimeUi.Caption, TextAlignmentOptions.Top);
+        RuntimeUi.Style(log, RuntimeUi.Muted, 0f, 3f);
 
         copyShown = true;
         ShowCopy(false);

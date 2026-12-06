@@ -245,4 +245,19 @@ public class PlacesTests
         Assert.AreEqual(30f, save.PlaceBest("school").BestScore);
         Assert.AreEqual(2, save.PlaceBest("office").Runs);
     }
+
+    // The building's voice on a visit that ended: one heading a place, each its own, and short
+    // enough for the summary's headline.
+    [Test]
+    public void EveryPlaceHasItsOwnEndedHeading()
+    {
+        var seen = new System.Collections.Generic.HashSet<string>();
+        foreach (var place in Places.Story)
+        {
+            Assert.IsFalse(string.IsNullOrEmpty(place.EndedHeading), place.Id);
+            Assert.LessOrEqual(place.EndedHeading.Length, IncidentNote.MaxWidth, place.Id);
+            Assert.IsTrue(seen.Add(place.EndedHeading), place.Id + " repeats another place's heading");
+            Assert.AreEqual(place.EndedHeading, place.EndedHeading.ToUpperInvariant(), place.Id);
+        }
+    }
 }
