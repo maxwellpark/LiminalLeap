@@ -310,4 +310,3 @@ Taken without a decision, since each is cheap to change.
   cues stay centred. Why: the lean into the lane is what the mirror shows, so a pan from the start
   would give the lane away; this is the late read, with less time to switch. Whether it leaks too
   much is a playtest question. To change: `AttackPan`, `AudioManager.PlayCue`.
-

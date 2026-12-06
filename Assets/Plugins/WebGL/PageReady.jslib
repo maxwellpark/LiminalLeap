@@ -81,7 +81,7 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-log", UTF8ToString(lines));
   },
 
-  // The latest cue, and the last few as a history so a check can see a whole attack.
+  // Latest cue plus the last twelve, so a check sees a whole attack.
   PagePanMark: function (cue) {
     var root = document.documentElement;
     var text = UTF8ToString(cue);

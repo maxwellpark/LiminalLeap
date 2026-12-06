@@ -88,7 +88,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - 2026-12-06: late footsteps as a second mirror (`max/late-footsteps`): the pursuer's warning cue stays
   centred and its charge and imminent cues pan to the attack lane (+-0.9), through a source of
   their own; `data-pan` and `data-pans` mark the cues. `pilot-office` reads the cues on the way out of
-  the office; 210 pure tests.
+  the office.
 - 2026-12-06: the building keeps a visitor log (`max/visitor-log`): a death is filed with its cause (a
   hazard, the floor's edge or the pursuer) and a way out as leaving, each a numbered visit from
   0412 kept in the save (version 6); a story death stops on a card with the place's heading, the

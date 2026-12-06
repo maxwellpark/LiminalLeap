@@ -1,6 +1,4 @@
-// Where an attack cue sits in the stereo field. The early warning is centred, since the lane isn't
-// chosen yet; the later cues lean into it, which is what the mirror shows, so the sound is the
-// late read rather than the early one.
+// The warning is centred because the lane isn't chosen yet; the later cues pan to it.
 public static class AttackPan
 {
     // Full width, but short of the ear, so it still reads as a place in the corridor.

@@ -80,7 +80,7 @@ public class AudioManager : Singleton<AudioManager>
         }
     }
 
-    // An attack cue, in the stereo field the lane gives it. Still marked on the page when muted.
+    // The pan comes from the lane; the page mark is kept when muted.
     public void PlayCue(Sound sound, AttackPhase phase, AttackLane lane)
     {
         var pan = AttackPan.For(phase, lane);
