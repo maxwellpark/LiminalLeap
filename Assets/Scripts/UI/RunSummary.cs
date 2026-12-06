@@ -142,7 +142,7 @@ public class RunSummary : Singleton<RunSummary>
         if (last)
         {
             var lines = VisitLog.Listing(SaveStore.Data, LogLines);
-            log.text = string.Join("\n", lines) + "\n" + VisitLog.Closing;
+            log.text = string.Join("\n", lines) + "\n\n" + VisitLog.Closing;
             PageReady.Log(string.Join("|", lines) + "|" + VisitLog.Closing);
         }
 
