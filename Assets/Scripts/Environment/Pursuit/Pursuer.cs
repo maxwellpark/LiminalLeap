@@ -188,17 +188,17 @@ public class Pursuer : Singleton<Pursuer>, IRunResettable
 
         if (result.Started)
         {
-            audio.Play(Sound.AttackWarning);
+            audio.PlayCue(Sound.AttackWarning, AttackPhase.Warning, attackModel.TargetLane);
         }
 
         if (result.TelegraphReady)
         {
-            audio.Play(Sound.AttackCharge);
+            audio.PlayCue(Sound.AttackCharge, AttackPhase.Telegraph, attackModel.TargetLane);
         }
 
         if (result.Locked)
         {
-            audio.Play(Sound.AttackImminent);
+            audio.PlayCue(Sound.AttackImminent, AttackPhase.Locked, attackModel.TargetLane);
         }
 
         if (result.Fired)

@@ -305,3 +305,8 @@ Taken without a decision, since each is cheap to change.
   A way out files "LEFT AT n M", which the spec didn't list. The house's leave summary lists the
   last three visits under a count of the rest, in a row below the stack, and ends on the line about
   the one behind you. To change: `RunSummary.ShowVisit`, `LogLines`, `VisitLog.Closing`.
+- Default 2026-12-06 [needs-review]: the pursuer's early warning cue is centred, and its charge and
+  imminent cues pan to the attack lane at +-0.9, through a source of their own. The fire and dodge
+  cues stay centred. Why: the lean into the lane is what the mirror shows, so a pan from the start
+  would give the lane away; this is the late read, with less time to switch. Whether it leaks too
+  much is a playtest question. To change: `AttackPan`, `AudioManager.PlayCue`.

@@ -18,6 +18,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PagePlanMark(int where);
     [DllImport("__Internal")] private static extern void PageVisitMark(int visits, string note);
     [DllImport("__Internal")] private static extern void PageLogMark(string lines);
+    [DllImport("__Internal")] private static extern void PagePanMark(string cue);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
@@ -130,6 +131,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PageLogMark(lines);
+#endif
+    }
+
+    // The attack cue just played: its phase, the lane it leans into and its pan.
+    public static void Pan(string cue)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PagePanMark(cue);
 #endif
     }
 

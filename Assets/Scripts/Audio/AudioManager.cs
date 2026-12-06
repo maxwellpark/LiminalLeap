@@ -27,6 +27,7 @@ public class AudioManager : Singleton<AudioManager>
 
     private IAudioLibrary library;
     private AudioSource sfx;
+    private AudioSource cues;     // the pursuer's cues, panned to the lane it leans into
     private AudioSource pickup;   // its own source: PlayOneShot uses the source pitch
     private AudioSource landing;  // likewise, pitched by the floor
     private AudioSource steps;    // and again: a step can land while a landing still rings
@@ -45,6 +46,9 @@ public class AudioManager : Singleton<AudioManager>
 
         sfx = gameObject.AddComponent<AudioSource>();
         sfx.playOnAwake = false;
+
+        cues = gameObject.AddComponent<AudioSource>();
+        cues.playOnAwake = false;
 
         pickup = gameObject.AddComponent<AudioSource>();
         pickup.playOnAwake = false;
@@ -73,6 +77,19 @@ public class AudioManager : Singleton<AudioManager>
         if (sfx != null)
         {
             sfx.PlayOneShot(library.Get(sound), sfxVolume);
+        }
+    }
+
+    // The pan comes from the lane; the page mark is kept when muted.
+    public void PlayCue(Sound sound, AttackPhase phase, AttackLane lane)
+    {
+        var pan = AttackPan.For(phase, lane);
+        PageReady.Pan($"{phase}:{lane}:{pan.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}");
+
+        if (cues != null)
+        {
+            cues.panStereo = pan;
+            cues.PlayOneShot(library.Get(sound), sfxVolume);
         }
     }
 

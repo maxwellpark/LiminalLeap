@@ -23,6 +23,7 @@
     <Compile Include="../../../Assets/Tests/EditMode/FloorsTests.cs" Link="FloorsTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/ProceduralTexturesTests.cs" Link="ProceduralTexturesTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/SaveDataTests.cs" Link="SaveDataTests.cs" />
+    <Compile Include="../../../Assets/Tests/EditMode/AttackPanTests.cs" Link="AttackPanTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/VisitLogTests.cs" Link="VisitLogTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/PlaceMapTests.cs" Link="PlaceMapTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/VignetteTextureTests.cs" Link="VignetteTextureTests.cs" />
