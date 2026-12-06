@@ -103,19 +103,25 @@ public class StoryTests
     }
 
     [UnityTest]
-    public IEnumerator DyingInTheStoryGoesStraightBackIn()
+    public IEnumerator DyingInTheStoryFilesTheVisitThenGoesBackIn()
     {
         yield return null;
         fixture.AddHazardAhead();
 
-        var sawSummary = false;
+        var sawCard = false;
         var died = false;
         var deadline = Time.realtimeSinceStartup + 6f;
         while (Time.realtimeSinceStartup < deadline)
         {
             died |= outcome == RunOutcome.Died;
-            sawSummary |= RunSummary.GetInstance().WaitingForInput;
-            if (died && PlayerTrackMovement.DistanceCovered < 1f)
+            var summary = RunSummary.GetInstance();
+            if (summary.WaitingForInput)
+            {
+                sawCard = true;
+                summary.Dismiss();
+            }
+
+            if (died && sawCard && PlayerTrackMovement.DistanceCovered < 1f)
             {
                 break;
             }
@@ -125,7 +131,9 @@ public class StoryTests
         }
 
         Assert.IsTrue(died, "never hit the hazard");
-        Assert.IsFalse(sawSummary, "the story showed the score summary");
+        Assert.IsTrue(sawCard, "the story showed no card for the visit");
+        Assert.AreEqual(1, SaveStore.Data.Visits, "the visit was not filed once");
+        StringAssert.StartsWith("STRUCK AT", SaveStore.Data.VisitNotes[0]);
         Assert.Less(PlayerTrackMovement.DistanceCovered, 1f, "the office did not restart");
         Assert.AreEqual(0, SaveStore.Data.StoryPlace, "dying should not move the story");
     }
