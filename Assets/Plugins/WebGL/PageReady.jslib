@@ -81,6 +81,16 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-log", UTF8ToString(lines));
   },
 
+  // The latest cue, and the last few as a history so a check can see a whole attack.
+  PagePanMark: function (cue) {
+    var root = document.documentElement;
+    var text = UTF8ToString(cue);
+    var seen = (root.getAttribute("data-pans") || "").split("|").filter(function (s) { return s; });
+    seen.push(text);
+    root.setAttribute("data-pan", text);
+    root.setAttribute("data-pans", seen.slice(-12).join("|"));
+  },
+
   PageForksMark: function (forks, loops) {
     document.documentElement.setAttribute("data-forks", String(forks));
     document.documentElement.setAttribute("data-loops", String(loops));

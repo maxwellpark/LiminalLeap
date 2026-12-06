@@ -722,6 +722,23 @@ async function pilotOffice(browser, url) {
       if (layouts.length < 2 || new Set(layouts).size !== 1) {
         failures.push(`the office's laps weren't laid alike: ${layouts.join(" ")}`);
       }
+
+      // The pursuer's early cue is centred and the later ones lean into the lane it attacks.
+      const cues = (await attr("data-pans") || "").split("|").filter((s) => s).map((c) => c.split(":"));
+      console.log(`  cues ${cues.map((c) => c.join(":")).join(" ")}`);
+      const sign = { Left: -1, Centre: 0, Right: 1 };
+      for (const [phase, lane, pan] of cues) {
+        const want = phase === "Warning" ? 0 : sign[lane] * 0.9;
+        if (Math.abs(Number(pan) - want) > 0.05) {
+          failures.push(`the ${phase} cue for ${lane} panned ${pan}, not ${want}`);
+        }
+      }
+      if (!cues.some(([phase]) => phase === "Telegraph")) {
+        failures.push("the pursuer played no attack cue on the way out of the office");
+      }
+      if (!cues.some(([phase, lane]) => phase !== "Warning" && lane !== "Centre")) {
+        failures.push("no attack cue leaned into a side lane");
+      }
     }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
