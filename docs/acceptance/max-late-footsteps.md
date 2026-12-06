@@ -12,7 +12,7 @@ to the lane, so sound is the late read and leaves less time to switch.
 | 4 | Nothing else pans (fire, resolve, cooldown, idle) | `NothingOutsideTheCuesPans` | pass | verified (.NET) |
 | 5 | In the game the cues carry those pans, and a side lane is reached | `pilot-office`: one run read `Warning:Centre:0.0 Telegraph:Left:-0.9 Locked:Left:-0.9 Warning:Left:0.0 Warning:Centre:0.0 Warning:Centre:0.0 Telegraph:Right:0.9 Locked:Right:0.9` | pass | verified (browser, development build) |
 | 6 | Nothing else in the story run changed | all six story runs, five mirror runs and five ahead runs pass | pass | verified (browser) |
-| 7 | The release build still runs | fifteen release runs on this tree | see Release | verified (browser) |
+| 7 | The release build still runs | the release build (11 MB) passes all fifteen browser runs on this tree | pass | verified (browser) |
 
 ## Unverified
 
