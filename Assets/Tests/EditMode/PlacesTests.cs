@@ -246,8 +246,7 @@ public class PlacesTests
         Assert.AreEqual(2, save.PlaceBest("office").Runs);
     }
 
-    // The building's voice on a visit that ended: one heading a place, each its own, and short
-    // enough for the summary's headline.
+    // One heading a place, each its own and short enough for the summary's headline.
     [Test]
     public void EveryPlaceHasItsOwnEndedHeading()
     {

@@ -561,9 +561,7 @@ async function saveReload(browser, url) {
   return failures.length === 0;
 }
 
-// The story keeps a numbered log of visits: a player who touches nothing is ended by something,
-// the card says which visit and what the building filed, re-entering counts the next one, and a
-// reload carries on from the save.
+// A story visit ends untouched; the card and the save carry the numbered log.
 async function visitNote(browser, url) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
   const page = await context.newPage();

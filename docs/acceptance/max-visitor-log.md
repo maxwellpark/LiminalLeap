@@ -14,7 +14,7 @@ about the one behind you.
 | 5 | A story visit ended untouched shows the card with the visitor, visit and a line; re-entering counts the next visit; a reload goes on from the save | release run `visit-note`: visit 1, visit 2, then 3 after a reload | pass | verified (browser) |
 | 6 | The house's leave summary lists the log and ends on the earlier-visit line; the other places don't | `pilot-story`: `data-log` reads the three visits and the closing line, and is unset after the office and the school | pass | verified (browser, development build) |
 | 7 | The listing caps at a few lines for a long history ("AND n MORE") | `ALongHistoryCapsAtAFewLinesAndSaysHowManyMore`, `ExactlyAsManyVisitsAsLinesSaysNothingMore`, `TheListingAndItsClosingFitTheSummary` | pass | verified (.NET) |
-| 8 | The daily and free runs are unchanged, and the share lines keep their format | no change to `Show` beyond clearing the log row; `daily-copy`, `frame-copy` in the release suite | the release build (11 MB) passes all fifteen browser runs, `daily-copy` and `frame-copy` among them | pass | verified (browser) |
+| 8 | The daily and free runs are unchanged, and the share lines keep their format | no change to `Show` beyond clearing the log row; `daily-copy`, `frame-copy` in the release suite | the release build (11 MB) passes all fifteen browser runs, `daily-copy` and `frame-copy` among them | verified (browser) |
 
 ## Captures
 

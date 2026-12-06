@@ -79,8 +79,7 @@ public static class VisitLog
     // The last line of the story, in the building's voice.
     public const string Closing = "THE ONE BEHIND YOU WAS AN EARLIER VISIT";
 
-    // The latest visits as filed, oldest first, under a count of the ones left out. Nothing
-    // when the building has filed none.
+    // The latest visits as filed, oldest first, under a count of the ones left out.
     public static string[] Listing(SaveData save, int maxLines)
     {
         var notes = save.VisitNotes;

@@ -169,13 +169,13 @@ BACKLOG.md Ready) and built the first, anomalies only the mirror shows, on `max/
 
 The second of the three: the visitor log, on `max/visitor-log`, after #154 and #155 merged.
 
-- Slice 1: `DeathCause` rides in the death event (the three call sites tell hazard, floor and
+- The cause and the pure log: `DeathCause` rides in the death event (the three call sites tell hazard, floor and
   pursuer apart); `IncidentNote` and `VisitLog` are pure, with the count and the last twelve notes
   in the save (version 6; an old save reads as no visits).
-- Slice 2: the story's death card (a death used to fall straight through), place headings, and the
+- The story's death card (a death used to fall straight through), place headings, and the
   `data-visit` and `data-note` marks; the release run `visit-note` lets a visit end untouched, then
   checks the count after re-entering and after a reload.
-- Slice 3: the house's summary lists the last three visits under "AND n MORE" and ends on the line
+- The house's summary: it lists the last three visits under "AND n MORE" and ends on the line
   about the one behind you, in a row under the stack; `pilot-story` reads it from `data-log`.
 - Not run: the Unity suites (no licence), a playtest. The copy is defaults, the owner's to change.
 
