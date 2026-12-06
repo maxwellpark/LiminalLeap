@@ -26,6 +26,8 @@ three lines and the closing line under it. Looked at by eye: both fit and read.
 
 - The Unity suites, which need the licence: the new `PlacesTests` and the existing PlayMode ones
   haven't run with a story death card that waits for Space.
+- The PlayMode test `StoryTests.DyingInTheStoryFilesTheVisitThenGoesBackIn` replaces one that asserted
+  a story death shows no card (a review found it would fail); it is typechecked, not run.
 - The copy (headings, lines, 0412, the closing line) is a default the owner hasn't approved.
 - Whether the card at a death reads and paces well in a play session: before this a story death
   fell straight through, now it waits. The blank line before the closing line was added after the
