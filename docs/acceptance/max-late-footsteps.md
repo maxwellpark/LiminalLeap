@@ -20,6 +20,6 @@ to the lane, so sound is the late read and leaves less time to switch.
   source plays it, so the mark proves what was asked of the source, not what a player hears.
 - Whether the pan leaks too much, or sounds like the pursuer rather than the attack: a playtest.
 - `panStereo` is per source, so a cue still sounding when the next starts takes the later one's pan;
-  the cues are at least half a second apart (the telegraph lasts 0.9 s, the lock 0.5 s), and clip lengths were not checked.
+  the cues are at least half a second apart (the telegraph lasts 0.9 s, the lock 0.5 s), and the procedural warning clip runs 1.1 s against a 1.0 s phase, so its last 0.1 s (a decayed sub-bass tail) takes the next cue's pan. An authored library's clips weren't checked.
 - A mono output reads every cue as centre, by the engine, not by a setting here.
 - The Unity suites, which need the licence.

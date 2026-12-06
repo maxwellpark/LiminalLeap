@@ -84,7 +84,7 @@ public class AudioManager : Singleton<AudioManager>
     public void PlayCue(Sound sound, AttackPhase phase, AttackLane lane)
     {
         var pan = AttackPan.For(phase, lane);
-        PageReady.Pan($"{phase}:{lane}:{pan:0.0}");
+        PageReady.Pan($"{phase}:{lane}:{pan.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}");
 
         if (cues != null)
         {
