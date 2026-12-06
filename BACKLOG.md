@@ -4,7 +4,7 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down; item 1 is
+Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down; items 1 and 2 are
 built (Done). Each moves the
 Outcome in GOAL.md (the only warning is in your mirror, and the exit rule decides) rather than a Done
 when line; none needs the licence, and each is checked in a browser build plus pure tests under .NET.
@@ -12,33 +12,7 @@ Why these: the four anomalies are all visible ahead, so the exit rule and the mi
 side by side; the story's cold notices are flavour with nothing behind them; and sound is a missing
 second read (DIRECTION.md, USPs 5 and 6).
 
-2. **The building keeps a visitor log (story).** Each visit is numbered, each ending files a one-line
-   incident note, and the notices change voice place by place.
-   1. *Why you died, and the log's data.* `KillPlayer` takes a cause (a hazard, the floor's edge, the
-      pursuer: its two call sites tell them apart), carried in the run-ended event. A pure `VisitLog` keeps the visit count in the save (a
-      save version up, old saves read as 0 visits) and `IncidentNote.For(cause, metres, place)`
-      writes the line: "STRUCK AT 214 M", "LOST FOOTING AT 214 M", "REACHED AT 214 M"
-      (never "died" or "killed": DIRECTION.md keeps the story quiet).
-      - Check, test first, under .NET: numbering from 412 (so you are visitor 0412, as if 411 came
-        before), a round trip through the save, one line per cause, metres rounded, no line over
-        the summary's width.
-      - Touches: `PlayerTrackMovement`, `Events`, `SaveData`, a new `VisitLog` and `IncidentNote`.
-   2. *Show it.* The story's run summary shows "VISITOR 0412  VISIT 3" and the incident line, and
-      each place has its own heading in the building's voice (office "VISIT ENDED", school "MARKED
-      ABSENT", house "YOU LEFT THE LIGHT ON"), on `Place`. The daily and free runs are unchanged.
-      - Check: new release-suite run `visit-note`: start the story, touch nothing, and the summary's
-        text carries a visitor line and an incident line; re-enter with Space and `data-visit`
-        counts up; after a reload it carries on from the save. `data-visit` is new.
-      - Touches: `RunSummary`, `Places`, `PageReady`, `web-run.js`.
-   3. *The log as the ending.* The house's leave summary lists the visits as the building filed
-      them, and ends on a line that says the one behind you was an earlier visit, in the same cold
-      voice. It adds nothing to the share line, which keeps its format.
-      - Check: `pilot-story` ends on the house's summary carrying the log; a pure test that the
-        listing caps at a few lines for a long history ("AND 11 MORE").
-      - Touches: `RunSummary`, `VisitLog`, `pilot-story`.
-   - The notices' copy is the owner's to approve (Blocked on owner), so the strings stay in one
-     place, `Places`, and the checks read them from there.
-3. **Late footsteps as a second mirror.** The pursuer leans into its attack lane, and that lean is
+2. **Late footsteps as a second mirror.** The pursuer leans into its attack lane, and that lean is
    what the mirror shows, so a pan from its position would give the lane away and make the mirror
    redundant. So the sound is the late read: the early cue stays centred, and the later ones pan to
    the lane, leaving less time to switch.
@@ -70,7 +44,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Blocked on owner
 
-- The visitor log's copy (Ready 2): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
+- The visitor log's copy (built, in Done): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
   LIGHT ON"), the incident lines, the starting visitor number (0412) and the house's closing line
   about the one behind you. Written as defaults so the build isn't held up, all in `Places` and
   `IncidentNote`; the writing is yours to change.
@@ -126,6 +100,11 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-06: the building keeps a visitor log (`max/visitor-log`): a death is filed with its cause (a
+  hazard, the floor's edge or the pursuer) and a way out as leaving, each a numbered visit from
+  0412 kept in the save (version 6); a story death stops on a card with the place's heading, the
+  visit and the incident line; the house's leave summary lists the log and ends on the one behind
+  you. Browser runs `visit-note` and `pilot-story`; 204 pure tests.
 - 2026-12-05: anomalies only the mirror shows (`max/mirror-anomalies`): a stretch anomaly gets an ahead
   or a behind view, drawn per place; a behind one changes the scenery only once the player has passed
   it; track now stays behind the player for 40 m, since the mirror used to show about one piece and
