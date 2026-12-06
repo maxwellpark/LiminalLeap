@@ -179,3 +179,12 @@ The second of the three: the visitor log, on `max/visitor-log`, after #154 and #
   about the one behind you, in a row under the stack; `pilot-story` reads it from `data-log`.
 - Not run: the Unity suites (no licence), a playtest. The copy is defaults, the owner's to change.
 
+The third: late footsteps, on `max/late-footsteps`, after #156 and #157 merged (#157 carried review
+fixes that missed #156: a reviewer's checkout left this session on a detached HEAD).
+
+- The pan is pure (`AttackPan`, in the rules project with the attack config's enums); `AudioManager.PlayCue`
+  plays the pursuer's three cues through their own source, and `data-pan` and `data-pans` mark them.
+- `pilot-office` reads the cues on the way out: warnings at 0, charge and imminent at +-0.9 with the
+  lane's sign. One run read eight cues, left and right both.
+- Nothing is Ready now; the queue needs a playtest of the three defaults before the next refill.
+

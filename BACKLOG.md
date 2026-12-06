@@ -4,7 +4,7 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down; items 1 and 2 are
+Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down; all three are
 built (Done). Each moves the
 Outcome in GOAL.md (the only warning is in your mirror, and the exit rule decides) rather than a Done
 when line; none needs the licence, and each is checked in a browser build plus pure tests under .NET.
@@ -12,23 +12,8 @@ Why these: the four anomalies are all visible ahead, so the exit rule and the mi
 side by side; the story's cold notices are flavour with nothing behind them; and sound is a missing
 second read (DIRECTION.md, USPs 5 and 6).
 
-2. **Late footsteps as a second mirror.** The pursuer leans into its attack lane, and that lean is
-   what the mirror shows, so a pan from its position would give the lane away and make the mirror
-   redundant. So the sound is the late read: the early cue stays centred, and the later ones pan to
-   the lane, leaving less time to switch.
-   1. *The pure pan.* `AttackPan.For(phase, lane)` gives centred for the warning, and left, centre
-      or right (full width, +-0.9) for the charge and imminent cues; a mono option reads as centre.
-      - Check, test first, under .NET: the warning is 0 in every lane, the later cues' sign
-        follows the lane, centre is 0, and the width is the same for every phase after the warning.
-      - Touches: a new `AttackPan`, tests.
-   2. *Wire it.* `AudioManager` plays the attack cues through a source whose `panStereo` comes from
-      `AttackPan`, and records the last cue's phase and pan in `data-pan` (`<phase>:<lane>:<pan>`).
-      - Check: the pilot's run to its first exit (nothing kills it, so attacks fire and pass) reads
-        a `data-pan` with a later phase whose pan sign matches its lane, and the warning's is
-        0; a muted page keeps the mark. New pilot assertion in `pilot-office`.
-      - Touches: `AudioManager`, `Pursuer` (the cue sites), `PageReady`, `web-run.js`.
-   - Default: [needs-review] the early cue is the only centred one, and the pan is full width.
-     Whether it still leaks too much is a playtest question; the knob is `AttackPan`.
+(Nothing is Ready: the three story and USP items are built. The next refill needs the owner's
+playtest of them, since each is a default waiting on how it plays.)
 
 Needing the owner or the licence:
 
@@ -100,6 +85,10 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-06: late footsteps as a second mirror (`max/late-footsteps`): the pursuer's warning cue stays
+  centred and its charge and imminent cues pan to the attack lane (+-0.9), through a source of
+  their own; `data-pan` and `data-pans` mark the cues. `pilot-office` reads the cues on the way out of
+  the office; 210 pure tests.
 - 2026-12-06: the building keeps a visitor log (`max/visitor-log`): a death is filed with its cause (a
   hazard, the floor's edge or the pursuer) and a way out as leaving, each a numbered visit from
   0412 kept in the save (version 6); a story death stops on a card with the place's heading, the
