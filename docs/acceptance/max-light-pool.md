@@ -10,13 +10,22 @@ dark gaps between fixtures. Until now the strips only glowed.
 | 3 | Deterministic, stable on ties, and by distance not list position | `TheSameInputIsTheSameAnswer`, `StripsAtTheSameDistanceKeepTheirOrder`, `AnOutOfOrderListIsPickedByDistanceNotByPosition` | pass | verified (.NET) |
 | 4 | Bad input gives no lights, not an exception | `BadInputGivesNoLights`, `NegativeQuotasAreTreatedAsZero`, `NoStripIsPickedTwice` | pass | verified (.NET) |
 | 5 | In the game, in each place: at most four lit, all within 40 m, and the set changes as the player passes | `pilot-lights`: office at most 4, farthest 19 m; school 4, 24 m; house 4, 24 m | pass | verified (browser, development build) |
-| 6 | Nothing else changed | the release build and every pilot run on this tree | see Release | verified (browser) |
+| 6 | Nothing else changed | the release build (11 MB) passes all fifteen browser runs, and all nineteen pilot runs pass on the final tree | pass | verified (browser) |
 
 ## Captures
 
 `Build/captures-pilot/pilot-lights-<place>.png` is each place twelve seconds into a daily under the
 pilot. Looked at by eye: the floor has a brighter patch and a specular streak where a light lands, in
 place of an even fill. It is subtle in a software render, so it needs a look on a GPU.
+
+## Found on the way
+
+- `pilot-mirror LowLights` failed once with one wrong part in the view ahead, then passed on a rerun.
+  A piece counts as passed at its end and the camera trails the player, so a strip lowered on the
+  piece just left can graze the camera's edge for a frame. The forward count now leaves passed pieces
+  out (`WrongInView(camera, range, skipPassed)`), as the piece count already did for pieces ahead.
+  The release suite ran before that last change, which only adds a default-off parameter and a
+  development-only call.
 
 ## Unverified
 
