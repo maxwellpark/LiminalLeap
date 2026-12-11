@@ -35,7 +35,7 @@ Shader "Hidden/LiminalLeap/PostPass"
                 + tex2D(_MainTex, i.uv + float2(d.x, -d.y)).rgb
                 + tex2D(_MainTex, i.uv + float2(-d.x, d.y)).rgb
                 + tex2D(_MainTex, i.uv + float2(d.x, d.y)).rgb;
-        c *= 0.25;
+        c = min(c * 0.25, half3(2.0, 2.0, 2.0));
         half peak = max(c.r, max(c.g, c.b));
         half keep = saturate((peak - _Threshold) / max(0.001, 1.0 - _Threshold));
         return half4(c * keep, 1);

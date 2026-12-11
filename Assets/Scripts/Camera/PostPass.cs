@@ -9,9 +9,11 @@ public class PostPass : Singleton<PostPass>
     private static bool looked;
 
     private float nextScan;
-    private string marked;
+    private bool attached;
+    private bool markedOn;
+    private string markedPlace;
 
-    // What the pass draws with this frame; read by each camera's effect.
+    // Read by each camera's effect.
     public static PlaceGrade Current { get; private set; } = PlaceGrade.For(null, false);
 
     public static bool Available
@@ -39,24 +41,27 @@ public class PostPass : Singleton<PostPass>
         Current = PlaceGrade.For(place?.Id, PlayerOptions.ReducedFlashing);
 
         var on = PlayerOptions.Grade && Available;
-        if (Time.unscaledTime >= nextScan)
+        if (Time.unscaledTime >= nextScan && (on || attached))
         {
             nextScan = Time.unscaledTime + 0.5f;
-            Attach(on);
+            attached = Attach(on);
         }
 
-        var mark = on ? $"on|{place?.Id ?? "none"}:{Current.TintR:0.00}:{Current.TintG:0.00}:{Current.TintB:0.00}:{Current.Saturation:0.00}" : "off|";
-        if (mark != marked)
+        // The tint is the place's, so the id says it all; built only when either changes.
+        var id = place?.Id ?? "none";
+        if (markedPlace == null || on != markedOn || id != markedPlace)
         {
-            marked = mark;
-            var parts = mark.Split('|');
-            PageReady.Post(parts[0], parts[1]);
+            markedOn = on;
+            markedPlace = id;
+            PageReady.Post(on ? "on" : "off", $"{id}:{Current.TintR:0.00}:{Current.TintG:0.00}:{Current.TintB:0.00}:{Current.Saturation:0.00}");
         }
     }
 
     // Cameras come and go with scenes, so look again now and then rather than hold them.
-    private static void Attach(bool on)
+    // True while an effect is on, so a scan has something to switch off.
+    private static bool Attach(bool on)
     {
+        var any = false;
         foreach (var camera in FindObjectsByType<Camera>(FindObjectsSortMode.None))
         {
             var effect = camera.GetComponent<PostPassEffect>();
@@ -68,7 +73,10 @@ public class PostPass : Singleton<PostPass>
             if (effect != null)
             {
                 effect.enabled = on;
+                any = true;
             }
         }
+
+        return on && any;
     }
 }

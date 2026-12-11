@@ -693,9 +693,7 @@ async function meanColour(context, png) {
   return value;
 }
 
-// Each place is seen through its own grade, and G takes it away: with it on the page names the
-// place's grade, and the frame leans the way the place should (the office green, the school blue,
-// the house amber) further than the same place with it off.
+// Each place leans its own way with the grade on (office green, school blue, house amber), and G takes it away.
 const LEAN = {
   office: (c) => c[1] - (c[0] + c[2]) / 2,
   school: (c) => c[2] - c[0],

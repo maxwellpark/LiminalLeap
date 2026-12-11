@@ -10,6 +10,14 @@ public class PostPassEffect : MonoBehaviour
     private Material material;
     private Camera view;
 
+    private void OnDestroy()
+    {
+        if (material != null)
+        {
+            Destroy(material);
+        }
+    }
+
     private void OnRenderImage(RenderTexture source, RenderTexture destination)
     {
         material ??= PostPass.MakeMaterial();

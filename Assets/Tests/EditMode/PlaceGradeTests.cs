@@ -84,4 +84,22 @@ public class PlaceGradeTests
             Assert.AreNotEqual(1f, PlaceGrade.For(id, false).Saturation, id);
         }
     }
+
+    [Test]
+    public void TheGrainDiffersByPlaceAndFitsTheScaleItIsDrawnOn()
+    {
+        // The screen's grain is baked at GrainMax and scaled down to the place's, so none may exceed it.
+        foreach (var id in Ids)
+        {
+            Assert.LessOrEqual(PlaceGrade.For(id, false).Grain, PlaceGrade.GrainMax, id);
+        }
+
+        var grains = new System.Collections.Generic.HashSet<float>();
+        foreach (var id in Ids)
+        {
+            grains.Add(PlaceGrade.For(id, false).Grain);
+        }
+
+        Assert.AreEqual(Ids.Length, grains.Count, "each place's grain is its own");
+    }
 }
