@@ -202,3 +202,15 @@ specified (BACKLOG.md Ready, merged after checking authorship: one-line subjects
   The captures show a brighter pool and a streak on the floor, but subtle in a software render.
 - Not run: the Unity suites (no licence), a look on a GPU, any frame-time measure.
 
+## 2026-12-11 (later)
+
+Real lights merged. Next in line, a strip that is out.
+
+- `AnomalyKind.DeadStrip` is appended after `WallNotice`, so marks keep their numbers; it switches the
+  piece's strips off for the stretch, and the lights follow because `CeilingLights` only picks active
+  strips. It reads in the mirror. `pilot-mirror` and `pilot-ahead` count the strips' boxes, since an
+  off strip has no renderer.
+- Adding a kind changes every seed's draw (the pick is a modulo of the count), so laps from before
+  show different anomalies. Nothing stored depends on it.
+- Not run: the Unity suites, a look on a GPU.
+
