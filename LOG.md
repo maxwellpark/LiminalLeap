@@ -216,3 +216,21 @@ Real lights merged. Next in line, a strip that is out.
   shows the nearest strips missing, which is a playtest question.
 - Not run: the Unity suites, a look on a GPU.
 
+## 2026-12-11 (post pass)
+
+A strip that is out merged. Next, the post pass.
+
+- `PlaceGrade` is pure: each place's tint, saturation, grain, bloom and threshold, the grain still under
+  reduced flashing. One shader on every camera blooms what is brighter than the threshold at half
+  resolution, then grades; the mirror's camera takes the grade without the bloom, since its picture is
+  small. The screen's grain now follows the grade, so the three places differ in grain as well.
+- G turns the grade off on the title and the pause screen. `data-post` and `data-grade` mark it.
+  The `post` run plays each place with it on and off and compares how far the frame leans.
+- The first version of the run failed on a death card, not on the grade: a release run with nobody
+  at the keys ends in about five seconds. It takes its frames at two and a half.
+- Review found the grain was clamped to the baked 0.06 (so the office and house grain never showed),
+  a string built every frame, a material kept per camera, and reduced flashing ignored until the pass
+  had run. All fixed; the suites ran again on the final tree.
+- Not run: the Unity suites, a look on a GPU, any frame-time measure. The bloom and the grade cost
+  two full-screen passes and a half-size blur per frame, which a software render can't price.
+

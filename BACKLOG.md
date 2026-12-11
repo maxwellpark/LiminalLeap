@@ -12,40 +12,27 @@ light is the pitch's strongest lever: today the ceiling strips are emissive mesh
 and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-1. **A post pass with a grade per place (look).** Half-resolution bloom on the emissive strips,
-   film grain and a colour grade per place (office a sickly green, school cold blue, house amber), as
-   one `OnRenderImage` pass, switchable in the options.
-   1. *The grade.* A pure `PlaceGrade` per place: tint, saturation, grain, bloom.
-      - Check, test first, under .NET: each place has its own, every value inside its range, a
-        reduced-flashing grade holds the grain still, and the house is warmer than the school.
-      - Touches: `PlaceGrade`, `Places`, tests.
-   2. *The pass.* A shader and a camera component read the grade, `data-post` marks it on or off, and
-      the title's options can turn it off (kept in the save like the others).
-      - Check: the release build stays under its size budget and passes every run; `data-post` is
-        `on` by default and `off` after the option; a capture per place for the owner to judge.
-      - Touches: a shader, `PostPass`, `PlayerOptions`, `PageReady`, `web-run.js`.
-   - Default: [needs-review] on by default, grain still under reduced flashing.
-2. **Seams and a sheen (look).** A darkened seam where wall, floor and ceiling meet, baked into the
+1. **Seams and a sheen (look).** A darkened seam where wall, floor and ceiling meet, baked into the
    procedural textures, and a waxed floor with one baked reflection cubemap so the strips streak in it.
    - Check, test first, under .NET: the seam's pixels are darker than the middle of the texture, the
      texture is the same for the same seed, and a sheen of 0 leaves the pixels alone; then a capture
      per place for the owner.
    - Touches: `ProceduralTextures`, `Floors`, `MaterialLibrary`, tests.
-3. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
+2. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
    rises through a calm breath, so the light has a second read, which suits the second-mirror idea.
    - Check, test first, under .NET: a pure `HumModel.For(darkness, dropout, calm)` gives a volume and a
      pitch that fall in a dropout, thin with darkness and stay inside their ranges; then `data-hum`
      (`<volume>:<pitch>`) differs between a dropout and the rest of a lap in `pilot-office`.
    - Touches: a new `HumModel`, `AudioManager`, `MoodLighting`, `PageReady`, `web-run.js`.
-4. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
+3. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
    building has filed, in the same cold voice, so the building seems to read its own log.
    - Check, test first, under .NET: a pure `NoticeText.For(visits, place)` returns a line that names the
      visit count when there are visits, a fixed line when there are none, never says died or killed,
      and fits the notice; then `data-notice` marks the text drawn and `pilot-mirror WallNotice` reads one.
    - Touches: a new `NoticeText`, `TrackScenery` (the notice's face), `PageReady`, `web-run.js`.
    - The copy is the owner's to approve (Blocked on owner), so the strings sit in `NoticeText`.
-5. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
-   the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Ready 1).
+4. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
+   the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Done).
    - Check: a browser run `photo` presses the key and catches a download of a PNG of the canvas's size
      or larger; a pure test that the caption reads the visitor line and the place; the daily share
      line is unchanged.
@@ -66,7 +53,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Blocked on owner
 
-- The notice copy (Ready 4): its lines about the visits, written as defaults in `NoticeText`.
+- The notice copy (Ready 3): its lines about the visits, written as defaults in `NoticeText`.
 - The visitor log's copy (built, in Done): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
   LIGHT ON"), the incident lines, the starting visitor number (0412) and the house's closing line
   about the one behind you. Written as defaults so the build isn't held up, all in `Places` and
@@ -119,7 +106,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
   story today; matters if place bests are ever shown.
 - Fog that is brighter at the far end than the near (the built-in fog has one colour, so it takes a
   backdrop quad or a post pass), light shafts under the strips, eye adaptation when you leave the
-  lit zone, a fog denser at the floor. Each waits on the post pass (Ready 1).
+  lit zone, a fog denser at the floor. Each waits on the post pass (Done, 2026-12-11).
 - A move to a scriptable render pipeline for its volumes and baked GI: a large change for the size
   budget, so only if the built-in pass proves too limited.
 - Vertical and split pursuer attacks (#67), an attack director (#68), distorted telegraphs
@@ -128,6 +115,12 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-11: a post pass with a grade per place (`max/post-pass`): a pure `PlaceGrade` (tint, saturation,
+  grain, bloom per place; the grain still under reduced flashing), and one shader on every camera that
+  blooms what is brighter than a threshold at half resolution and grades the frame: the office a sickly
+  green, the school cold blue, the house amber. G turns it off on the title and the pause screen; the
+  screen's grain takes its strength and rate from the grade. `post` reads `data-post` and `data-grade`
+  and checks each place's frame leans its own way further than the same place with it off.
 - 2026-12-11: a strip that is out (`max/dead-strip`): `AnomalyKind.DeadStrip` (appended, so marks keep their
   numbers) switches every ceiling strip, and so its light, off for a stretch, and reads in the mirror as
   a dark gap in the lit corridor. `pilot-mirror` and `pilot-ahead` cover it with the strips' boxes
