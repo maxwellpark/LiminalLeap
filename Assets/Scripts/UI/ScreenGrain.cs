@@ -1,14 +1,14 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Faint film grain over the whole screen, like a security camera's feed. It stays still with
-// reduced flashing on, since a fizz moving every frame is flicker of its own.
+// Faint film grain over the whole screen, like a security camera's feed. Its strength and rate are
+// the place's grade; it stays still with reduced flashing on, since a fizz moving every frame is
+// flicker of its own.
 public class ScreenGrain : Singleton<ScreenGrain>
 {
     [SerializeField, Range(0f, 0.2f)] private float strength = 0.06f;
     [SerializeField] private int size = 128;
     [SerializeField] private float texelPixels = 2f;   // grain size on screen
-    [SerializeField] private float framesPerSecond = 24f;
 
     private RawImage sheet;
     private readonly System.Random rng = new(1700);
@@ -49,12 +49,14 @@ public class ScreenGrain : Singleton<ScreenGrain>
             return;
         }
 
-        if (PlayerOptions.ReducedFlashing || Time.unscaledTime < nextAt)
+        var grade = PostPass.Current;
+        sheet.color = new Color(1f, 1f, 1f, Mathf.Clamp01(grade.Grain / Mathf.Max(0.001f, strength)));
+        if (grade.GrainFps <= 0f || Time.unscaledTime < nextAt)
         {
             return;
         }
 
-        nextAt = Time.unscaledTime + 1f / Mathf.Max(1f, framesPerSecond);
+        nextAt = Time.unscaledTime + 1f / Mathf.Max(1f, grade.GrainFps);
         Move();
     }
 

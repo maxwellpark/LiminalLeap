@@ -45,6 +45,12 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-muted", String(muted));
   },
 
+  PagePostMark: function (state, grade) {
+    var root = document.documentElement;
+    root.setAttribute("data-post", UTF8ToString(state));
+    root.setAttribute("data-grade", UTF8ToString(grade));
+  },
+
   // The piece the player just passed, in a development build only (see Pilot).
   PagePieceMark: function (piece) {
     document.documentElement.setAttribute("data-piece", UTF8ToString(piece));

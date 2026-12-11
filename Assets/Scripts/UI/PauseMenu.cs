@@ -66,6 +66,11 @@ public class PauseMenu : Singleton<PauseMenu>
             PlayerOptions.Muted = !PlayerOptions.Muted;
             Refresh();
         }
+        else if (Input.GetKeyDown(KeyCode.G))
+        {
+            PlayerOptions.Grade = !PlayerOptions.Grade;
+            Refresh();
+        }
     }
 
 #if !UNITY_EDITOR
@@ -123,7 +128,8 @@ public class PauseMenu : Singleton<PauseMenu>
 
         keys.text = $"{Controls.Pause}  RESUME     {Controls.ToTitle}  TITLE";
         options.text = $"{Controls.ReducedFlashing}  REDUCED FLASHING  {(PlayerOptions.ReducedFlashing ? "ON" : "OFF")}     "
-            + $"{Controls.Mute}  SOUND  {(PlayerOptions.Muted ? "OFF" : "ON")}";
+            + $"{Controls.Mute}  SOUND  {(PlayerOptions.Muted ? "OFF" : "ON")}     "
+            + $"{Controls.Grade}  COLOUR GRADE  {(PlayerOptions.Grade ? "ON" : "OFF")}";
     }
 
     private void Show(bool visible)

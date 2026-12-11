@@ -7,11 +7,19 @@ public static class PlayerOptions
 
     private static int reducedFlashing = -1;
     private static int muted = -1;
+    private static int gradeOff = -1;
 
     public static bool ReducedFlashing
     {
         get => Read(ref reducedFlashing, "reducedFlashing");
         set => Write(ref reducedFlashing, "reducedFlashing", value);
+    }
+
+    // On unless turned off, so a fresh browser sees the look the game was made with.
+    public static bool Grade
+    {
+        get => !Read(ref gradeOff, "gradeOff");
+        set => Write(ref gradeOff, "gradeOff", !value);
     }
 
     public static bool Muted

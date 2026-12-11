@@ -12,6 +12,7 @@ public static class Controls
     public const string ReducedFlashing = "F";
     public const string ToTitle = "T";
     public const string Mute = "M";
+    public const string Grade = "G";
 
     public static string Summary =>
         $"{Steer}  STEER     {Jump}  JUMP     {LookBack} OR {LookBackAlso}  LOOK BEHIND     "
@@ -19,9 +20,9 @@ public static class Controls
 
     // Before any run, since the lights flicker and drop out from the start; the title takes the
     // same keys as the pause screen, so the flashing can be turned down before it starts.
-    public static string Flashing(bool reduced, bool muted) =>
+    public static string Flashing(bool reduced, bool muted, bool grade = true) =>
         $"NOTICE: THE LIGHTS FLICKER     {ReducedFlashing}  REDUCED FLASHING  {(reduced ? "ON" : "OFF")}     "
-        + $"{Mute}  SOUND  {(muted ? "OFF" : "ON")}";
+        + $"{Mute}  SOUND  {(muted ? "OFF" : "ON")}     {Grade}  COLOUR GRADE  {(grade ? "ON" : "OFF")}";
 
     // Floor signage takes them one per stripe, in the order you meet them.
     public static readonly string[] FloorLines =
