@@ -26,12 +26,20 @@ public class ControlsTests
     }
 
     [Test]
+    public void TheTitleSaysHowToTurnTheColourGradeOff()
+    {
+        StringAssert.Contains(Controls.Grade + "  COLOUR GRADE  ON", Controls.Flashing(false, false));
+        StringAssert.Contains(Controls.Grade + "  COLOUR GRADE  ON", Controls.Flashing(false, false, true));
+        StringAssert.Contains(Controls.Grade + "  COLOUR GRADE  OFF", Controls.Flashing(false, false, false));
+    }
+
+    [Test]
     public void EveryKeyIsDistinct()
     {
         var keys = new[]
         {
             Controls.Jump, Controls.LookBack, Controls.LookBackAlso, Controls.Leave, Controls.Restart,
-            Controls.Pause, Controls.Daily, Controls.ReducedFlashing, Controls.ToTitle, Controls.Mute,
+            Controls.Pause, Controls.Daily, Controls.ReducedFlashing, Controls.ToTitle, Controls.Mute, Controls.Grade,
         };
         CollectionAssert.AllItemsAreUnique(keys);
     }

@@ -21,6 +21,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PagePanMark(string cue);
     [DllImport("__Internal")] private static extern void PageLightsMark(string lights);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
+    [DllImport("__Internal")] private static extern void PagePostMark(string state, string grade);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
 #endif
@@ -84,6 +85,15 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PageOptionsMark(reducedFlashing ? 1 : 0, muted ? 1 : 0);
+#endif
+    }
+
+    // Whether the post pass is drawing ("on" or "off") and the grade it draws with: the place's id
+    // and its tint and saturation. Marked when either changes.
+    public static void Post(string state, string grade)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PagePostMark(state, grade);
 #endif
     }
 

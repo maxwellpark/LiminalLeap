@@ -166,6 +166,7 @@ public class PlayerTrackMovement : MonoBehaviour
         ToastManager.GetInstance();
         ScreenFade.GetInstance();
         ScreenGrain.GetInstance();
+        PostPass.GetInstance();
         SpeedVignette.GetInstance();
         MoodLighting.GetInstance();
         DebugOverlay.GetInstance();

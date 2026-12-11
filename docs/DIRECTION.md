@@ -316,3 +316,8 @@ Taken without a decision, since each is cheap to change.
 - Default 2026-12-11 [needs-review]: the built-in render pipeline stays; the look comes from a pool of
   four point lights and one custom post pass. Why: a move to a scriptable pipeline is a large change
   against the 25 MB budget, and the pitch needs a look, not a pipeline. To change: a new item.
+- Default 2026-12-11 [needs-review]: the colour grade is on by default, G turns it off (kept in the
+  save), and the screen's grain stays on either way and takes its strength from the grade. The
+  mirror's camera is graded without the bloom. Why: the grade is the look the game was made with, so a
+  fresh visitor should see it; a player who can't stand it needs a way out, and the grain was already
+  there. To change: `PlayerOptions.Grade`, `PostPassEffect`.

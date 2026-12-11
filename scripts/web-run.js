@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "post", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -639,6 +639,17 @@ async function titleOptions(browser, url) {
     if (await attr("data-reduced-flashing") !== "1") {
       failures.push(`F on the title left reduced flashing ${await attr("data-reduced-flashing")}`);
     }
+    if (await attr("data-post") !== "on" || !(await attr("data-grade") || "").startsWith("none:")) {
+      failures.push(`a fresh title's colour grade reads ${await attr("data-post")} ${await attr("data-grade")}`);
+    }
+    await page.keyboard.press("g");
+    await page.waitForTimeout(1500);
+    if (await attr("data-run") !== "title" || await attr("data-runs") !== null) {
+      failures.push(`G on the title started ${await attr("data-run")}`);
+    }
+    if (await attr("data-post") !== "off") {
+      failures.push(`G on the title left the colour grade ${await attr("data-post")}`);
+    }
     await page.screenshot({ path: path.join(out, "title-options.png") });
     await page.reload();
     await ready();
@@ -646,12 +657,103 @@ async function titleOptions(browser, url) {
     if (await attr("data-reduced-flashing") !== "1") {
       failures.push(`after a reload reduced flashing is ${await attr("data-reduced-flashing")}`);
     }
+    if (await attr("data-post") !== "off") {
+      failures.push(`after a reload the colour grade is ${await attr("data-post")}`);
+    }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
   }
   await context.close();
   console.log(`${failures.length ? "FAIL" : "ok  "} title-options${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
   return failures.length === 0;
+}
+
+// The mean colour of a capture, to tell a graded frame from a plain one.
+async function meanColour(context, png) {
+  const page = await context.newPage();
+  const value = await page.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const c = document.createElement("canvas");
+    c.width = bmp.width;
+    c.height = bmp.height;
+    const g = c.getContext("2d");
+    g.drawImage(bmp, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const sum = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 16) {
+      sum[0] += d[i];
+      sum[1] += d[i + 1];
+      sum[2] += d[i + 2];
+    }
+    const n = d.length / 16;
+    return sum.map((v) => v / n);
+  }, png.toString("base64"));
+  await page.close();
+  return value;
+}
+
+// Each place leans its own way with the grade on (office green, school blue, house amber), and G takes it away.
+const LEAN = {
+  office: (c) => c[1] - (c[0] + c[2]) / 2,
+  school: (c) => c[2] - c[0],
+  house: (c) => c[0] - c[2],
+};
+async function postRun(browser, url) {
+  let allOk = true;
+  for (const place of PLACES) {
+    const failures = [];
+    const lean = {};
+    for (const grade of ["on", "off"]) {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+      const page = await context.newPage();
+      await context.addInitScript((target) => {
+        const Real = Date;
+        const offset = target - Real.now();
+        class Shifted extends Real {
+          constructor(...a) { if (a.length === 0) { super(Real.now() + offset); } else { super(...a); } }
+          static now() { return Real.now() + offset; }
+        }
+        globalThis.Date = Shifted;
+      }, dayFor(place).getTime());
+      try {
+        await page.goto(url);
+        await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+        await page.waitForTimeout(1500);
+        await page.focus("canvas");
+        if (grade === "off") {
+          await page.keyboard.press("g");
+          await page.waitForTimeout(500);
+        }
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+        // Early: a release run with nobody at the keys ends in about five seconds, on a card.
+        await page.waitForTimeout(2500);
+        const post = await page.evaluate(() => document.documentElement.getAttribute("data-post"));
+        const named = (await page.evaluate(() => document.documentElement.getAttribute("data-grade"))) || "";
+        if (post !== grade) {
+          failures.push(`with the grade ${grade} the page says ${post}`);
+        }
+        if (grade === "on" && !named.startsWith(place + ":")) {
+          failures.push(`the grade reads ${named}, not ${place}'s`);
+        }
+        const png = await page.screenshot({ path: path.join(out, `post-${place}-${grade}.png`) });
+        lean[grade] = LEAN[place](await meanColour(context, png));
+      } catch (e) {
+        failures.push(String(e.message || e).split("\n")[0]);
+      }
+      await context.close();
+    }
+    if (lean.on !== undefined && lean.off !== undefined) {
+      console.log(`  ${place}: leans ${lean.on.toFixed(1)} graded, ${lean.off.toFixed(1)} plain`);
+      if (lean.on - lean.off < 3) {
+        failures.push(`the graded frame leans ${lean.on.toFixed(1)}, the plain one ${lean.off.toFixed(1)}`);
+      }
+    }
+    console.log(`${failures.length ? "FAIL" : "ok  "} post ${place}${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+    allOk = allOk && failures.length === 0;
+  }
+  return allOk;
 }
 
 // A release build ignores the test pilot's address: nothing on the page says it's on.
@@ -1331,6 +1433,9 @@ async function pilotStory(browser, url) {
   }
   if (!only || only === "pilot-off") {
     ok = (await pilotOff(browser, url)) && ok;
+  }
+  if (!only || only === "post") {
+    ok = (await postRun(browser, url)) && ok;
   }
   if (!only || only === "story") {
     ok = (await scenario(browser, url, "story", { key: "Space", expect: { mode: "story", place: "office" } })) && ok;

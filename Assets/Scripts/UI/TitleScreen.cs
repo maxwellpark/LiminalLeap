@@ -36,6 +36,7 @@ public class TitleScreen : MonoBehaviour
         AudioManager.GetInstance();
         ScreenFade.GetInstance();
         ScreenGrain.GetInstance();
+        PostPass.GetInstance();
 
         BuildUi();
 
@@ -89,6 +90,13 @@ public class TitleScreen : MonoBehaviour
             return;
         }
 
+        if (Input.GetKeyDown(KeyCode.G))
+        {
+            PlayerOptions.Grade = !PlayerOptions.Grade;
+            RefreshOptions();
+            return;
+        }
+
         if (elapsed <= startDelay)
         {
             return;
@@ -112,7 +120,7 @@ public class TitleScreen : MonoBehaviour
     {
         if (options != null)
         {
-            options.text = Controls.Flashing(PlayerOptions.ReducedFlashing, PlayerOptions.Muted);
+            options.text = Controls.Flashing(PlayerOptions.ReducedFlashing, PlayerOptions.Muted, PlayerOptions.Grade);
         }
 
         PageReady.Options(PlayerOptions.ReducedFlashing, PlayerOptions.Muted);
