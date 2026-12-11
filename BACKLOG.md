@@ -12,14 +12,7 @@ light is the pitch's strongest lever: today the ceiling strips are emissive mesh
 and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-1. **A strip that is out (story).** An anomaly the mirror reads: one strip, and its light, off for a
-   stretch, so the dark gap shows behind you. Needs the real lights (Done).
-   - Check: `AnomalyKind.DeadStrip` is drawn (the rule's kinds, tests first), reads in the mirror
-     (`ReadsInMirror`), and `pilot-mirror` and `pilot-ahead` cover it with the wrong-part count of
-     its strips and lights; the other kinds' shares are unchanged.
-   - Touches: `LapRule` (appended after `WallNotice`, since marks store the kind), `TrackScenery`,
-     `web-run.js`.
-2. **A post pass with a grade per place (look).** Half-resolution bloom on the emissive strips,
+1. **A post pass with a grade per place (look).** Half-resolution bloom on the emissive strips,
    film grain and a colour grade per place (office a sickly green, school cold blue, house amber), as
    one `OnRenderImage` pass, switchable in the options.
    1. *The grade.* A pure `PlaceGrade` per place: tint, saturation, grain, bloom.
@@ -32,27 +25,27 @@ Captures are software-rendered, so each look item also asks the owner to look on
         `on` by default and `off` after the option; a capture per place for the owner to judge.
       - Touches: a shader, `PostPass`, `PlayerOptions`, `PageReady`, `web-run.js`.
    - Default: [needs-review] on by default, grain still under reduced flashing.
-3. **Seams and a sheen (look).** A darkened seam where wall, floor and ceiling meet, baked into the
+2. **Seams and a sheen (look).** A darkened seam where wall, floor and ceiling meet, baked into the
    procedural textures, and a waxed floor with one baked reflection cubemap so the strips streak in it.
    - Check, test first, under .NET: the seam's pixels are darker than the middle of the texture, the
      texture is the same for the same seed, and a sheen of 0 leaves the pixels alone; then a capture
      per place for the owner.
    - Touches: `ProceduralTextures`, `Floors`, `MaterialLibrary`, tests.
-4. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
+3. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
    rises through a calm breath, so the light has a second read, which suits the second-mirror idea.
    - Check, test first, under .NET: a pure `HumModel.For(darkness, dropout, calm)` gives a volume and a
      pitch that fall in a dropout, thin with darkness and stay inside their ranges; then `data-hum`
      (`<volume>:<pitch>`) differs between a dropout and the rest of a lap in `pilot-office`.
    - Touches: a new `HumModel`, `AudioManager`, `MoodLighting`, `PageReady`, `web-run.js`.
-5. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
+4. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
    building has filed, in the same cold voice, so the building seems to read its own log.
    - Check, test first, under .NET: a pure `NoticeText.For(visits, place)` returns a line that names the
      visit count when there are visits, a fixed line when there are none, never says died or killed,
      and fits the notice; then `data-notice` marks the text drawn and `pilot-mirror WallNotice` reads one.
    - Touches: a new `NoticeText`, `TrackScenery` (the notice's face), `PageReady`, `web-run.js`.
    - The copy is the owner's to approve (Blocked on owner), so the strings sit in `NoticeText`.
-6. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
-   the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Ready 2).
+5. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
+   the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Ready 1).
    - Check: a browser run `photo` presses the key and catches a download of a PNG of the canvas's size
      or larger; a pure test that the caption reads the visitor line and the place; the daily share
      line is unchanged.
@@ -73,7 +66,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Blocked on owner
 
-- The notice copy (Ready 5): its lines about the visits, written as defaults in `NoticeText`.
+- The notice copy (Ready 4): its lines about the visits, written as defaults in `NoticeText`.
 - The visitor log's copy (built, in Done): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
   LIGHT ON"), the incident lines, the starting visitor number (0412) and the house's closing line
   about the one behind you. Written as defaults so the build isn't held up, all in `Places` and
@@ -126,7 +119,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
   story today; matters if place bests are ever shown.
 - Fog that is brighter at the far end than the near (the built-in fog has one colour, so it takes a
   backdrop quad or a post pass), light shafts under the strips, eye adaptation when you leave the
-  lit zone, a fog denser at the floor. Each waits on the post pass (Ready 2).
+  lit zone, a fog denser at the floor. Each waits on the post pass (Ready 1).
 - A move to a scriptable render pipeline for its volumes and baked GI: a large change for the size
   budget, so only if the built-in pass proves too limited.
 - Vertical and split pursuer attacks (#67), an attack director (#68), distorted telegraphs
@@ -135,6 +128,10 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-11: a strip that is out (`max/dead-strip`): `AnomalyKind.DeadStrip` (appended, so marks keep their
+  numbers) switches every ceiling strip, and so its light, off for a stretch, and reads in the mirror as
+  a dark gap in the lit corridor. `pilot-mirror` and `pilot-ahead` cover it with the strips' boxes
+  counted, since an off strip has no renderer to count.
 - 2026-12-11: real lights under the ceiling strips (`max/light-pool`): a pure `LightPool.Pick` chooses the
   strips, and four point lights follow them, fading in and out, dimmed by the light front, the dropouts
   and the calm lift, and tinted by a wrong-colour strip. `pilot-lights` reads `data-lights` in each

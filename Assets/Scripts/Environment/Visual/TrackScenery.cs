@@ -155,6 +155,14 @@ public class TrackScenery : MonoBehaviour
 
                 break;
 
+            case AnomalyKind.DeadStrip:
+                for (var i = 0; i < lights.Length; i++)
+                {
+                    lights[i].gameObject.SetActive(false);
+                }
+
+                break;
+
             case AnomalyKind.WallDoor:
             case AnomalyKind.WallNotice:
                 BuildWall(kind);
@@ -231,6 +239,11 @@ public class TrackScenery : MonoBehaviour
             return 0;
         }
 
+        if (wrongKind == AnomalyKind.DeadStrip)
+        {
+            return DeadInView(planes, from, range);
+        }
+
         var parts = wrongKind switch
         {
             AnomalyKind.HangingPillars => pillars,
@@ -249,6 +262,22 @@ public class TrackScenery : MonoBehaviour
             var part = parts[i].GetComponentInChildren<Renderer>();
             if (part != null && (part.bounds.center - from).sqrMagnitude < range * range
                 && GeometryUtility.TestPlanesAABB(planes, part.bounds))
+            {
+                seen++;
+            }
+        }
+
+        return seen;
+    }
+
+    // A dead strip is off, so what the camera sees is the gap: each strip's box where it hangs.
+    private int DeadInView(Plane[] planes, Vector3 from, float range)
+    {
+        var seen = 0;
+        for (var i = 0; i < lights.Length; i++)
+        {
+            var box = new Bounds(lights[i].position, lights[i].lossyScale);
+            if ((box.center - from).sqrMagnitude < range * range && GeometryUtility.TestPlanesAABB(planes, box))
             {
                 seen++;
             }

@@ -854,8 +854,8 @@ async function frameDiff(context, a, b) {
 // difference is only printed; the ceiling's kinds are checked too, to say how much of them the mirror sees.
 // Behind views are only drawn for what reads in the mirror; the ceiling's kinds are checked here too,
 // forced, to say how much of them it sees.
-const MIRROR_KINDS = ["WrongLight", "HangingPillars", "LowLights", "WallDoor", "WallNotice"];
-const MIRROR_MIN = { WallDoor: 3, WallNotice: 3 };
+const MIRROR_KINDS = ["WrongLight", "HangingPillars", "LowLights", "WallDoor", "WallNotice", "DeadStrip"];
+const MIRROR_MIN = { WallDoor: 3, WallNotice: 3, DeadStrip: 3 };
 async function pilotMirror(browser, url) {
   let allOk = true;
   for (const kind of MIRROR_KINDS) {
