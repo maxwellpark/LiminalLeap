@@ -9,8 +9,8 @@ sickly green, the school cold blue, the house amber, with the emissive strips gl
 | 2 | Reduced flashing holds the grain still; each place's grain is its own and fits the scale it is drawn on | `ReducedFlashingHoldsTheGrainStill`, `TheGrainDiffersByPlaceAndFitsTheScaleItIsDrawnOn` | 232 pass | verified (.NET) |
 | 3 | G is a named key, distinct from the rest, and the title says so | `ControlsTests`: `TheTitleSaysHowToTurnTheColourGradeOff`, `EveryKeyIsDistinct` | pass | verified (.NET) |
 | 4 | The grade is on by default and G turns it off on the title, kept after a reload | `title-options`: `data-post` is `on` with `data-grade` `none:` on a fresh title, `off` after G (with no run started) and after a reload | pass | verified (browser) |
-| 5 | Each place is graded its own way | `post`: with the grade on `data-grade` names the place, and the frame leans further its way than the same place with G pressed (office green 8.2 against 3.1, school blue 25.4 against 18.1, house amber 34.4 against 19.6; at least 3 asked) | pass | verified (browser) |
-| 6 | The release build stays under its budget and every earlier run passes | release build 11 MB of 25 MB; `check-web.sh` and `check-pilot.sh` on the final tree | see results.md | verified (browser) |
+| 5 | Each place is graded its own way | `post`: with the grade on `data-grade` names the place, and the frame leans further its way than the same place with G pressed (office green 8.2 against 2.9, school blue 25.1 against 17.0, house amber 34.1 against 19.1; at least 3 asked) | pass | verified (browser) |
+| 6 | The release build stays under its budget and every earlier run passes | release build 11 MB of 25 MB; `check-web.sh` and `check-pilot.sh` on the final tree | 15 release runs plus `post` for each place, and 21 pilot runs, all pass; 11 MB of 25 MB | verified (browser) |
 | 7 | The grade comes out in the capture as intended | `Build/captures/post-<place>-on.png` against `-off.png`: green office, blue school, amber house, a soft glow round the strips | looked at by eye | verified by eye (software render) |
 
 ## Found on the way (and by review)
@@ -28,7 +28,7 @@ sickly green, the school cold blue, the house amber, with the emissive strips gl
   blur per frame on a weak machine. Without a GPU the build only proves it compiles and draws.
 - Whether the strengths are right. Tint, saturation, bloom and threshold are numbers in `PlaceGrade`;
   the office and school are not far from one another in the captures.
-- The options line on the title is longer now (the grade joins the flashing and the sound); check the
-  capture `title-options.png` for wrapping at other window sizes.
+- The options line on the title is longer now (the grade joins the flashing and the sound). It fits one
+  line in the 960 px capture; other window sizes are unchecked.
 - HDR cameras (the player prefab's is HDR) would feed the bloom values above one; the shader clamps
   the prefilter at 2, which a GPU look should confirm.
