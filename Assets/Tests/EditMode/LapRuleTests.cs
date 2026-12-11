@@ -526,12 +526,12 @@ public class LapRuleTests
             for (var lap = 1; lap < 40; lap++)
             {
                 var kind = rule.KindFor(lap);
-                counts.TryGetValue(kind, out var so_far);
-                counts[kind] = so_far + 1;
+                counts.TryGetValue(kind, out var soFar);
+                counts[kind] = soFar + 1;
             }
         }
 
-        // 200 * 39 laps over 7 kinds: each near 1114.
+        // Each kind should get about a seventh of the draws.
         foreach (var pair in counts)
         {
             Assert.That(pair.Value, Is.InRange(950, 1280), pair.Key.ToString());

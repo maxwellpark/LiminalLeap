@@ -11,7 +11,8 @@ Behind you, the lit corridor has a dark gap in it.
 | 4 | Nothing ahead carries it when it is a behind anomaly | `pilot-mirror DeadStrip`: no piece ahead wrong, none seen by the view ahead | pass | verified (browser, development build) |
 | 5 | The mirror's view takes in the gap, and the clean lap has none | `pilot-mirror DeadStrip`: 5 strip boxes in the mirror's view at the stretch's end, 0 on lap 0. This counts boxes in the frustum, as for every kind, so it cannot say the gap is readable (it also passes for the low lights, which don't read); the capture is the evidence for that | pass | verified (browser); readable by eye, a playtest question |
 | 6 | Shown ahead, the view ahead sees it | `pilot-ahead DeadStrip`: 5 | pass | verified (browser) |
-| 7 | The lights under dead strips go out with them | `CeilingLights` picks only active strips, so a dead one's slot is released and fades | by reading | not run on its own |
+| 7 | The rest still plays | the release build (11 MB) passes all fifteen runs, and the development build all twenty-one pilot runs | pass | verified (browser) |
+| 8 | The lights under dead strips go out with them | `CeilingLights` picks only active strips, so a dead one's slot is released and fades | by reading | not run on its own |
 
 ## Captures
 
