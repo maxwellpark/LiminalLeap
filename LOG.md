@@ -188,3 +188,18 @@ fixes that missed #156).
   lane's sign. One run read eight cues, left and right both.
 - Nothing is Ready now; the queue needs a playtest of the three defaults before the next refill.
 
+## 2026-12-11
+
+Owner asked for a review of features and the look, then to refill Ready and carry on. Seven items are
+specified (BACKLOG.md Ready, #159, merged after checking authorship: Max author and committer, one-line
+subjects, no trailers). The first, real lights, is on `max/light-pool`.
+
+- `LightPool.Pick` is pure: the nearest strips ahead, then behind, never more than the pool, the unused
+  quota going to the other side.
+- `CeilingLights` keeps four point lights, no shadows, under the picked strips. A light fades out
+  before its slot is given to another strip, so nothing pops; the light front, the dropouts and the
+  calm lift dim them with the key, and a wrong-colour strip lights in its wrong colour.
+- `pilot-lights` reads the lit set in each place from `data-lights` (development builds under the pilot).
+  The captures show a brighter pool and a streak on the floor, but subtle in a software render.
+- Not run: the Unity suites (no licence), a look on a GPU, any frame-time measure.
+
