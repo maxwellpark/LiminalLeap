@@ -10,6 +10,7 @@ public enum AnomalyKind
     WrongCount,      // the floor count skips, when only a fade can change it
     WallDoor,        // a door stands in a wall that was bare, in each piece of the stretch
     WallNotice,      // a notice is pinned to a wall that had nothing on it
+    DeadStrip,       // every ceiling strip, and its light, is out for the stretch
 }
 
 // Where a stretch anomaly shows: in the view ahead as you come to it, or only in the mirror once
@@ -41,6 +42,7 @@ public sealed class LapRule
         AnomalyKind.WrongCount,
         AnomalyKind.WallDoor,
         AnomalyKind.WallNotice,
+        AnomalyKind.DeadStrip,
     };
 
     public int Seed { get; }
@@ -97,11 +99,12 @@ public sealed class LapRule
         return forced ? forcedKind : Kinds[(int)(Hash01(Seed, lap, 2) * Kinds.Length) % Kinds.Length];
     }
 
-    // The mirror's frame sits low and the track behind it fades, so only what stands on a wall or glows
-    // a colour that isn't the building's reads in it.
+    // The mirror's frame sits low and the track behind it fades, so only what stands on a wall, glows
+    // a colour that isn't the building's or leaves a dark gap in the lit corridor reads in it.
     public static bool ReadsInMirror(AnomalyKind kind)
     {
-        return kind == AnomalyKind.WrongLight || kind == AnomalyKind.WallDoor || kind == AnomalyKind.WallNotice;
+        return kind == AnomalyKind.WrongLight || kind == AnomalyKind.WallDoor || kind == AnomalyKind.WallNotice
+            || kind == AnomalyKind.DeadStrip;
     }
 
     public AnomalyView ViewFor(int lap)

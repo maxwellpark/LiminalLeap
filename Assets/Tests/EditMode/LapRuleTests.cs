@@ -184,7 +184,7 @@ public class LapRuleTests
             seen.Add(rule.KindFor(lap));
         }
 
-        Assert.AreEqual(6, seen.Count, string.Join(",", seen));
+        Assert.AreEqual(7, seen.Count, string.Join(",", seen));
         Assert.IsFalse(seen.Contains(AnomalyKind.None));
     }
 
@@ -481,6 +481,7 @@ public class LapRuleTests
         Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WrongLight));
         Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WallDoor));
         Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.WallNotice));
+        Assert.IsTrue(LapRule.ReadsInMirror(AnomalyKind.DeadStrip), "a dark gap shows in the mirror's lit corridor");
 
         // The ceiling's parts sit above the mirror's frame, and the count is painted at the start.
         Assert.IsFalse(LapRule.ReadsInMirror(AnomalyKind.HangingPillars));
@@ -508,5 +509,42 @@ public class LapRuleTests
         var forced = new LapRule(7, 3, 0f);
         forced.Force(AnomalyKind.WallDoor, AnomalyView.Behind, 12);
         Assert.IsTrue(forced.InStretch(1, 13, 30), "a wall door has a stretch, unlike the count");
+    }
+
+    [Test]
+    public void ADeadStripHasAStretchAndIsDrawnAboutAsOftenAsTheRest()
+    {
+        var forced = new LapRule(7, 3, 0f);
+        forced.Force(AnomalyKind.DeadStrip, AnomalyView.Behind, 12);
+        Assert.IsTrue(forced.InStretch(1, 13, 30), "a dead strip has a stretch, unlike the count");
+        Assert.AreEqual(AnomalyView.Behind, forced.ViewFor(1));
+
+        var counts = new System.Collections.Generic.Dictionary<AnomalyKind, int>();
+        for (var seed = 0; seed < 200; seed++)
+        {
+            var rule = new LapRule(seed, 3, 1f);
+            for (var lap = 1; lap < 40; lap++)
+            {
+                var kind = rule.KindFor(lap);
+                counts.TryGetValue(kind, out var so_far);
+                counts[kind] = so_far + 1;
+            }
+        }
+
+        // 200 * 39 laps over 7 kinds: each near 1114.
+        foreach (var pair in counts)
+        {
+            Assert.That(pair.Value, Is.InRange(950, 1280), pair.Key.ToString());
+        }
+
+        Assert.AreEqual(7, counts.Count);
+    }
+
+    [Test]
+    public void AppendingTheDeadStripKeepsTheKindsNumbers()
+    {
+        // Marks and saves store the number, so the old kinds keep theirs.
+        Assert.AreEqual(6, (int)AnomalyKind.WallNotice);
+        Assert.AreEqual(7, (int)AnomalyKind.DeadStrip);
     }
 }
