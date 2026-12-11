@@ -4,16 +4,78 @@ The queue for GOAL.md. Ready is worked top down; each item names the Done when l
 
 ## Ready
 
-Story and USP work, specified 2026-12-05 on the owner's word ("1 2 and 3"), top down; all three are
-built (Done). Each moves the
-Outcome in GOAL.md (the only warning is in your mirror, and the exit rule decides) rather than a Done
-when line; none needs the licence, and each is checked in a browser build plus pure tests under .NET.
-Why these: the four anomalies are all visible ahead, so the exit rule and the mirror run as two games
-side by side; the story's cold notices are flavour with nothing behind them; and sound is a missing
-second read (DIRECTION.md, USPs 5 and 6).
+Atmosphere and the story's through-line, specified 2026-12-11 on the owner's word ("refill ready", after
+a review of the look and features). Each moves the Outcome in GOAL.md (a place that looks and sounds
+like somewhere you shouldn't be, where the only warning is in your mirror) rather than a Done when
+line; none needs the licence, and each is checked by pure tests under .NET plus a browser run. The
+light is the pitch's strongest lever: today the ceiling strips are emissive meshes that light nothing,
+and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
+Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-(Nothing is Ready: the three story and USP items are built. The next refill needs the owner's
-playtest of them, since each is a default waiting on how it plays.)
+1. **Light that is really there (look).** A few real lights under the ceiling strips, so the floor has
+   pools of light with dark gaps between fixtures, and the light front switches them on and off.
+   1. *Which strips are lit.* A pure `LightPool.Pick(stripZ, playerZ, ahead, behind, count)` chooses
+      the strips that get a light: the nearest ahead and behind, never more than the pool holds.
+      - Check, test first, under .NET: never more than `count`; the nearest ahead come first; fewer
+        strips than the pool gives fewer lights; the same input gives the same answer; a player past
+        every strip still gets the last ones behind.
+      - Touches: a new `LightPool`, tests.
+   2. *The pool.* `MoodLighting` keeps four point lights, moved each frame to the picked strips, with
+      the place's colour, an intensity that follows the light front (out past it) and the dropouts,
+      and a wrong-colour strip's light in its wrong colour. Realtime, no shadows, pixel light count
+      held at the pool's size.
+      - Check: new pilot run `pilot-lights` reads `data-lights` (`<active>:<nearest>:<farthest>`, metres
+        from the player) over a lap: at most four active, all within 40 m, and the lit strips change
+        as the player passes; a capture per place for the owner to judge.
+      - Touches: `MoodLighting`, `TrackScenery` (the strips), `PageReady`, `web-run.js`.
+   - Default: [needs-review] four lights, no shadows. Why: the built-in pipeline shades each pixel
+     light in the forward pass, so more costs the browser.
+2. **A strip that is out (story).** An anomaly the mirror reads: one strip, and its light, off for a
+   stretch, so the dark gap shows behind you. Needs item 1.
+   - Check: `AnomalyKind.DeadStrip` is drawn (the rule's kinds, tests first), reads in the mirror
+     (`ReadsInMirror`), and `pilot-mirror` and `pilot-ahead` cover it with the wrong-part count of
+     its strips and lights; the other kinds' shares are unchanged.
+   - Touches: `LapRule` (appended after `WallNotice`, since marks store the kind), `TrackScenery`,
+     `web-run.js`.
+3. **A post pass with a grade per place (look).** Half-resolution bloom on the emissive strips,
+   film grain and a colour grade per place (office a sickly green, school cold blue, house amber), as
+   one `OnRenderImage` pass, switchable in the options.
+   1. *The grade.* A pure `PlaceGrade` per place: tint, saturation, grain, bloom.
+      - Check, test first, under .NET: each place has its own, every value inside its range, a
+        reduced-flashing grade holds the grain still, and the house is warmer than the school.
+      - Touches: `PlaceGrade`, `Places`, tests.
+   2. *The pass.* A shader and a camera component read the grade, `data-post` marks it on or off, and
+      the title's options can turn it off (kept in the save like the others).
+      - Check: the release build stays under its size budget and passes every run; `data-post` is
+        `on` by default and `off` after the option; a capture per place for the owner to judge.
+      - Touches: a shader, `PostPass`, `PlayerOptions`, `PageReady`, `web-run.js`.
+   - Default: [needs-review] on by default, grain still under reduced flashing.
+4. **Seams and a sheen (look).** A darkened seam where wall, floor and ceiling meet, baked into the
+   procedural textures, and a waxed floor with one baked reflection cubemap so the strips streak in it.
+   - Check, test first, under .NET: the seam's pixels are darker than the middle of the texture, the
+     texture is the same for the same seed, and a sheen of 0 leaves the pixels alone; then a capture
+     per place for the owner.
+   - Touches: `ProceduralTextures`, `Floors`, `MaterialLibrary`, tests.
+5. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
+   rises through a calm breath, so the light has a second read, which suits the second-mirror idea.
+   - Check, test first, under .NET: a pure `HumModel.For(darkness, dropout, calm)` gives a volume and a
+     pitch that fall in a dropout, thin with darkness and stay inside their ranges; then `data-hum`
+     (`<volume>:<pitch>`) differs between a dropout and the rest of a lap in `pilot-office`.
+   - Touches: a new `HumModel`, `AudioManager`, `MoodLighting`, `PageReady`, `web-run.js`.
+6. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
+   building has filed, in the same cold voice, so the building seems to read its own log.
+   - Check, test first, under .NET: a pure `NoticeText.For(visits, place)` returns a line that names the
+     visit count when there are visits, a fixed line when there are none, never says died or killed,
+     and fits the notice; then `data-notice` marks the text drawn and `pilot-mirror WallNotice` reads one.
+   - Touches: a new `NoticeText`, `TrackScenery` (the notice's face), `PageReady`, `web-run.js`.
+   - The copy is the owner's to approve (Blocked on owner), so the strings sit in `NoticeText`.
+7. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
+   the visitor line underneath, as a PNG the browser downloads. Needs item 3.
+   - Check: a browser run `photo` presses the key and catches a download of a PNG of the canvas's size
+     or larger; a pure test that the caption reads the visitor line and the place; the daily share
+     line is unchanged.
+   - Touches: a jslib download, `PhotoCapture`, `Controls`, `web-run.js`.
+   - Default: [needs-review] the key is P, and the title's controls name it.
 
 Needing the owner or the licence:
 
@@ -29,6 +91,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Blocked on owner
 
+- The notice copy (Ready 6): its lines about the visits, written as defaults in `NoticeText`.
 - The visitor log's copy (built, in Done): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
   LIGHT ON"), the incident lines, the starting visitor number (0412) and the house's closing line
   about the one behind you. Written as defaults so the build isn't held up, all in `Places` and
@@ -79,6 +142,11 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 - A place's best counts only the last lap's score, since each lap resets it. Hidden in the
   story today; matters if place bests are ever shown.
+- Fog that is brighter at the far end than the near (the built-in fog has one colour, so it takes a
+  backdrop quad or a post pass), light shafts under the strips, eye adaptation when you leave the
+  lit zone, a fog denser at the floor. Each waits on items 1 and 3.
+- A move to a scriptable render pipeline for its volumes and baked GI: a large change for the size
+  budget, so only if the built-in pass proves too limited.
 - Vertical and split pursuer attacks (#67), an attack director (#68), distorted telegraphs
   (#69), attacks per place (#70).
 - Statics out of the run state (#22), the new Input System (#7).

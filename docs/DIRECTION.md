@@ -310,3 +310,9 @@ Taken without a decision, since each is cheap to change.
   cues stay centred. Why: the lean into the lane is what the mirror shows, so a pan from the start
   would give the lane away; this is the late read, with less time to switch. Whether it leaks too
   much is a playtest question. To change: `AttackPan`, `AudioManager.PlayCue`.
+- Decided 2026-12-11 (owner): refill Ready after a review of the look and the features: real lights
+  under the strips, a dead-strip anomaly, a post pass with a grade per place, seams and a sheen, a
+  hum that follows the light, notices that know the visits, and a photo key. USP 4 above.
+- Default 2026-12-11 [needs-review]: the built-in render pipeline stays; the look comes from a pool of
+  four point lights and one custom post pass. Why: a move to a scriptable pipeline is a large change
+  against the 25 MB budget, and the pitch needs a look, not a pipeline. To change: a new item.
