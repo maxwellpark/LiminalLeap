@@ -39,6 +39,22 @@ public class TrackScenery : MonoBehaviour
     private static Material doorMaterial;
     private static Material noticeMaterial;
 
+    // The strips that are up, for the real lights that stand under them.
+    public void AddStrips(System.Collections.Generic.List<Transform> into)
+    {
+        Capture();
+        for (var i = 0; i < lights.Length; i++)
+        {
+            if (lights[i] != null && lights[i].gameObject.activeSelf)
+            {
+                into.Add(lights[i]);
+            }
+        }
+    }
+
+    public bool StripsAreWrong => wrong && wrongKind == AnomalyKind.WrongLight;
+    public Color WrongColour => wrongLight;
+
     // Seeded by piece ordinal, so the same seed gives the same corridor.
     public void Vary(int seed)
     {

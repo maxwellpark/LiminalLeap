@@ -31,6 +31,8 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
     [SerializeField] private float dropoutCooldown = 4f;      // never two in quick succession
 
     private Light key;
+    private CeilingLights ceiling;
+    private float dropout = 1f;
     private float front;
     private float calm;
     private float dropoutRemaining;
@@ -137,11 +139,21 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
         // No dropouts mid breath, for the same reason.
         if (!reduced && calm < 0.5f)
         {
-            target *= DropoutMultiplier(dt);
+            dropout = DropoutMultiplier(dt);
+            target *= dropout;
+        }
+        else
+        {
+            dropout = 1f;
         }
 
         // Chased, not assigned, or it strobes.
         key.intensity = Mathf.Lerp(key.intensity, target, responsiveness * dt);
+
+        // The strips' own lights flicker and drop out with the key, and follow its calm lift.
+        ceiling ??= new GameObject("CeilingLights").AddComponent<CeilingLights>();
+        ceiling.Step(dt, keyColour, Mathf.Lerp(1f, calmLift, calm) * dropout,
+            Features.On(Feature.LightAsResource) ? front : -1f, lightFront);
     }
 
     private void StepLight(float dt)

@@ -19,6 +19,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageVisitMark(int visits, string note);
     [DllImport("__Internal")] private static extern void PageLogMark(string lines);
     [DllImport("__Internal")] private static extern void PagePanMark(string cue);
+    [DllImport("__Internal")] private static extern void PageLightsMark(string lights);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
@@ -139,6 +140,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePanMark(cue);
+#endif
+    }
+
+    // How many ceiling lights are lit and the nearest and farthest, in metres. Development builds only.
+    public static void Lights(string lights)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageLightsMark(lights);
 #endif
     }
 
