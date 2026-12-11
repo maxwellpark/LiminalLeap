@@ -915,8 +915,8 @@ public class ProceduralTrackGenerator : MonoBehaviour
         return count;
     }
 
-    // Wrong parts a camera can see within fog range, whichever piece carries them.
-    public int WrongInView(Camera camera, float range)
+    // Wrong parts a camera sees within fog range; skipPassed drops the piece just left, which can graze the edge.
+    public int WrongInView(Camera camera, float range, bool skipPassed = false)
     {
         if (camera == null)
         {
@@ -928,7 +928,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         for (var i = 0; i < active.Count; i++)
         {
             var scenery = active[i].Scenery;
-            if (scenery != null)
+            if (scenery != null && !(skipPassed && active[i].Passed))
             {
                 seen += scenery.WrongInView(planes, camera.transform.position, range);
             }

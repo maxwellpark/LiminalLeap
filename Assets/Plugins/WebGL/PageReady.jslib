@@ -91,6 +91,15 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-pans", seen.slice(-12).join("|"));
   },
 
+  PageLightsMark: function (lights) {
+    var root = document.documentElement;
+    var text = UTF8ToString(lights);
+    var seen = (root.getAttribute("data-lights-seen") || "").split("|").filter(function (s) { return s; });
+    seen.push(text);
+    root.setAttribute("data-lights", text);
+    root.setAttribute("data-lights-seen", seen.slice(-40).join("|"));
+  },
+
   PageForksMark: function (forks, loops) {
     document.documentElement.setAttribute("data-forks", String(forks));
     document.documentElement.setAttribute("data-loops", String(loops));

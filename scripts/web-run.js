@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -55,7 +55,7 @@ for (const arg of process.argv.slice(2)) {
   }
 }
 // With --pilot only the pilot's own runs are played; any other would be a green with no run.
-if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead"].includes(only)) {
+if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"].includes(only)) {
   usage(`${only} isn't a pilot run`);
 }
 const [root, out] = positional;
@@ -748,6 +748,63 @@ async function pilotOffice(browser, url) {
   return failures.length === 0;
 }
 
+// The ceiling strips' real lights: at most four lit, near the player, the set changing as they pass.
+async function pilotLights(browser, url) {
+  let allOk = true;
+  for (const place of PLACES) {
+    const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+    const page = await context.newPage();
+    const failures = [];
+    await context.addInitScript((target) => {
+      const Real = Date;
+      const offset = target - Real.now();
+      class Shifted extends Real {
+        constructor(...a) { if (a.length === 0) { super(Real.now() + offset); } else { super(...a); } }
+        static now() { return Real.now() + offset; }
+      }
+      globalThis.Date = Shifted;
+    }, dayFor(place).getTime());
+    try {
+      await page.goto(url + "?pilot");
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+      await page.waitForTimeout(1500);
+      await page.focus("canvas");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+      await page.waitForTimeout(12000);
+      await page.screenshot({ path: path.join(out, `pilot-lights-${place}.png`) });
+      await page.waitForTimeout(12000);
+      const seen = ((await page.evaluate(() => document.documentElement.getAttribute("data-lights-seen"))) || "").split("|").filter((m) => m);
+      const marks = seen.map((m) => m.split(":").map(Number));
+      const most = Math.max(0, ...marks.map((m) => m[0]));
+      const farthest = Math.max(0, ...marks.map((m) => m[2]));
+      console.log(`  ${place}: ${seen.length} marks, at most ${most} lit, the farthest ${farthest} m, last ${seen[seen.length - 1]}`);
+      if (!seen.length) {
+        failures.push("the page never marked the lights; is this a development build?");
+      } else {
+        if (most > 4) {
+          failures.push(`${most} lights lit, more than the pool of four`);
+        }
+        if (most < 3) {
+          failures.push(`at most ${most} lights lit, expected pools of at least three`);
+        }
+        if (farthest > 40) {
+          failures.push(`a lit strip ${farthest} m from the player`);
+        }
+        if (new Set(seen).size < 4) {
+          failures.push(`the lit set never changed as the player passed: ${seen.join(" ")}`);
+        }
+      }
+    } catch (e) {
+      failures.push(String(e.message || e).split("\n")[0]);
+    }
+    await context.close();
+    console.log(`${failures.length ? "FAIL" : "ok  "} pilot-lights ${place}${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+    allOk = allOk && failures.length === 0;
+  }
+  return allOk;
+}
+
 // A mean absolute difference between two screenshots' luma inside the mirror's panel, on 10 px
 // block averages so the film grain, new every frame, washes out.
 async function frameDiff(context, a, b) {
@@ -1261,7 +1318,7 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory, "pilot-mirror": pilotMirror, "pilot-ahead": pilotAhead };
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory, "pilot-mirror": pilotMirror, "pilot-ahead": pilotAhead, "pilot-lights": pilotLights };
     for (const name of Object.keys(runs)) {
       if (!only || only === name) {
         ok = (await runs[name](browser, url)) && ok;
