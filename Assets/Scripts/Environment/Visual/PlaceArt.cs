@@ -28,6 +28,10 @@ public static class PlaceArt
         {
             FloorsLooked[i] = true;
             Floors[i] = Load("Art/Floors/" + floor, FloorTiling);
+            if (Floors[i] != null)
+            {
+                Floors[i].SetFloat("_Glossiness", Sheen.Smoothness(floor));
+            }
         }
 
         return Floors[i];

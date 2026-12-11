@@ -215,6 +215,11 @@ async function scenario(browser, url, name, { key, day, expect, click }) {
     if (!(seams >= 6)) {
       failures.push(`only ${seams} wall-foot shadows are showing`);
     }
+    // The floors reflect the baked strip of light, not the default sky.
+    const sheen = await page.evaluate(() => document.documentElement.getAttribute("data-sheen"));
+    if (sheen !== "custom") {
+      failures.push(`the floors reflect ${sheen}, not the baked ceiling`);
+    }
     await page.screenshot({ path: path.join(out, name + "-run.png") });
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
