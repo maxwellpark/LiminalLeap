@@ -27,13 +27,20 @@ place of an even fill. It is subtle in a software render, so it needs a look on 
   The release suite ran before that last change, which only adds a default-off parameter and a
   development-only call.
 
+A review also found, and this fixes: a strip that turns wrong behind the player tinted its light and
+spilled that colour onto the corridor ahead (the light is plain for a passed piece now, the strip
+still glows wrong); the lights searched the scene every frame with no track (they read the
+generator's `Current`); a dropout stepped all four lights at once (they chase it like the key);
+`pixelLightCount` was raised for good (put back when the lights go); and idle lights stayed on at
+zero intensity.
+
 ## Unverified
 
 - How it looks on a real GPU, and whether four lights at range 13 and intensity 1.6 is the right
   amount: both are serialised on `CeilingLights`, the owner's to tune.
 - Frame time. Four forward-rendered point lights cost more in the browser; nothing here measures it.
   The pool and `QualitySettings.pixelLightCount` are the knobs.
-- A light pops in 0.1 s steps when the picked set changes; it fades at 8 per second, which was not
-  tuned by eye.
-- The wrong-colour strip's light is checked by reading, not by a capture.
+- A light changes strip in 0.1 s steps when the picked set changes, fading at 8 per second, and the
+  dropout is chased at 9 per second; neither was tuned by eye.
+- The wrong-colour strip's light, and the plain light on a passed piece, are checked by reading, not by a capture.
 - The Unity suites, which need the licence.

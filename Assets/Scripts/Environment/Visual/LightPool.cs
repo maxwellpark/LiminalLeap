@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// Which ceiling strips get one of the few real lights: the nearest ahead of the player and the
-// last few behind, never more than the pool holds.
+// Which ceiling strips get one of the few real lights: the nearest ahead and the last behind.
 public static class LightPool
 {
     // Indices into stripZ, nearest ahead first and then nearest behind. A strip at playerZ is ahead.

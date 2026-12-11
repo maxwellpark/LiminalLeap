@@ -39,7 +39,6 @@ public class TrackScenery : MonoBehaviour
     private static Material doorMaterial;
     private static Material noticeMaterial;
 
-    // The strips that are up, for the real lights that stand under them.
     public void AddStrips(System.Collections.Generic.List<Transform> into)
     {
         Capture();

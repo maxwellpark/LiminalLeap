@@ -915,9 +915,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
         return count;
     }
 
-    // Wrong parts a camera can see within fog range, whichever piece carries them. The view ahead
-    // leaves out pieces already passed, since a lowered strip on the one just left can graze the
-    // camera's edge for a frame.
+    // Wrong parts a camera sees within fog range; skipPassed drops the piece just left, which can graze the edge.
     public int WrongInView(Camera camera, float range, bool skipPassed = false)
     {
         if (camera == null)

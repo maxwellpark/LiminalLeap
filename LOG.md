@@ -191,8 +191,7 @@ fixes that missed #156).
 ## 2026-12-11
 
 Owner asked for a review of features and the look, then to refill Ready and carry on. Seven items are
-specified (BACKLOG.md Ready, #159, merged after checking authorship: Max author and committer, one-line
-subjects, no trailers). The first, real lights, is on `max/light-pool`.
+specified (BACKLOG.md Ready, merged after checking authorship: one-line subjects, no trailers). The first, real lights, is on `max/light-pool`.
 
 - `LightPool.Pick` is pure: the nearest strips ahead, then behind, never more than the pool, the unused
   quota going to the other side.

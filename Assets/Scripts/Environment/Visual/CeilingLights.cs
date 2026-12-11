@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A few real lights under the nearest ceiling strips, so the floor has pools of light with dark
-// gaps between fixtures. The strips themselves only glow; these are what they light.
+// Real lights under the nearest ceiling strips: pools of light with dark gaps between fixtures.
 public class CeilingLights : MonoBehaviour
 {
     public const int Slots = 4;
@@ -19,7 +18,7 @@ public class CeilingLights : MonoBehaviour
     {
         public Light Light;
         public Transform Strip;
-        public TrackScenery Owner;
+        public TrackPiece Owner;
         public float Level;
         public float Dark;      // 0 lit .. 1 beyond the light front, for this strip
         public bool Released;   // no longer picked: fading out before the slot is given up
@@ -27,10 +26,12 @@ public class CeilingLights : MonoBehaviour
 
     private readonly Slot[] slots = new Slot[Slots];
     private readonly List<Transform> strips = new();
-    private readonly List<TrackScenery> owners = new();
+    private readonly List<TrackPiece> owners = new();
     private readonly List<float> along = new();
     private ProceduralTrackGenerator track;
     private float nextPick;
+    private float scaled = 1f;
+    private int pixelLights = -1;
     private string lastMark;
 
     private void Awake()
@@ -49,23 +50,31 @@ public class CeilingLights : MonoBehaviour
             slots[i] = new Slot { Light = light };
         }
 
-        // The directional key counts as a pixel light too.
-        QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, Slots + 1);
+        // The directional key counts as a pixel light too; put back when the lights go.
+        pixelLights = QualitySettings.pixelLightCount;
+        QualitySettings.pixelLightCount = Mathf.Max(pixelLights, Slots + 1);
     }
 
-    // Called each frame by MoodLighting. `frontAt` is how far the light front has got, or a negative
-    // number when the place has no light front. `scale` is the key light's own dimming and dropouts.
+    private void OnDestroy()
+    {
+        if (pixelLights >= 0)
+        {
+            QualitySettings.pixelLightCount = pixelLights;
+        }
+    }
+
+    // `frontAt` is how far the light front has got, negative when the place has none.
     public void Step(float dt, Color colour, float scale, float frontAt, LightFront.Settings front)
     {
-        if (track == null)
-        {
-            track = FindFirstObjectByType<ProceduralTrackGenerator>();
-        }
+        track = ProceduralTrackGenerator.Current;
+
+        // Chased like the key, or a dropout steps all four lights at once.
+        scaled = Mathf.Lerp(scaled, scale, 9f * dt);
 
         var cam = Camera.main;
         if (track == null || cam == null)
         {
-            Fade(dt, colour, scale, 0f);
+            Fade(dt, colour, 0f);
             return;
         }
 
@@ -95,7 +104,7 @@ public class CeilingLights : MonoBehaviour
             slot.Dark = frontAt < 0f ? 0f : LightFront.Darkness(travelled + z, frontAt, front);
         }
 
-        Fade(dt, colour, scale, 1f);
+        Fade(dt, colour, 1f);
         Mark(cam.transform.position);
     }
 
@@ -118,7 +127,7 @@ public class CeilingLights : MonoBehaviour
             scenery.AddStrips(strips);
             for (var s = before; s < strips.Count; s++)
             {
-                owners.Add(scenery);
+                owners.Add(pieces[p]);
                 along.Add(Vector3.Dot(strips[s].position - from, forward));
             }
         }
@@ -180,7 +189,7 @@ public class CeilingLights : MonoBehaviour
         return null;
     }
 
-    private void Fade(float dt, Color colour, float scale, float live)
+    private void Fade(float dt, Color colour, float live)
     {
         for (var i = 0; i < Slots; i++)
         {
@@ -188,9 +197,9 @@ public class CeilingLights : MonoBehaviour
             var wanted = live > 0f && slot.Strip != null && slot.Strip.gameObject.activeInHierarchy && slot.Dark < 1f && !slot.Released;
             slot.Level = Mathf.MoveTowards(slot.Level, wanted ? 1f - slot.Dark : 0f, fadeSpeed * dt);
 
-            if (slot.Strip == null && slot.Level <= 0f)
+            slot.Light.enabled = slot.Strip != null || slot.Level > 0f;
+            if (!slot.Light.enabled)
             {
-                slot.Light.enabled = false;
                 continue;
             }
 
@@ -199,13 +208,15 @@ public class CeilingLights : MonoBehaviour
                 slot.Light.transform.position = slot.Strip.position + Vector3.down * below;
             }
 
-            var tint = slot.Owner != null && slot.Owner.StripsAreWrong ? slot.Owner.WrongColour : colour;
-            slot.Light.color = tint;
-            slot.Light.intensity = intensity * slot.Level * scale;
+            // A strip that turns wrong behind the player glows, but its light stays plain, or the colour
+            // would spill onto the corridor ahead.
+            var wrong = slot.Owner != null && !slot.Owner.Passed && slot.Owner.Scenery != null && slot.Owner.Scenery.StripsAreWrong;
+            slot.Light.color = wrong ? slot.Owner.Scenery.WrongColour : colour;
+            slot.Light.intensity = intensity * slot.Level * scaled;
         }
     }
 
-    // Development builds under the test pilot only: how many lights are lit and how far they are.
+    // Under the test pilot only.
     private void Mark(Vector3 from)
     {
         if (!Pilot.On)

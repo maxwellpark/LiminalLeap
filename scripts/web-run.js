@@ -748,8 +748,7 @@ async function pilotOffice(browser, url) {
   return failures.length === 0;
 }
 
-// The ceiling strips' real lights: at most four lit, all near the player, the set changing as they
-// pass the fixtures. A capture per place is for the owner to judge on a GPU.
+// The ceiling strips' real lights: at most four lit, near the player, the set changing as they pass.
 async function pilotLights(browser, url) {
   let allOk = true;
   for (const place of PLACES) {
