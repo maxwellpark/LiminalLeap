@@ -729,7 +729,8 @@ async function postRun(browser, url) {
         }
         await page.keyboard.press("Enter");
         await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
-        await page.waitForTimeout(6000);
+        // Early: a release run with nobody at the keys ends in about five seconds, on a card.
+        await page.waitForTimeout(2500);
         const post = await page.evaluate(() => document.documentElement.getAttribute("data-post"));
         const named = (await page.evaluate(() => document.documentElement.getAttribute("data-grade"))) || "";
         if (post !== grade) {
