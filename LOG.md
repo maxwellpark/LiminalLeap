@@ -210,7 +210,9 @@ Real lights merged. Next in line, a strip that is out.
   piece's strips off for the stretch, and the lights follow because `CeilingLights` only picks active
   strips. It reads in the mirror. `pilot-mirror` and `pilot-ahead` count the strips' boxes, since an
   off strip has no renderer.
-- Adding a kind changes every seed's draw (the pick is a modulo of the count), so laps from before
-  show different anomalies. Nothing stored depends on it.
+- Adding a kind changes every seed's draw (the pick is a modulo of the count), so a daily or a pinned
+  seed shows different anomalies than before. Nothing in the repo pins a kind to a seed.
+- The mirror's frame count can't say the gap is readable (it counts the low lights too); the capture
+  shows the nearest strips missing, which is a playtest question.
 - Not run: the Unity suites, a look on a GPU.
 
