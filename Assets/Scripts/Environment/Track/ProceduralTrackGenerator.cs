@@ -482,10 +482,32 @@ public class ProceduralTrackGenerator : MonoBehaviour
 
         piece.SetFloor(laying.Floor);
         piece.Dress(lookWall, lookCeiling, lookProps, laying.Seed);
+        MarkSeams(piece);
 
         if (piece.ForkWall != null)
         {
             piece.ForkWall.SetActive(false);
+        }
+    }
+
+    // Told to the page when the count changes, so a browser check can see the wall-foot shadows are drawn.
+    private int seamsMarked = -1;
+
+    private void MarkSeams(TrackPiece laid)
+    {
+        var shown = laid.SeamsShown;
+        for (var i = 0; i < active.Count; i++)
+        {
+            if (active[i] != laid)
+            {
+                shown += active[i].SeamsShown;
+            }
+        }
+
+        if (shown != seamsMarked)
+        {
+            seamsMarked = shown;
+            PageReady.Seams(shown);
         }
     }
 

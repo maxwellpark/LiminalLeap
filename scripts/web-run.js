@@ -210,6 +210,11 @@ async function scenario(browser, url, name, { key, day, expect, click }) {
       failures.push(`started ${run.mode} in ${run.place}, expected ${expect.mode} in ${expect.place}`);
     }
     await page.waitForTimeout(6000);
+    // Laid track carries a shadow along each wall's foot: two a piece, over several pieces.
+    const seams = Number(await page.evaluate(() => document.documentElement.getAttribute("data-seams")));
+    if (!(seams >= 6)) {
+      failures.push(`only ${seams} wall-foot shadows are showing`);
+    }
     await page.screenshot({ path: path.join(out, name + "-run.png") });
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
