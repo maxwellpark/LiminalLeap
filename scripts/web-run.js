@@ -1024,8 +1024,7 @@ async function pilotLights(browser, url) {
   return allOk;
 }
 
-// The school with its lights stalled: the dark closes in, and the eyes adapt, so the picture is
-// brightened over a few seconds (data-exposure is the most it has been).
+// The school with its lights stalled: the eyes adapt, so the picture brightens over a few seconds.
 async function pilotDark(browser, url) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
   const page = await context.newPage();
@@ -1059,6 +1058,10 @@ async function pilotDark(browser, url) {
     }
     if (!(early < late)) {
       failures.push(`the eyes didn't adapt over time: ${early} then ${late}`);
+    }
+    // The number alone says nothing if the pass isn't drawing; the shader's effect is read off the captures.
+    if ((await attr("data-post")) !== "on") {
+      failures.push(`the post pass was ${await attr("data-post")}, so the exposure had nothing to act on`);
     }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);

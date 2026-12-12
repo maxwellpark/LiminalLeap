@@ -72,7 +72,7 @@ public class PostPass : Singleton<PostPass>
         var dark = PlayerTrackMovement.Running && mood != null ? mood.Darkness : 0f;
         Exposure = EyeAdaptation.Step(Exposure, dark, Time.deltaTime, PlayerOptions.ReducedFlashing);
 
-        // What the page checks: the most the picture was brightened, at a coarse step.
+        // What the page checks: the most it has been brightened this session, to within 0.01.
         if (Pilot.On && Exposure > highest + 0.01f)
         {
             highest = Exposure;

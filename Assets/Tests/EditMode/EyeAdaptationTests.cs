@@ -35,8 +35,9 @@ public class EyeAdaptationTests
         var after = Settle(1f, 1f, false, 1f);
         var back = Settle(EyeAdaptation.MaxExposure, 0f, false, 1f);
 
-        Assert.Less(after, EyeAdaptation.MaxExposure - 0.1f, "still adjusting after a second");
+        Assert.AreEqual(1.35f, after, 0.0001f, "0.35 a second up");
         Assert.AreEqual(1f, back, 0.0001f, "back to normal inside a second");
+        Assert.AreEqual(1.3f, EyeAdaptation.Step(EyeAdaptation.MaxExposure, 0f, 0.25f, false), 0.0001f, "1.2 a second down");
     }
 
     [Test]
@@ -58,8 +59,8 @@ public class EyeAdaptationTests
     [Test]
     public void ReducedFlashingReachesLessAndMovesSlower()
     {
-        Assert.Less(Settle(1f, 1f, true, 30f), Settle(1f, 1f, false, 30f));
-        Assert.Less(EyeAdaptation.Step(1f, 1f, 0.5f, true) - 1f, EyeAdaptation.Step(1f, 1f, 0.5f, false) - 1f);
+        Assert.AreEqual(1.24f, Settle(1f, 1f, true, 30f), 0.0001f, "40 per cent of the reach");
+        Assert.AreEqual(1.175f, EyeAdaptation.Step(1f, 1f, 1f, true), 0.0001f, "half the speed");
     }
 
     [Test]
@@ -67,5 +68,8 @@ public class EyeAdaptationTests
     {
         Assert.AreEqual(1.3f, EyeAdaptation.Step(1.3f, 1f, 0f, false));
         Assert.AreEqual(1.3f, EyeAdaptation.Step(1.3f, 1f, -1f, false));
+        Assert.AreEqual(1.3f, EyeAdaptation.Step(1.3f, 1f, float.NaN, false));
+        Assert.AreEqual(1f, EyeAdaptation.Step(float.NaN, 0f, 0.1f, false));
+        Assert.AreEqual(EyeAdaptation.MaxExposure, EyeAdaptation.Step(1f, 1f, float.PositiveInfinity, false));
     }
 }
