@@ -43,4 +43,4 @@ players of short horror, and the streamers who play it.
 
 2026-12-12, on `max/eye-adapt`, with the WebGL build checked in a browser (nineteen runs, the grade's three
 and the photo included) and the test pilot's runs on a development build (the six story runs, six mirror runs, six ahead
-runs and three lights runs, all passing).
+runs, three lights runs and the dark run, all passing).
