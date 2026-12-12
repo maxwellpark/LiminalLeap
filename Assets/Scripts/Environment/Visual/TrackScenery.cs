@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 // Props built into the piece and varied per spawn, so pooling covers them.
@@ -34,6 +35,7 @@ public class TrackScenery : MonoBehaviour
     private const float PieceMiddle = 5f;
     private readonly GameObject[] doors = new GameObject[2];
     private readonly GameObject[] notices = new GameObject[2];
+    private readonly TextMeshPro[] noticeText = new TextMeshPro[2];
     private static readonly string[] DoorNames = { "AnomalyDoorLeft", "AnomalyDoorRight" };
     private static readonly string[] NoticeNames = { "AnomalyNoticeLeft", "AnomalyNoticeRight" };
     private static Material doorMaterial;
@@ -169,6 +171,11 @@ public class TrackScenery : MonoBehaviour
                 var built = kind == AnomalyKind.WallDoor ? doors : notices;
                 built[0].SetActive(true);
                 built[1].SetActive(true);
+                if (kind == AnomalyKind.WallNotice)
+                {
+                    WriteNotice();
+                }
+
                 break;
 
             default:
@@ -206,7 +213,50 @@ public class TrackScenery : MonoBehaviour
                 ? WallPart(DoorNames[side], at, new Vector3(0.14f, 4.2f, 2.6f), ref doorMaterial, new Color(0.78f, 0.74f, 0.62f))
                 : WallPart(NoticeNames[side], at, new Vector3(0.06f, 1.6f, 2.2f), ref noticeMaterial, new Color(0.92f, 0.9f, 0.82f));
             parts[side].SetActive(false);
+
+            if (!door)
+            {
+                noticeText[side] = NoticeFace(side, at);
+                noticeText[side].gameObject.SetActive(false);
+            }
         }
+    }
+
+    // The words ride the notice: a child of the sheet, so they switch on and off with it, facing the corridor.
+    private TextMeshPro NoticeFace(int side, Vector3 at)
+    {
+        const float SheetThickness = 0.06f;
+        var inward = side == 0 ? 1f : -1f;
+        var go = new GameObject(NoticeNames[side] + "Text");
+        go.transform.SetParent(notices[side].transform.parent, false);
+        go.transform.localPosition = new Vector3(at.x + inward * (SheetThickness / 2f + 0.01f), at.y, at.z);
+        go.transform.localRotation = Quaternion.Euler(0f, side == 0 ? -90f : 90f, 0f);
+
+        var label = go.AddComponent<TextMeshPro>();
+        label.font = Typeface.Sign;
+        label.color = new Color(0.1f, 0.1f, 0.09f);
+        label.alignment = TextAlignmentOptions.Center;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 0.4f;
+        label.fontSizeMax = 3f;
+        label.enableWordWrapping = false;
+        label.rectTransform.sizeDelta = new Vector2(2f, 1.4f);
+        return label;
+    }
+
+    private void WriteNotice()
+    {
+        var text = NoticeText.For(SaveStore.Data.Visits, Places.ForRun()?.Id);
+        for (var side = 0; side < 2; side++)
+        {
+            if (noticeText[side] != null)
+            {
+                noticeText[side].gameObject.SetActive(true);
+                noticeText[side].text = text;
+            }
+        }
+
+        PageReady.Notice(text.Replace('\n', '/'));
     }
 
     private GameObject WallPart(string name, Vector3 at, Vector3 size, ref Material material, Color colour)
@@ -307,6 +357,7 @@ public class TrackScenery : MonoBehaviour
             if (notices[side] != null)
             {
                 notices[side].SetActive(false);
+                noticeText[side].gameObject.SetActive(false);
             }
         }
 

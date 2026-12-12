@@ -55,6 +55,10 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-sheen", UTF8ToString(state));
   },
 
+  PageNoticeMark: function (text) {
+    document.documentElement.setAttribute("data-notice", UTF8ToString(text));
+  },
+
   PageSeamsMark: function (shown) {
     document.documentElement.setAttribute("data-seams", String(shown));
   },

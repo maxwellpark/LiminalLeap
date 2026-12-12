@@ -26,6 +26,7 @@
     <Compile Include="../../../Assets/Scripts/Environment/Visual/Seam.cs" Link="Seam.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Visual/Sheen.cs" Link="Sheen.cs" />
     <Compile Include="../../../Assets/Scripts/Audio/HumModel.cs" Link="HumModel.cs" />
+    <Compile Include="../../../Assets/Scripts/NoticeText.cs" Link="NoticeText.cs" />
     <Compile Include="../../../Assets/Scripts/VisitLog.cs" Link="VisitLog.cs" />
     <Compile Include="../../../Assets/Scripts/GhostTrace.cs" Link="GhostTrace.cs" />
     <Compile Include="../../../Assets/Scripts/PlaceMap.cs" Link="PlaceMap.cs" />

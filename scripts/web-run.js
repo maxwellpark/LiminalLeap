@@ -1056,6 +1056,14 @@ async function pilotMirror(browser, url) {
         if (seenBehindClean !== 0) {
           failures.push(`the clean lap showed the mirror ${seenBehindClean} wrong parts`);
         }
+        if (kind === "WallNotice") {
+          // The words on the wall come from the visit log; a fresh save has filed none.
+          const words = (await page.evaluate(() => document.documentElement.getAttribute("data-notice"))) || "";
+          console.log(`  notice: ${JSON.stringify(words)}`);
+          if (!/^NOTICE {2}THE [A-Z]+\/.*VISIT/.test(words)) {
+            failures.push(`the notice reads ${JSON.stringify(words)}`);
+          }
+        }
         const least = MIRROR_MIN[kind] || 3;
         if (seenBehind < least) {
           failures.push(`the mirror saw ${seenBehind} wrong parts at the end of its stretch, fewer than ${least}`);
