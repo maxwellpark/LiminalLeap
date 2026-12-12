@@ -16,12 +16,7 @@ Refilled 2026-12-12 on the owner's word ("2"), from the Ideas the post pass unbl
 brighter far fog are left in Ideas: each needs the camera's depth texture, an extra depth pass the
 size and frame budget hasn't been priced for.
 
-1. **Light shafts under the strips (look).** A faint cone of lit air under each strip that holds a real
-   light, fading with the light's level, so the lit pools have an edge you can see.
-   - Check, test first, under .NET: a pure `Shaft.Alpha(level, darkness, reduced)` is 0 for an unlit
-     strip, rises with level, never passes `MaxAlpha`, and is lower under reduced flashing; then
-     `data-shafts` counts the cones showing and a scenario run fails if it is 0 while lights are lit.
-   - Touches: a new `Shaft`, `CeilingLights`, a small shader, `PageReady`, `web-run.js`.
+Ready is empty; the look items the post pass unblocked are done. The Ideas below hold what is left.
 
 Needing the owner or the licence:
 
@@ -105,6 +100,11 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - Statics out of the run state (#22), the new Input System (#7).
 
 ## Done
+
+- 2026-12-12: light shafts under the strips (`max/shafts`): a faint additive cone of lit air under each strip
+  that holds a real light, from a pure `Shaft.Alpha` (stronger in the dark, a ceiling of 0.14, half under
+  reduced flashing) and a small `Shaft` shader; it fades with the light and drops with a dropout.
+  `data-shafts` marks the cones showing and `pilot-lights` fails without them.
 
 - 2026-12-12: eyes adapt to the dark (`max/eye-adapt`): a pure `EyeAdaptation.Step` brightens the picture up
   to 1.6 times while you are in the dark of the light front, slowly, and settles back quickly in the light;
