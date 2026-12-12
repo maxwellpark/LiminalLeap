@@ -18,6 +18,9 @@ public class PhotoCapture : Singleton<PhotoCapture>
     {
         taking = true;
 
+        // A toast from an earlier photo mustn't be in this one.
+        ToastManager.GetInstance().Clear();
+
         // The screen is only readable once the frame, UI and post pass included, is drawn.
         yield return new WaitForEndOfFrame();
 
@@ -28,8 +31,11 @@ public class PhotoCapture : Singleton<PhotoCapture>
             shot.Apply(false);
             PageReady.Photo(shot.EncodeToPNG(), PhotoCaption.For(Places.ForRun()?.Name, SaveStore.Data.Visits));
 
-            // Otherwise the only sign is a download the browser may keep quiet about.
-            ToastManager.GetInstance().Show("PHOTO SAVED");
+            // A download alone may go unnoticed. Not paused: its clock stops, so it would never fade.
+            if (Time.timeScale > 0f)
+            {
+                ToastManager.GetInstance().Show("PHOTO SAVED");
+            }
         }
         finally
         {

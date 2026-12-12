@@ -70,8 +70,7 @@ public static class LightPool
         Take(stripZ, playerZ, false, takeBack, into);
     }
 
-    // The next one in order each time, from the last taken: a few strips of many, so no sort.
-    // Ahead is lowest height first, behind highest first, and the index settles a tie.
+    // Repeated selection, since a few strips of many don't need a sort; ties go to the lower index.
     private static void Take(IReadOnlyList<float> stripZ, float playerZ, bool ahead, int take, List<int> into)
     {
         var last = -1;

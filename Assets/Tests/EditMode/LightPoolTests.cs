@@ -134,7 +134,7 @@ public class LightPoolTests
         CollectionAssert.AreEqual(new[] { 3, 0, 1 }, picked);
     }
 
-    // The first version, which sorted two lists: slow to run every tenth of a second, easy to trust.
+    // The sorted version the buffer overload must match.
     private static int[] Reference(float[] stripZ, float playerZ, int ahead, int behind, int count)
     {
         var front = new List<int>();
