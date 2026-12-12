@@ -17,7 +17,7 @@ public class SeamTests
     }
 
     [Test]
-    public void ItIsDarkerThanTheMiddleOfTheSurface()
+    public void TheCornerIsFarDarkerThanTheMiddleOfTheBand()
     {
         var ramp = Seam.Ramp(64, 0.6f, 2f);
 
@@ -41,7 +41,7 @@ public class SeamTests
     }
 
     [Test]
-    public void ValuesStayInsideTheirRanges()
+    public void StrengthAndFalloffAreClampedAndARampHasTwoPixelsAtLeast()
     {
         foreach (var alpha in Seam.Ramp(16, 5f, -3f))
         {

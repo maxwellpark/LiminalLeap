@@ -17,7 +17,8 @@ public static class SeamMaterial
             return cached;
         }
 
-        if (looked)
+        // Destroyed with a scene's assets: look again, but only once for a shader that isn't there.
+        if (looked && ReferenceEquals(cached, null))
         {
             return null;
         }

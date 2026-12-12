@@ -41,6 +41,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
     [SerializeField] private int signLeadPieces = 3;     // reading room before the thing arrives
 
     private readonly List<TrackPiece> active = new();
+    private int seamsMarked = -1;  // the last wall-foot shadow count told to the page
     private readonly Dictionary<int, Queue<TrackPiece>> pools = new();
     private Vector3 nextEnd;
     private Vector3 nextForward;
@@ -489,9 +490,6 @@ public class ProceduralTrackGenerator : MonoBehaviour
             piece.ForkWall.SetActive(false);
         }
     }
-
-    // Told to the page when the count changes, so a browser check can see the wall-foot shadows are drawn.
-    private int seamsMarked = -1;
 
     private void MarkSeams(TrackPiece laid)
     {

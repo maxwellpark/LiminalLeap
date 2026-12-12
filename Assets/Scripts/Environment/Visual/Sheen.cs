@@ -1,14 +1,18 @@
 using System;
 
-// What a waxed floor reflects: a dim room with a strip of light down the ceiling, one face of a
-// cubemap each, and how glossy each floor is. Plain numbers, so it is tested outside Unity.
+// What a waxed floor reflects, one cubemap face each, and how glossy each floor is. Plain numbers,
+// so it is tested outside Unity.
 public static class Sheen
 {
     public const float Base = 0.1f;
-    private const int Up = 2;   // CubemapFace.PositiveY
+    public const int Up = 2;     // CubemapFace.PositiveY
+    public const int Ahead = 4;  // CubemapFace.PositiveZ
+    public const int Behind = 5; // CubemapFace.NegativeZ
 
-    // Greyscale, size by size, for one cubemap face (Unity's order: +X, -X, +Y, -Y, +Z, -Z). Only the
-    // face above the floor carries the strip; strength 0 leaves every face the same grey.
+    // Greyscale for one cubemap face (Unity's order: +X, -X, +Y, -Y, +Z, -Z). A floor pixel in view
+    // reflects the end faces at a low angle, where a ceiling strip tapers to the horizon, so they carry
+    // that wedge, the same above and below it so no face orientation matters. Strength 0 leaves every
+    // face the same grey.
     public static float[] Face(int size, int face, float strength)
     {
         size = Math.Max(2, size);
@@ -19,15 +23,19 @@ public static class Sheen
         {
             for (var x = 0; x < size; x++)
             {
+                var u = Math.Abs((x + 0.5f) / size - 0.5f);
+                var v = Math.Abs((y + 0.5f) / size - 0.5f);
                 var value = Base;
                 if (face == Up)
                 {
-                    // Narrow across the corridor, long down it, softened at its ends.
-                    var u = Math.Abs((x + 0.5f) / size - 0.5f);
-                    var v = Math.Abs((y + 0.5f) / size - 0.5f);
-                    var across = Edge(u, 0.1f, 0.06f);
-                    var along = Edge(v, 0.4f, 0.1f);
-                    value += strength * 0.8f * across * along;
+                    value += strength * 0.8f * Edge(u, 0.1f, 0.06f) * Edge(v, 0.4f, 0.1f);
+                }
+                else if (face == Ahead || face == Behind)
+                {
+                    // Out at the top edge, in to a point at the horizon, and faint where it nears it.
+                    var wedge = Edge(u, 0.2f * v, 0.03f);
+                    var fade = Math.Min(1f, v / 0.15f);
+                    value += strength * 0.8f * wedge * fade;
                 }
 
                 pixels[y * size + x] = Math.Max(0f, Math.Min(1f, value));
@@ -37,7 +45,7 @@ public static class Sheen
         return pixels;
     }
 
-    // How glossy each floor is; carpet drinks the light.
+    // Carpet drinks the light.
     public static float Smoothness(Floor floor)
     {
         return floor switch
