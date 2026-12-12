@@ -8,7 +8,7 @@ The wall notice carries words that know your visits.
 | 2 | It never says how a visit ended | `ItNeverSaysHowAVisitEnded`, over every count and place | pass | verified (.NET) |
 | 3 | It fits the sheet: at most five lines of 22 characters, for any count | `ItFitsTheSheetForAnyCount` (negative, zero, 1000, `int.MaxValue`) | pass | verified (.NET) |
 | 4 | The wall notice shows the words and marks them | `pilot-mirror WallNotice`: `data-notice` read `NOTICE  THE OFFICE/NO VISITS ON FILE./PLEASE SIGN IN.` from a fresh save | pass | verified (browser, development build) |
-| 5 | Every earlier run passes and the release build stays in budget | the 18 release runs and the 21 pilot runs on the final tree | see the PR | verified (browser) |
+| 5 | Every earlier run passes and the release build stays in budget | the 18 release runs and the 21 pilot runs on the final tree | pass | verified (browser) |
 
 ## Found on the way
 
