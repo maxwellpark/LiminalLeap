@@ -336,4 +336,9 @@ Taken without a decision, since each is cheap to change.
   RETURNING." for two or more). It never says how a visit ended. Why: the log's voice is flat and
   administrative, and the notice is the one place the building speaks to the corridor. The copy is the
   owner's to write. To change: `NoticeText`.
+- Default 2026-12-12 [needs-review]: the photo is the frame as it is, taken with K (P is pause), with a
+  caption bar under it naming the place and the visitor, not a stylised card. It is not in the daily's
+  share line. Why: the frame already carries the grade, and a plain frame is more unsettling than a
+  made-up one; the share line stays text so it pastes anywhere. To change: `PhotoCapture`,
+  `PagePhotoSave` in the jslib, `PhotoCaption`.
 

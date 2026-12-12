@@ -12,13 +12,7 @@ light is the pitch's strongest lever: today the ceiling strips are emissive mesh
 and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-1. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
-   the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Done).
-   - Check: a browser run `photo` presses the key and catches a download of a PNG of the canvas's size
-     or larger; a pure test that the caption reads the visitor line and the place; the daily share
-     line is unchanged.
-   - Touches: a jslib download, `PhotoCapture`, `Controls`, `web-run.js`.
-   - Default: [needs-review] the key is K (P is pause), and the title's controls name it.
+(Nothing is ready to take: refill from the Ideas below and the audit leftovers.)
 
 Needing the owner or the licence:
 
@@ -96,6 +90,10 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-12: a photo of where you were (`max/photo`): K saves the frame as it is, the post pass included,
+  with a caption bar under it (the place, the visitor and the visits filed, from a pure `PhotoCaption`),
+  as a PNG the browser downloads. On the title it starts nothing. The `photo` run presses K on the
+  title and in a run and reads the PNG back.
 - 2026-12-12: notices that know your visits (`max/notices`): the wall notice carries words now, from a pure
   `NoticeText.For(visits, place)` in the building's voice (the place, then a count of the visits on file
   or a fixed line for none, never how one ended). `data-notice` marks the text drawn and `pilot-mirror

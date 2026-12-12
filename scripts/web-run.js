@@ -689,6 +689,7 @@ async function photo(browser, url) {
     const [download] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.keyboard.press("k")]);
     const file = await download.path();
     const bytes = fs.readFileSync(file);
+    fs.writeFileSync(path.join(out, `photo-${label}.png`), bytes);
     const png = bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a";
     const width = bytes.readUInt32BE(16);
     const height = bytes.readUInt32BE(20);
