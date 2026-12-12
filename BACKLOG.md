@@ -12,20 +12,14 @@ light is the pitch's strongest lever: today the ceiling strips are emissive mesh
 and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-1. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
-   rises through a calm breath, so the light has a second read, which suits the second-mirror idea.
-   - Check, test first, under .NET: a pure `HumModel.For(darkness, dropout, calm)` gives a volume and a
-     pitch that fall in a dropout, thin with darkness and stay inside their ranges; then `data-hum`
-     (`<volume>:<pitch>`) differs between a dropout and the rest of a lap in `pilot-office`.
-   - Touches: a new `HumModel`, `AudioManager`, `MoodLighting`, `PageReady`, `web-run.js`.
-2. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
+1. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
    building has filed, in the same cold voice, so the building seems to read its own log.
    - Check, test first, under .NET: a pure `NoticeText.For(visits, place)` returns a line that names the
      visit count when there are visits, a fixed line when there are none, never says died or killed,
      and fits the notice; then `data-notice` marks the text drawn and `pilot-mirror WallNotice` reads one.
    - Touches: a new `NoticeText`, `TrackScenery` (the notice's face), `PageReady`, `web-run.js`.
    - The copy is the owner's to approve (Blocked on owner), so the strings sit in `NoticeText`.
-3. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
+2. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
    the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Done).
    - Check: a browser run `photo` presses the key and catches a download of a PNG of the canvas's size
      or larger; a pure test that the caption reads the visitor line and the place; the daily share
@@ -109,6 +103,10 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-12: the lights hum (`max/hum`): a pure `HumModel` (volume and pitch from darkness, dropout and
+  calm) drives a looping mains hum, which sags and drops in pitch with a dropout, thins in the dark and
+  rises through a calm breath. `data-hum` marks the range it has covered under the pilot, and
+  `pilot-office` checks a lap's dropout shows in it.
 - 2026-12-12: seams and a sheen (`max/seams`): a pure `Seam.Ramp` and a small shader lay a shadow up each wall's
   foot, and a pure `Sheen` bakes one reflection (a wedge of ceiling light on the cubemap's end faces, where
   a floor in view reflects it) with a smoothness per floor. `data-seams` and `data-sheen` are checked in

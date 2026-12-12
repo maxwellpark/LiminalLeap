@@ -24,6 +24,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PagePostMark(string state, string grade);
     [DllImport("__Internal")] private static extern void PageSeamsMark(int shown);
     [DllImport("__Internal")] private static extern void PageSheenMark(string state);
+    [DllImport("__Internal")] private static extern void PageHumMark(string hum);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
 #endif
@@ -96,6 +97,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePostMark(state, grade);
+#endif
+    }
+
+    // The hum's lowest and highest volume and pitch, "<vlow>:<vhigh>:<plow>:<phigh>:<dropouts begun>". Development builds only.
+    public static void Hum(string hum)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageHumMark(hum);
 #endif
     }
 

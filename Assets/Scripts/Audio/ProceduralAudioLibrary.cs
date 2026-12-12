@@ -73,6 +73,21 @@ public class ProceduralAudioLibrary : IAudioLibrary
                 return Synth.MakeSeamless(buf, Synth.Samples(0.6f));
             }
 
+            case Sound.Hum:
+            {
+                // Mains hum: 100 Hz and its overtones over a thread of noise, whole cycles so it loops.
+                const float length = 2f;
+
+                var root = Synth.Sweep(100f, 100f, length, 0f);
+                var second = Synth.Sweep(200f, 200f, length, 0f);
+                var third = Synth.Sweep(300f, 300f, length, 0f);
+                var buzz = Synth.Noise(length, 307, 0.02f);
+
+                var buf = Synth.Mix(Synth.Mix(root, 1f, second, 0.45f), 1f, Synth.Mix(third, 0.2f, buzz, 0.15f), 1f);
+                Synth.Normalise(buf, 0.6f);
+                return Synth.MakeSeamless(buf, Synth.Samples(0.1f));
+            }
+
             case Sound.Approach:
             {
                 // A discrete "it gained on you". Continuous swells get tuned out; events don't.

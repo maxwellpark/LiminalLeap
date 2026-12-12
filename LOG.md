@@ -250,3 +250,17 @@ The post pass merged. Next, seams and a sheen.
 - The photo item's key was P, which is pause. It is K now.
 - Not run: the Unity suites, a look on a GPU, frame time.
 
+## The hum (2026-12-12)
+
+Seams and the sheen merged. Next, the hum.
+
+- A pure `HumModel.For(darkness, dropout, calm)` gives the volume and pitch; the hum is a procedural loop
+  (100 Hz, its overtones and a thread of noise) that `AudioManager` follows with a quick lerp, so a 0.12 s
+  dropout is heard. It is silent between runs.
+- `data-hum` is the lowest and highest volume and pitch the hum held over every lap (each counted from
+  three seconds in) and how many dropouts had begun. `pilot-office` fails if none began, and otherwise
+  checks the low volume is under 0.6 of the high and the pitch dips by at least 0.05.
+- The first version failed in the pilot: a dropout comes about one in twelve seconds, and a lap or two
+  can pass without one. The test pilot now rolls them five times as often, which only the check sees.
+  A pass read `0.02:0.3:0.89:1.04:5` (volume, pitch, five dropouts).
+- Not run: the Unity suites, a listen on real speakers, any mix level against the wind and the music.

@@ -326,4 +326,9 @@ Taken without a decision, since each is cheap to change.
   cubemap whose strip sits on the end faces. Why: the walls tile a 2 m texture, so a baked seam would
   repeat every 2 m up the wall, and a floor in view reflects the end faces at a low angle, not the
   ceiling above it. To change: `Seam.Ramp`, `SeamMaterial`, `Sheen`.
+- Default 2026-12-12 [needs-review]: the hum is a procedural 100 Hz mains loop at up to 0.3 volume,
+  silent between runs, that follows the light (its volume with the dropout cubed, its pitch with the
+  dropout and the dark). Why: the light's second read is what makes the dropout a cue in a second
+  place, and the same model can be tested without a speaker. Its level against the wind is a listen
+  for the owner. To change: `HumModel` constants, `Sound.Hum` in `ProceduralAudioLibrary`.
 

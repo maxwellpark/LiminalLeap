@@ -21,6 +21,7 @@ public enum Sound
     ExitNear,
     Bank,
     Step,
+    Hum,
 }
 
 public interface IAudioLibrary

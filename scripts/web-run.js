@@ -851,6 +851,23 @@ async function pilotOffice(browser, url) {
       if (!cues.some(([phase, lane]) => phase !== "Warning" && lane !== "Centre")) {
         failures.push("no attack cue leaned into a side lane");
       }
+
+      // The hum falls and drops in pitch with a dropout, so its range over a lap is wide.
+      const hum = (await attr("data-hum") || "").split(":").map(Number);
+      console.log(`  hum ${hum.join(":")}`);
+      if (hum.length !== 5 || hum.some((n) => Number.isNaN(n))) {
+        failures.push(`the hum left no marks: ${JSON.stringify(await attr("data-hum"))}`);
+      } else {
+        const [vLow, vHigh, pLow, pHigh, dropouts] = hum;
+        if (dropouts < 1) {
+          failures.push("no dropout began on the way out of the office");
+        } else if (!(vLow < 0.6 * vHigh)) {
+          failures.push(`the hum never dipped: volume ${vLow} to ${vHigh}`);
+        }
+        if (dropouts >= 1 && !(pLow < pHigh - 0.05)) {
+          failures.push(`the hum's pitch never dipped: ${pLow} to ${pHigh}`);
+        }
+      }
     }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);

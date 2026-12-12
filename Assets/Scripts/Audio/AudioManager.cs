@@ -1,3 +1,4 @@
+using System.Globalization;
 using Events;
 using UnityEngine;
 using EventType = Events.EventType;
@@ -33,6 +34,13 @@ public class AudioManager : Singleton<AudioManager>
     private AudioSource steps;    // and again: a step can land while a landing still rings
     private AudioSource wind;
     private AudioSource dread;
+    private AudioSource hum;
+    private float humRunning;
+    private float humLow = 1f;
+    private float humHigh;
+    private float pitchLow = 9f;
+    private float pitchHigh;
+    private string humMarked;
     private Pursuer pursuer;
     private int combo;
     private float lastPickupAt = -999f;
@@ -64,6 +72,12 @@ public class AudioManager : Singleton<AudioManager>
         dread.loop = true;
         dread.volume = 0f;
         dread.Play();
+
+        hum = gameObject.AddComponent<AudioSource>();
+        hum.clip = library.Get(Sound.Hum);
+        hum.loop = true;
+        hum.volume = 0f;
+        hum.Play();
 
         wind = gameObject.AddComponent<AudioSource>();
         wind.clip = library.Get(Sound.Wind);
@@ -161,6 +175,48 @@ public class AudioManager : Singleton<AudioManager>
         wind.pitch = 1f + windPitchAtSpeed * t;
 
         DriveDread();
+        DriveHum();
+    }
+
+    // Quick to follow, or a 0.12 s dropout would pass unheard. Off between runs, like the dread.
+    private void DriveHum()
+    {
+        if (hum == null)
+        {
+            return;
+        }
+
+        var mood = MoodLighting.Instance;
+        var wanted = PlayerTrackMovement.Running && mood != null
+            ? HumModel.For(mood.Darkness, mood.Dropout, mood.Calm)
+            : HumModel.For(0f, 0f, 0f);
+
+        hum.volume = Mathf.Lerp(hum.volume, wanted.Volume, 14f * Time.deltaTime);
+        hum.pitch = Mathf.Lerp(hum.pitch, wanted.Pitch, 14f * Time.deltaTime);
+
+        // The page checks the range over every lap: a dropout is a low end well under the high.
+        if (!Pilot.On)
+        {
+            return;
+        }
+
+        humRunning = PlayerTrackMovement.Running ? humRunning + Time.deltaTime : 0f;
+        if (humRunning < 3f)
+        {
+            return;
+        }
+
+        humLow = Mathf.Min(humLow, hum.volume);
+        humHigh = Mathf.Max(humHigh, hum.volume);
+        pitchLow = Mathf.Min(pitchLow, hum.pitch);
+        pitchHigh = Mathf.Max(pitchHigh, hum.pitch);
+
+        var mark = string.Format(CultureInfo.InvariantCulture, "{0:0.00}:{1:0.00}:{2:0.00}:{3:0.00}:{4}", humLow, humHigh, pitchLow, pitchHigh, mood.Dropouts);
+        if (mark != humMarked)
+        {
+            humMarked = mark;
+            PageReady.Hum(mark);
+        }
     }
 
     // Hearing it approach makes raising the mirror a decision.

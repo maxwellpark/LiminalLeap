@@ -28,6 +28,7 @@
     <Compile Include="../../../Assets/Tests/EditMode/PlaceGradeTests.cs" Link="PlaceGradeTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/SeamTests.cs" Link="SeamTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/SheenTests.cs" Link="SheenTests.cs" />
+    <Compile Include="../../../Assets/Tests/EditMode/HumModelTests.cs" Link="HumModelTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/VisitLogTests.cs" Link="VisitLogTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/PlaceMapTests.cs" Link="PlaceMapTests.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/VignetteTextureTests.cs" Link="VignetteTextureTests.cs" />
