@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "photo", "post", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "photo", "post", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights", "pilot-dark"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -55,7 +55,7 @@ for (const arg of process.argv.slice(2)) {
   }
 }
 // With --pilot only the pilot's own runs are played; any other would be a green with no run.
-if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"].includes(only)) {
+if (pilot && only && !["pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights", "pilot-dark"].includes(only)) {
   usage(`${only} isn't a pilot run`);
 }
 const [root, out] = positional;
@@ -1007,6 +1007,12 @@ async function pilotLights(browser, url) {
         if (new Set(seen).size < 4) {
           failures.push(`the lit set never changed as the player passed: ${seen.join(" ")}`);
         }
+
+        // Lit as these runs are, there is no dark to adapt to; `pilot-dark` has one.
+        const exposure = Number(await page.evaluate(() => document.documentElement.getAttribute("data-exposure")) || 1);
+        if (exposure > 1.05) {
+          failures.push(`${place}'s picture was brightened to ${exposure} with no dark to adapt to`);
+        }
       }
     } catch (e) {
       failures.push(String(e.message || e).split("\n")[0]);
@@ -1016,6 +1022,53 @@ async function pilotLights(browser, url) {
     allOk = allOk && failures.length === 0;
   }
   return allOk;
+}
+
+// The school with its lights stalled: the eyes adapt, so the picture brightens over a few seconds.
+async function pilotDark(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (n) => page.evaluate((name) => document.documentElement.getAttribute(name), n);
+  await context.addInitScript((target) => {
+    const Real = Date;
+    const offset = target - Real.now();
+    class Shifted extends Real {
+      constructor(...a) { if (a.length === 0) { super(Real.now() + offset); } else { super(...a); } }
+      static now() { return Real.now() + offset; }
+    }
+    globalThis.Date = Shifted;
+  }, dayFor("school").getTime());
+  try {
+    await page.goto(url + "?pilot&dark");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+    await page.waitForTimeout(3000);
+    await page.screenshot({ path: path.join(out, "pilot-dark-early.png") });
+    const early = Number(await attr("data-exposure") || 1);
+    await page.waitForTimeout(22000);
+    await page.screenshot({ path: path.join(out, "pilot-dark-late.png") });
+    const late = Number(await attr("data-exposure") || 1);
+    console.log(`  exposure ${early} at 3 s, ${late} at 25 s`);
+    if (!(late > 1.2)) {
+      failures.push(`the picture was brightened only to ${late} in the dark`);
+    }
+    if (!(early < late)) {
+      failures.push(`the eyes didn't adapt over time: ${early} then ${late}`);
+    }
+    // The number alone says nothing if the pass isn't drawing; the shader's effect is read off the captures.
+    if ((await attr("data-post")) !== "on") {
+      failures.push(`the post pass was ${await attr("data-post")}, so the exposure had nothing to act on`);
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} pilot-dark${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
 }
 
 // A mean absolute difference between two screenshots' luma inside the mirror's panel, on 10 px
@@ -1539,7 +1592,7 @@ async function pilotStory(browser, url) {
 
   let ok = true;
   if (pilot) {
-    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory, "pilot-mirror": pilotMirror, "pilot-ahead": pilotAhead, "pilot-lights": pilotLights };
+    const runs = { "pilot-office": pilotOffice, "pilot-fixed": pilotFixed, "pilot-wrong": pilotWrong, "pilot-loop": pilotLoop, "pilot-map-reload": pilotMapReload, "pilot-story": pilotStory, "pilot-mirror": pilotMirror, "pilot-ahead": pilotAhead, "pilot-lights": pilotLights, "pilot-dark": pilotDark };
     for (const name of Object.keys(runs)) {
       if (!only || only === name) {
         ok = (await runs[name](browser, url)) && ok;

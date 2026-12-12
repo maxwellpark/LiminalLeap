@@ -31,6 +31,7 @@ public class PostPassEffect : MonoBehaviour
         var grade = PostPass.Current;
         material.SetVector("_Tint", new Vector4(grade.TintR, grade.TintG, grade.TintB, 1f));
         material.SetFloat("_Saturation", grade.Saturation);
+        material.SetFloat("_Exposure", PostPass.Exposure);
 
         if (view.targetTexture != null || grade.Bloom <= 0.001f)
         {

@@ -311,3 +311,17 @@ hard bug.
   the seven PRs carry it; the owner's list already says to edit them at home.
 - Not run: the Unity suites, so the per-frame allocation baseline (577 B, from before the lights) is
   unchanged and out of date.
+
+## Eyes adapt (2026-12-12)
+
+Ready refilled on the owner's word ("2") from the Ideas the post pass unblocked; this is the first of two.
+
+- A pure `EyeAdaptation` (target grows with darkness up to 1.6, rises at 0.35 a second, falls at 1.2;
+  under reduced flashing it reaches 40 per cent as far at half the speed). `PostPass` steps it each frame
+  from the light front's darkness while a run is going and passes it to the shader as `_Exposure`, a
+  multiplier in the grade. `data-exposure` marks the highest it reached, under the pilot only.
+- The first `pilot-dark` read 1 everywhere: the daily keeps the arcade's flags, so a daily has no light
+  front at all (only the story's school has one). The `&dark` address now turns the feature on by
+  override, and stalls the front, so a school daily is in the dark within seconds. It read 1.48 at 3 s and
+  1.6 at 25 s, and the capture shows the corridor's floor and walls readable in the dark.
+- `pilot-lights` also asserts the exposure stays at 1 where there is no dark (the office, the house).

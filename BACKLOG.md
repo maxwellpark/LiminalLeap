@@ -12,7 +12,16 @@ light is the pitch's strongest lever (DIRECTION.md, USP 4): the ceiling strips n
 the look has a post pass, both done. The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-(Nothing is ready to take: refill from the Ideas below and the audit leftovers.)
+Refilled 2026-12-12 on the owner's word ("2"), from the Ideas the post pass unblocked. Floor fog and a
+brighter far fog are left in Ideas: each needs the camera's depth texture, an extra depth pass the
+size and frame budget hasn't been priced for.
+
+1. **Light shafts under the strips (look).** A faint cone of lit air under each strip that holds a real
+   light, fading with the light's level, so the lit pools have an edge you can see.
+   - Check, test first, under .NET: a pure `Shaft.Alpha(level, darkness, reduced)` is 0 for an unlit
+     strip, rises with level, never passes `MaxAlpha`, and is lower under reduced flashing; then
+     `data-shafts` counts the cones showing and a scenario run fails if it is 0 while lights are lit.
+   - Touches: a new `Shaft`, `CeilingLights`, a small shader, `PageReady`, `web-run.js`.
 
 Needing the owner or the licence:
 
@@ -96,6 +105,12 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - Statics out of the run state (#22), the new Input System (#7).
 
 ## Done
+
+- 2026-12-12: eyes adapt to the dark (`max/eye-adapt`): a pure `EyeAdaptation.Step` brightens the picture up
+  to 1.6 times while you are in the dark of the light front, slowly, and settles back quickly in the light;
+  the post pass applies it (`_Exposure`) and reads less of it under reduced flashing. `data-exposure` marks
+  the most it reached under the pilot, and `pilot-dark` (a school with its light front stalled) checks it
+  rises over time.
 
 - 2026-12-12: audit of the day's work (`max/audit-fixes`): the light pick no longer allocates (a buffer
   overload that selects the few strips wanted instead of sorting two lists; 0 B a call, from about 0.5 KB),

@@ -24,6 +24,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PagePostMark(string state, string grade);
     [DllImport("__Internal")] private static extern void PageSeamsMark(int shown);
     [DllImport("__Internal")] private static extern void PageNoticeMark(string text);
+    [DllImport("__Internal")] private static extern void PageExposureMark(string exposure);
     [DllImport("__Internal")] private static extern void PagePhotoSave(byte[] png, int length, string caption);
     [DllImport("__Internal")] private static extern void PageSheenMark(string state);
     [DllImport("__Internal")] private static extern void PageHumMark(string hum);
@@ -123,6 +124,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePhotoSave(png, png.Length, caption);
+#endif
+    }
+
+    // The most the picture has been brightened as the eyes adapted. Development builds only.
+    public static void Exposure(string exposure)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageExposureMark(exposure);
 #endif
     }
 
