@@ -855,14 +855,16 @@ async function pilotOffice(browser, url) {
       // The hum falls and drops in pitch with a dropout, so its range over a lap is wide.
       const hum = (await attr("data-hum") || "").split(":").map(Number);
       console.log(`  hum ${hum.join(":")}`);
-      if (hum.length !== 4 || hum.some((n) => Number.isNaN(n))) {
+      if (hum.length !== 5 || hum.some((n) => Number.isNaN(n))) {
         failures.push(`the hum left no marks: ${JSON.stringify(await attr("data-hum"))}`);
       } else {
-        const [vLow, vHigh, pLow, pHigh] = hum;
-        if (!(vLow < 0.6 * vHigh)) {
+        const [vLow, vHigh, pLow, pHigh, dropouts] = hum;
+        if (dropouts < 1) {
+          failures.push("no dropout began on the way out of the office");
+        } else if (!(vLow < 0.6 * vHigh)) {
           failures.push(`the hum never dipped: volume ${vLow} to ${vHigh}`);
         }
-        if (!(pLow < pHigh - 0.05)) {
+        if (dropouts >= 1 && !(pLow < pHigh - 0.05)) {
           failures.push(`the hum's pitch never dipped: ${pLow} to ${pHigh}`);
         }
       }

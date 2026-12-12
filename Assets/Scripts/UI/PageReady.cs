@@ -100,7 +100,7 @@ public static class PageReady
 #endif
     }
 
-    // The hum's lowest and highest volume and pitch, "<vlow>:<vhigh>:<plow>:<phigh>". Development builds only.
+    // The hum's lowest and highest volume and pitch, "<vlow>:<vhigh>:<plow>:<phigh>:<dropouts begun>". Development builds only.
     public static void Hum(string hum)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR

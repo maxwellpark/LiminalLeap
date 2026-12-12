@@ -211,7 +211,7 @@ public class AudioManager : Singleton<AudioManager>
         pitchLow = Mathf.Min(pitchLow, hum.pitch);
         pitchHigh = Mathf.Max(pitchHigh, hum.pitch);
 
-        var mark = string.Format(CultureInfo.InvariantCulture, "{0:0.00}:{1:0.00}:{2:0.00}:{3:0.00}", humLow, humHigh, pitchLow, pitchHigh);
+        var mark = string.Format(CultureInfo.InvariantCulture, "{0:0.00}:{1:0.00}:{2:0.00}:{3:0.00}:{4}", humLow, humHigh, pitchLow, pitchHigh, mood.Dropouts);
         if (mark != humMarked)
         {
             humMarked = mark;

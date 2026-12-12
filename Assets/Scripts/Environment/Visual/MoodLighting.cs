@@ -46,6 +46,9 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
     public float Dropout => dropout;
     public float Calm => calm;
 
+    // How many dropouts have begun, for the page to check against the hum.
+    public int Dropouts { get; private set; }
+
     public void ResetForNewRun()
     {
         front = LightFront.Start(lightFront);
@@ -198,8 +201,11 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
         }
 
         // Per second, not per frame, or the flicker rate depends on the framerate.
-        if (Random.value < dropoutsPerSecond * dt)
+        // The test pilot gets more of them, so a short lap shows one.
+        var rate = Pilot.On ? dropoutsPerSecond * 5f : dropoutsPerSecond;
+        if (Random.value < rate * dt)
         {
+            Dropouts++;
             dropoutRemaining = dropoutSeconds;
             nextDropoutAllowed = Time.time + dropoutCooldown;
             return dropoutFloor;
