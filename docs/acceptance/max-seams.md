@@ -9,7 +9,7 @@ A shadow up each wall's foot, and waxed floors that reflect one baked strip of c
 | 3 | Floors shine in the order carpet, boards, linoleum, tile, each in range | `FloorsShineInTheOrderTheyAreWaxed` | pass | verified (.NET) |
 | 4 | Every story and daily run lays at least six wall-foot shadows | `story`, `daily-office`, `daily-school`, `daily-house`: `data-seams` at least 6 | pass | verified (browser) |
 | 5 | The floors reflect the baked ceiling, not the default sky | the same runs: `data-sheen` is `custom`. This reads back what was set, so it proves the cubemap was installed, not how it looks | pass | verified (browser), look unverified |
-| 6 | The release build stays under its budget and every earlier run passes | see the results line below | | |
+| 6 | The release build stays under its budget and every earlier run passes | release build 11 MB of 25 MB with all 18 runs passing (`post` for each place included), and all 21 pilot runs on the development build | pass | verified (browser) |
 | 7 | The shadow reads as a contact shadow | `Build/captures/daily-<place>-run.png`: the wall's foot darkens into the floor where it was a bright line | looked at by eye | verified by eye (software render) |
 
 ## Found on the way (and by review)
