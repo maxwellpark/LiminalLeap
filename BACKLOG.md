@@ -8,8 +8,8 @@ Atmosphere and the story's through-line, specified 2026-12-11 on the owner's wor
 a review of the look and features). Each moves the Outcome in GOAL.md (a place that looks and sounds
 like somewhere you shouldn't be, where the only warning is in your mirror) rather than a Done when
 line; none needs the licence, and each is checked by pure tests under .NET plus a browser run. The
-light is the pitch's strongest lever: today the ceiling strips are emissive meshes that light nothing,
-and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
+light is the pitch's strongest lever (DIRECTION.md, USP 4): the ceiling strips now light the floor and
+the look has a post pass, both done. The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
 (Nothing is ready to take: refill from the Ideas below and the audit leftovers.)
@@ -69,6 +69,13 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Ideas
 
+- From the 2026-12-12 audit: the first point lights may compile a forward-add variant of Standard mid-run
+  on WebGL (a shader warm-up, a `ShaderVariantCollection`, would settle it; no hitch seen in a software
+  render); `CeilingLights` forces `pixelLightCount` to 5 on every quality tier, which a low-end player
+  pays for; `PostPass` rescans cameras twice a second all session and a camera made after a scan is
+  ungraded for up to half a second; the photo's PNG encode is synchronous, so a 4K canvas would hitch
+  (downscale or pause around it); a title photo after a run keeps that run's place in its caption.
+  None is seen to matter yet, and the first two need a real GPU to price.
 - Small itch embeds: the UI scales to width from 1920, so at 640 x 400 captions are about 8 px.
   Only matters if the page is ever smaller than the planned 960 x 600.
 - An attack at a fork's wall makes the player switch doorways before the wall: hard, not unfair,
@@ -90,6 +97,10 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-12: audit of the day's work (`max/audit-fixes`): the light pick no longer allocates (a buffer
+  overload that selects the few strips wanted instead of sorting two lists; 0 B a call, from about 0.5 KB),
+  a toast says "PHOTO SAVED", and the itch controls table, AGENTS.md and the backlog's intro were brought
+  up to date. The rest of the audit is under Ideas.
 - 2026-12-12: a photo of where you were (`max/photo`): K saves the frame as it is, the post pass included,
   with a caption bar under it (the place, the visitor and the visits filed, from a pure `PhotoCaption`),
   as a PNG the browser downloads. On the title it starts nothing. The `photo` run presses K on the

@@ -27,6 +27,9 @@ public class PhotoCapture : Singleton<PhotoCapture>
             shot.ReadPixels(new Rect(0f, 0f, Screen.width, Screen.height), 0, 0);
             shot.Apply(false);
             PageReady.Photo(shot.EncodeToPNG(), PhotoCaption.For(Places.ForRun()?.Name, SaveStore.Data.Visits));
+
+            // Otherwise the only sign is a download the browser may keep quiet about.
+            ToastManager.GetInstance().Show("PHOTO SAVED");
         }
         finally
         {
