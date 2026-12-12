@@ -23,6 +23,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern void PagePostMark(string state, string grade);
     [DllImport("__Internal")] private static extern void PageSeamsMark(int shown);
+    [DllImport("__Internal")] private static extern void PageNoticeMark(string text);
     [DllImport("__Internal")] private static extern void PageSheenMark(string state);
     [DllImport("__Internal")] private static extern void PageHumMark(string hum);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
@@ -113,6 +114,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PageSheenMark(state);
+#endif
+    }
+
+    // The words on the wall notice, its lines joined by a slash.
+    public static void Notice(string text)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageNoticeMark(text);
 #endif
     }
 

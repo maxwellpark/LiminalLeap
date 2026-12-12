@@ -12,14 +12,7 @@ light is the pitch's strongest lever: today the ceiling strips are emissive mesh
 and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-1. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
-   building has filed, in the same cold voice, so the building seems to read its own log.
-   - Check, test first, under .NET: a pure `NoticeText.For(visits, place)` returns a line that names the
-     visit count when there are visits, a fixed line when there are none, never says died or killed,
-     and fits the notice; then `data-notice` marks the text drawn and `pilot-mirror WallNotice` reads one.
-   - Touches: a new `NoticeText`, `TrackScenery` (the notice's face), `PageReady`, `web-run.js`.
-   - The copy is the owner's to approve (Blocked on owner), so the strings sit in `NoticeText`.
-2. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
+1. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
    the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Done).
    - Check: a browser run `photo` presses the key and catches a download of a PNG of the canvas's size
      or larger; a pure test that the caption reads the visitor line and the place; the daily share
@@ -41,7 +34,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Blocked on owner
 
-- The notice copy (Ready 2): its lines about the visits, written as defaults in `NoticeText`.
+- The notice copy (built, in Done): its heading and the lines about the visits ("NO VISITS ON FILE", "PLEASE SIGN IN", "THANK YOU FOR RETURNING"), written as defaults in `NoticeText`.
 - The visitor log's copy (built, in Done): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
   LIGHT ON"), the incident lines, the starting visitor number (0412) and the house's closing line
   about the one behind you. Written as defaults so the build isn't held up, all in `Places` and
@@ -103,6 +96,10 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-12: notices that know your visits (`max/notices`): the wall notice carries words now, from a pure
+  `NoticeText.For(visits, place)` in the building's voice (the place, then a count of the visits on file
+  or a fixed line for none, never how one ended). `data-notice` marks the text drawn and `pilot-mirror
+  WallNotice` reads it.
 - 2026-12-12: the lights hum (`max/hum`): a pure `HumModel` (volume and pitch from darkness, dropout and
   calm) drives a looping mains hum, which sags and drops in pitch with a dropout, thins in the dark and
   rises through a calm breath. `data-hum` marks the range it has covered under the pilot, and
