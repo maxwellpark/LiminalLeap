@@ -46,6 +46,11 @@ public static class Pilot
                 lookBack = on == 1 && url.Substring(query).Contains("lookback");
                 // The lights stop advancing, so the player is soon in the dark.
                 dark = on == 1 && url.Substring(query).Contains("&dark");
+                if (dark)
+                {
+                    // A daily keeps the arcade's flags, so the front has to be asked for.
+                    Features.Override(Feature.LightAsResource, true);
+                }
                 if (on == 1)
                 {
                     ReadForced(url.Substring(query));
