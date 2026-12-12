@@ -36,6 +36,7 @@ public class CeilingLights : MonoBehaviour
     private ProceduralTrackGenerator track;
     private float nextPick;
     private float scaled = 1f;
+    private bool reducedNow;
     private int pixelLights = -1;
     private string lastMark;
     private Mesh coneMesh;
@@ -126,15 +127,29 @@ public class CeilingLights : MonoBehaviour
         {
             QualitySettings.pixelLightCount = pixelLights;
         }
+
+        foreach (var slot in slots)
+        {
+            if (slot?.Air != null)
+            {
+                Destroy(slot.Air);
+            }
+        }
+
+        if (coneMesh != null)
+        {
+            Destroy(coneMesh);
+        }
     }
 
     // `frontAt` is how far the light front has got, negative when the place has none.
-    public void Step(float dt, Color colour, float scale, float frontAt, LightFront.Settings front)
+    public void Step(float dt, Color colour, float scale, float frontAt, LightFront.Settings front, bool reduced)
     {
         track = ProceduralTrackGenerator.Current;
 
         // Chased like the key, or a dropout steps all four lights at once.
         scaled = Mathf.Lerp(scaled, scale, 9f * dt);
+        reducedNow = reduced;
 
         var cam = Camera.main;
         if (track == null || cam == null)
@@ -297,7 +312,7 @@ public class CeilingLights : MonoBehaviour
         }
 
         var mood = MoodLighting.Instance;
-        var alpha = Shaft.Alpha(slot.Level * scaled, mood != null ? mood.Darkness : 0f, PlayerOptions.ReducedFlashing);
+        var alpha = Shaft.Alpha(slot.Level * scaled, mood != null ? mood.Darkness : 0f, reducedNow);
         var body = slot.StripBody;
         var show = alpha > 0.001f && slot.Strip != null && body != null;
         if (slot.Cone.gameObject.activeSelf != show)
@@ -310,9 +325,12 @@ public class CeilingLights : MonoBehaviour
             return;
         }
 
+        // Turned with the strip, since a piece can be yawed off the axes.
         var box = body.bounds;
-        slot.Cone.position = new Vector3(box.center.x, box.min.y - 0.01f, box.center.z);
-        slot.Cone.localScale = new Vector3(box.size.x, ShaftHeight, box.size.z);
+        var size = Vector3.Scale(body.localBounds.size, body.transform.lossyScale);
+        slot.Cone.SetPositionAndRotation(new Vector3(box.center.x, box.min.y - 0.01f, box.center.z),
+            Quaternion.Euler(0f, body.transform.eulerAngles.y, 0f));
+        slot.Cone.localScale = new Vector3(size.x, ShaftHeight, size.z);
         slot.Air.SetColor("_Tint", tint);
         slot.Air.SetFloat("_Alpha", alpha);
     }

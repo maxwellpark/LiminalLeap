@@ -1014,7 +1014,7 @@ async function pilotLights(browser, url) {
         if (shafts.length < 3 || shafts.some((v) => Number.isNaN(v))) {
           failures.push("the page never marked the light shafts");
         } else {
-          if (shafts[1] < most - 1) {
+          if (shafts[1] < most) {
             failures.push(`${most} lights lit but at most ${shafts[1]} shafts showed`);
           }
           if (shafts[1] > 4) {
