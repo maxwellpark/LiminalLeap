@@ -14,8 +14,7 @@ A mains hum that follows the light: it drops and sags in pitch in a dropout, thi
 - The first `data-hum` kept the range for the last lap only, and a lap can pass with no dropout (about one
   in twelve seconds), so `pilot-office` failed on a lap that had none. The range now spans every lap,
   and the page is told how many dropouts began.
-- That still failed: four laps passed with none. The test pilot now rolls dropouts five times as often
-  (`MoodLighting`, only under `Pilot.On`, which only a development build with `?pilot` has).
+- Even over the whole run the real rate left a run with none (`0.2:0.3`, volume never dipped). The test pilot now rolls dropouts five times as often (`MoodLighting`, only under `Pilot.On`, which only a development build with `?pilot` has).
 - The mark's numbers are formatted in the invariant culture, like the cues.
 
 ## Unverified
