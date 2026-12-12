@@ -22,12 +22,16 @@ public class PhotoCapture : Singleton<PhotoCapture>
         yield return new WaitForEndOfFrame();
 
         var shot = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
-        shot.ReadPixels(new Rect(0f, 0f, Screen.width, Screen.height), 0, 0);
-        shot.Apply(false);
-        var png = shot.EncodeToPNG();
-        Destroy(shot);
-
-        PageReady.Photo(png, PhotoCaption.For(Places.ForRun()?.Name, SaveStore.Data.Visits));
-        taking = false;
+        try
+        {
+            shot.ReadPixels(new Rect(0f, 0f, Screen.width, Screen.height), 0, 0);
+            shot.Apply(false);
+            PageReady.Photo(shot.EncodeToPNG(), PhotoCaption.For(Places.ForRun()?.Name, SaveStore.Data.Visits));
+        }
+        finally
+        {
+            Destroy(shot);
+            taking = false;
+        }
     }
 }

@@ -75,11 +75,16 @@ mergeInto(LibraryManager.library, {
       ctx.fillStyle = "#d8dacf";
       ctx.textBaseline = "middle";
       ctx.font = "600 " + size + "px sans-serif";
-      ctx.fillText(lines[0] || "", pad, img.height + bar * 0.34);
+      ctx.fillText(lines[0] || "", pad, img.height + bar * 0.34, canvas.width - pad * 2);
       ctx.fillStyle = "#8c9088";
       ctx.font = Math.round(size * 0.8) + "px sans-serif";
-      ctx.fillText(lines[1] || "", pad, img.height + bar * 0.7);
+      ctx.fillText(lines[1] || "", pad, img.height + bar * 0.7, canvas.width - pad * 2);
       canvas.toBlob(function (blob) {
+        if (!blob) {
+          root.setAttribute("data-photo", "failed");
+          return;
+        }
+
         var link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = "liminal-leap.png";
@@ -90,6 +95,10 @@ mergeInto(LibraryManager.library, {
         root.setAttribute("data-photo-caption", lines.join("/"));
         setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
       }, "image/png");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () {
+      root.setAttribute("data-photo", "failed");
       URL.revokeObjectURL(url);
     };
     img.src = url;
