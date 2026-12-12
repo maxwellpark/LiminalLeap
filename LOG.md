@@ -234,3 +234,19 @@ A strip that is out merged. Next, the post pass.
 - Not run: the Unity suites, a look on a GPU, any frame-time measure. The bloom and the grade cost
   two full-screen passes and a half-size blur per frame, which a software render can't price.
 
+## 2026-12-12
+
+The post pass merged. Next, seams and a sheen.
+
+- The item said to bake the seam into the procedural textures. The walls tile a 2 m texture over 9.5 m,
+  so that would put a dark band every 2 m up the wall; the seam is a strip of shadow laid up each wall's
+  foot instead, with a pure ramp for its alpha (`Seam`) and a small shader.
+- The floors are waxed (`Sheen.Smoothness`) and reflect one baked cubemap. The first version put the
+  strip of light on the ceiling face; review pointed out that a floor in view reflects the end faces at
+  a low angle, so the strip is a wedge there, narrowing to the horizon. It is faint in a software
+  render and unverified by eye.
+- `data-seams` counts the shadows showing and `data-sheen` marks the reflection; every scenario run
+  checks both.
+- The photo item's key was P, which is pause. It is K now.
+- Not run: the Unity suites, a look on a GPU, frame time.
+
