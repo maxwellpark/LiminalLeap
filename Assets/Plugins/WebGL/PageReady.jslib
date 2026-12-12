@@ -104,6 +104,10 @@ mergeInto(LibraryManager.library, {
     img.src = url;
   },
 
+  PageExposureMark: function (exposure) {
+    document.documentElement.setAttribute("data-exposure", UTF8ToString(exposure));
+  },
+
   PageNoticeMark: function (text) {
     document.documentElement.setAttribute("data-notice", UTF8ToString(text));
   },

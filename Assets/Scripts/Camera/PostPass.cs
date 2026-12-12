@@ -16,6 +16,12 @@ public class PostPass : Singleton<PostPass>
     // Read by each camera's effect.
     public static PlaceGrade Current { get; private set; } = PlaceGrade.For(null, false);
 
+    // How far the eyes have adapted to the dark, as a brightening of the picture.
+    public static float Exposure { get; private set; } = 1f;
+
+    private float highest = 1f;
+    private string markedExposure;
+
     public static bool Available
     {
         get
@@ -40,6 +46,8 @@ public class PostPass : Singleton<PostPass>
         var place = Places.ForRun();
         Current = PlaceGrade.For(place?.Id, PlayerOptions.ReducedFlashing);
 
+        StepExposure();
+
         var on = PlayerOptions.Grade && Available;
         if (Time.unscaledTime >= nextScan && (on || attached))
         {
@@ -54,6 +62,26 @@ public class PostPass : Singleton<PostPass>
             markedOn = on;
             markedPlace = id;
             PageReady.Post(on ? "on" : "off", $"{id}:{Current.TintR:0.00}:{Current.TintG:0.00}:{Current.TintB:0.00}:{Current.Saturation:0.00}");
+        }
+    }
+
+    // Quick to settle between runs, so a new one starts at normal.
+    private void StepExposure()
+    {
+        var mood = MoodLighting.Instance;
+        var dark = PlayerTrackMovement.Running && mood != null ? mood.Darkness : 0f;
+        Exposure = EyeAdaptation.Step(Exposure, dark, Time.deltaTime, PlayerOptions.ReducedFlashing);
+
+        // What the page checks: the most the picture was brightened, at a coarse step.
+        if (Pilot.On && Exposure > highest + 0.01f)
+        {
+            highest = Exposure;
+            var mark = highest.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+            if (mark != markedExposure)
+            {
+                markedExposure = mark;
+                PageReady.Exposure(mark);
+            }
         }
     }
 

@@ -16,6 +16,7 @@ Shader "Hidden/LiminalLeap/PostPass"
     sampler2D _Bloom;
     float4 _Tint;
     float _Saturation;
+    float _Exposure;
     float _BloomAmount;
     float _Threshold;
     float2 _Step;
@@ -24,7 +25,7 @@ Shader "Hidden/LiminalLeap/PostPass"
     {
         half l = dot(c, half3(0.299, 0.587, 0.114));
         c = lerp(half3(l, l, l), c, _Saturation);
-        return c * _Tint.rgb;
+        return c * _Tint.rgb * _Exposure;
     }
 
     // Four taps between the texels, so the half-resolution target gets a box average.

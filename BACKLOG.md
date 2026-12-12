@@ -12,7 +12,27 @@ light is the pitch's strongest lever (DIRECTION.md, USP 4): the ceiling strips n
 the look has a post pass, both done. The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-(Nothing is ready to take: refill from the Ideas below and the audit leftovers.)
+Refilled 2026-12-12 on the owner's word ("2"), from the Ideas the post pass unblocked. Floor fog and a
+brighter far fog are left in Ideas: each needs the camera's depth texture, an extra depth pass the
+size and frame budget hasn't been priced for.
+
+1. **Eyes adapt to the dark (look).** Leaving the lit zone, the picture is first as dark as the light
+   makes it, then brightens over a few seconds as if your eyes had adjusted; coming back into light it
+   overshoots and settles quickly. It makes the dark something you get used to, which is worse.
+   - Check, test first, under .NET: a pure `EyeAdaptation.Step(exposure, darkness, dt, reduced)` stays
+     inside 1 to `MaxExposure`, rises toward a target that grows with darkness, rises slower than it
+     falls, holds still at darkness 0, and under reduced flashing reaches less and moves slower. Then
+     `data-exposure` (the highest exposure so far) is above 1.15 after a school run in `pilot-lights`
+     and the `post` run's frames still lean as before.
+   - Touches: a new `EyeAdaptation`, `PostPass`, `PostPassEffect`, `PostPass.shader`, `PageReady`,
+     `web-run.js`.
+   - Default: [needs-review] the dark target is 1.6 times, up at 0.35 a second and down at 1.2.
+2. **Light shafts under the strips (look).** A faint cone of lit air under each strip that holds a real
+   light, fading with the light's level, so the lit pools have an edge you can see.
+   - Check, test first, under .NET: a pure `Shaft.Alpha(level, darkness, reduced)` is 0 for an unlit
+     strip, rises with level, never passes `MaxAlpha`, and is lower under reduced flashing; then
+     `data-shafts` counts the cones showing and a scenario run fails if it is 0 while lights are lit.
+   - Touches: a new `Shaft`, `CeilingLights`, a small shader, `PageReady`, `web-run.js`.
 
 Needing the owner or the licence:
 

@@ -1007,6 +1007,16 @@ async function pilotLights(browser, url) {
         if (new Set(seen).size < 4) {
           failures.push(`the lit set never changed as the player passed: ${seen.join(" ")}`);
         }
+
+        // Where the dark closes in the eyes adapt and the picture brightens; where it doesn't, no.
+        const exposure = Number(await page.evaluate(() => document.documentElement.getAttribute("data-exposure")) || 1);
+        console.log(`  ${place}: exposure up to ${exposure}`);
+        if (place === "school" && !(exposure > 1.15)) {
+          failures.push(`the school's picture was brightened only to ${exposure}`);
+        }
+        if (place !== "school" && exposure > 1.05) {
+          failures.push(`${place}'s picture was brightened to ${exposure} with no dark to adapt to`);
+        }
       }
     } catch (e) {
       failures.push(String(e.message || e).split("\n")[0]);
