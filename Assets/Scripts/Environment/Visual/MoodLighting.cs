@@ -42,6 +42,10 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
     // Read by the vignette and the pursuer too.
     public float Darkness { get; private set; }
 
+    // 1 lit, lower through a dropout, and how far into a calm breath; read by the hum.
+    public float Dropout => dropout;
+    public float Calm => calm;
+
     public void ResetForNewRun()
     {
         front = LightFront.Start(lightFront);

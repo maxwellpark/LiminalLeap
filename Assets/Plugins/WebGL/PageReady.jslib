@@ -45,6 +45,12 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-muted", String(muted));
   },
 
+  PageHumMark: function (hum) {
+    var root = document.documentElement;
+    var text = UTF8ToString(hum);
+    root.setAttribute("data-hum", text);
+  },
+
   PageSheenMark: function (state) {
     document.documentElement.setAttribute("data-sheen", UTF8ToString(state));
   },
