@@ -9,6 +9,14 @@ A faint cone of lit air under each ceiling strip that holds a real light, so a l
 | 3 | The cones look like lit air, not a solid shape | the `pilot-lights-school` capture: faint lighter edges on the walls under the nearest strip, clear at the floor | by eye, software-rendered | verified by capture, not on a GPU |
 | 4 | The release build and every earlier run are unchanged | the release and pilot runs on the final tree (see the PR) | pass | verified (browser) |
 
+## Review
+
+- The cones' four materials and the shared mesh were never destroyed, so each trip back to the title leaked them; `OnDestroy` frees them.
+- A scene's own reduced-flashing flag was ignored (only the player's option applied); `MoodLighting` now passes its combined value.
+- The cone took the strip's axis-aligned bounds, so a piece yawed off a right angle would get an enlarged box; it now takes the strip's local size and its yaw.
+- `pilot-lights` now fails if fewer cones than lights showed (it tolerated one fewer). It still cannot tell a cone drawn in the wrong place; that rests on the capture.
+- The material draws both faces additively, so seen from outside the cone the peak is about twice 0.14. It is faint either way; the owner's look decides.
+
 ## Unverified
 
 - The Unity suites (licence).
