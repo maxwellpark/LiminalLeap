@@ -14,6 +14,10 @@ The wall notice carries words that know your visits.
 
 - The notice is a cube scaled 0.06 by 1.6 by 2.2, so the text is a sibling of it (a child would take its
   scale), set a centimetre off its face, turned to face the corridor on each wall, and switched with it.
+- Review found the mirror panel flips its picture, so words readable in the world read backwards in the
+  mirror, and a notice can show ahead too. Each sheet now has a forward-only copy and a mirror-only copy
+  pre-flipped on x, as the floor signs have. The browser can't tell the two apart from the string, so
+  which way the words read is for a look up close.
 
 ## Unverified
 

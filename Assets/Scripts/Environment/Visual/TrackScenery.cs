@@ -36,6 +36,7 @@ public class TrackScenery : MonoBehaviour
     private readonly GameObject[] doors = new GameObject[2];
     private readonly GameObject[] notices = new GameObject[2];
     private readonly TextMeshPro[] noticeText = new TextMeshPro[2];
+    private readonly TextMeshPro[] noticeMirrorText = new TextMeshPro[2];
     private static readonly string[] DoorNames = { "AnomalyDoorLeft", "AnomalyDoorRight" };
     private static readonly string[] NoticeNames = { "AnomalyNoticeLeft", "AnomalyNoticeRight" };
     private static Material doorMaterial;
@@ -216,14 +217,15 @@ public class TrackScenery : MonoBehaviour
 
             if (!door)
             {
-                noticeText[side] = NoticeFace(side, at);
-                noticeText[side].gameObject.SetActive(false);
+                noticeText[side] = NoticeFace(side, at, false);
+                noticeMirrorText[side] = NoticeFace(side, at, true);
             }
         }
     }
 
-    // The words ride the notice: a child of the sheet, so they switch on and off with it, facing the corridor.
-    private TextMeshPro NoticeFace(int side, Vector3 at)
+    // Beside the sheet, off by default and facing the corridor. The mirror panel flips its picture, so
+    // the mirror gets its own pre-flipped copy, as the floor signs do.
+    private TextMeshPro NoticeFace(int side, Vector3 at, bool forMirror)
     {
         const float SheetThickness = 0.06f;
         var inward = side == 0 ? 1f : -1f;
@@ -231,6 +233,13 @@ public class TrackScenery : MonoBehaviour
         go.transform.SetParent(notices[side].transform.parent, false);
         go.transform.localPosition = new Vector3(at.x + inward * (SheetThickness / 2f + 0.01f), at.y, at.z);
         go.transform.localRotation = Quaternion.Euler(0f, side == 0 ? -90f : 90f, 0f);
+        go.transform.localScale = new Vector3(forMirror ? -1f : 1f, 1f, 1f);
+
+        var layer = forMirror ? Presentation.MirrorOnlyLayer : Presentation.ForwardOnlyLayer;
+        if (layer >= 0)
+        {
+            go.layer = layer;
+        }
 
         var label = go.AddComponent<TextMeshPro>();
         label.font = Typeface.Sign;
@@ -241,6 +250,7 @@ public class TrackScenery : MonoBehaviour
         label.fontSizeMax = 3f;
         label.enableWordWrapping = false;
         label.rectTransform.sizeDelta = new Vector2(2f, 1.4f);
+        go.SetActive(false);
         return label;
     }
 
@@ -249,10 +259,13 @@ public class TrackScenery : MonoBehaviour
         var text = NoticeText.For(SaveStore.Data.Visits, Places.ForRun()?.Id);
         for (var side = 0; side < 2; side++)
         {
-            if (noticeText[side] != null)
+            foreach (var label in new[] { noticeText[side], noticeMirrorText[side] })
             {
-                noticeText[side].gameObject.SetActive(true);
-                noticeText[side].text = text;
+                if (label != null)
+                {
+                    label.gameObject.SetActive(true);
+                    label.text = text;
+                }
             }
         }
 
@@ -358,6 +371,7 @@ public class TrackScenery : MonoBehaviour
             {
                 notices[side].SetActive(false);
                 noticeText[side].gameObject.SetActive(false);
+                noticeMirrorText[side].gameObject.SetActive(false);
             }
         }
 

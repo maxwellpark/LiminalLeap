@@ -275,6 +275,8 @@ The hum merged. Next, notices that know your visits.
 - The words are TextMeshPro text on each sheet, in the signage face and dark ink, switched on and off with
   the sheet, and written when the anomaly is set (a visit could have been filed since the piece was laid).
   `data-notice` carries the lines joined by slashes; `pilot-mirror WallNotice` reads one from a fresh save.
+- Review found the mirror panel flips its picture; the notice has a forward-only copy of its words and a
+  mirror-only copy flipped on x, like the floor signs.
 - At the distance the mirror sees them the words are a few pixels wide, so the capture can't show them
   read. Whether they read at all is for the owner to see up close on a GPU.
 - Not run: the Unity suites, any look on a GPU.
