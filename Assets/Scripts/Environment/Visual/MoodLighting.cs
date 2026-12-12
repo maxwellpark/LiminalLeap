@@ -84,6 +84,7 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
         RenderSettings.fogDensity = fogDensity;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = ambient;
+        FloorSheen.Install();
 
         key = FindFirstObjectByType<Light>();
         if (key == null)

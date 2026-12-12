@@ -321,3 +321,9 @@ Taken without a decision, since each is cheap to change.
   mirror's camera is graded without the bloom. Why: the grade is the look the game was made with, so a
   fresh visitor should see it; a player who can't stand it needs a way out, and the grain was already
   there. To change: `PlayerOptions.Grade`, `PostPassEffect`.
+- Default 2026-12-12 [needs-review]: the wall seam is a strip of shadow laid up each wall's foot, not a
+  texture baked with one; the floors are waxed to a smoothness per floor and reflect one baked
+  cubemap whose strip sits on the end faces. Why: the walls tile a 2 m texture, so a baked seam would
+  repeat every 2 m up the wall, and a floor in view reflects the end faces at a low angle, not the
+  ceiling above it. To change: `Seam.Ramp`, `SeamMaterial`, `Sheen`.
+

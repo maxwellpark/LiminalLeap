@@ -12,32 +12,26 @@ light is the pitch's strongest lever: today the ceiling strips are emissive mesh
 and the look has no post pass (DIRECTION.md, USP 4). The built-in pipeline stays (see Decisions).
 Captures are software-rendered, so each look item also asks the owner to look on a GPU.
 
-1. **Seams and a sheen (look).** A darkened seam where wall, floor and ceiling meet, baked into the
-   procedural textures, and a waxed floor with one baked reflection cubemap so the strips streak in it.
-   - Check, test first, under .NET: the seam's pixels are darker than the middle of the texture, the
-     texture is the same for the same seed, and a sheen of 0 leaves the pixels alone; then a capture
-     per place for the owner.
-   - Touches: `ProceduralTextures`, `Floors`, `MaterialLibrary`, tests.
-2. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
+1. **The lights hum (sound).** The hum follows the light: it drops with a dropout, thins in the dark and
    rises through a calm breath, so the light has a second read, which suits the second-mirror idea.
    - Check, test first, under .NET: a pure `HumModel.For(darkness, dropout, calm)` gives a volume and a
      pitch that fall in a dropout, thin with darkness and stay inside their ranges; then `data-hum`
      (`<volume>:<pitch>`) differs between a dropout and the rest of a lap in `pilot-office`.
    - Touches: a new `HumModel`, `AudioManager`, `MoodLighting`, `PageReady`, `web-run.js`.
-3. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
+2. **Notices that know your visits (story).** The wall notice gets words: it refers to the visits the
    building has filed, in the same cold voice, so the building seems to read its own log.
    - Check, test first, under .NET: a pure `NoticeText.For(visits, place)` returns a line that names the
      visit count when there are visits, a fixed line when there are none, never says died or killed,
      and fits the notice; then `data-notice` marks the text drawn and `pilot-mirror WallNotice` reads one.
    - Touches: a new `NoticeText`, `TrackScenery` (the notice's face), `PageReady`, `web-run.js`.
    - The copy is the owner's to approve (Blocked on owner), so the strings sit in `NoticeText`.
-4. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
+3. **A photo of where you were (share).** One key saves the frame as it is, with the place's grade and
    the visitor line underneath, as a PNG the browser downloads. Needs the post pass (Done).
    - Check: a browser run `photo` presses the key and catches a download of a PNG of the canvas's size
      or larger; a pure test that the caption reads the visitor line and the place; the daily share
      line is unchanged.
    - Touches: a jslib download, `PhotoCapture`, `Controls`, `web-run.js`.
-   - Default: [needs-review] the key is P, and the title's controls name it.
+   - Default: [needs-review] the key is K (P is pause), and the title's controls name it.
 
 Needing the owner or the licence:
 
@@ -53,7 +47,7 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Blocked on owner
 
-- The notice copy (Ready 3): its lines about the visits, written as defaults in `NoticeText`.
+- The notice copy (Ready 2): its lines about the visits, written as defaults in `NoticeText`.
 - The visitor log's copy (built, in Done): the place headings ("VISIT ENDED", "MARKED ABSENT", "YOU LEFT THE
   LIGHT ON"), the incident lines, the starting visitor number (0412) and the house's closing line
   about the one behind you. Written as defaults so the build isn't held up, all in `Places` and
@@ -115,6 +109,11 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 
 ## Done
 
+- 2026-12-12: seams and a sheen (`max/seams`): a pure `Seam.Ramp` and a small shader lay a shadow up each wall's
+  foot, and a pure `Sheen` bakes one reflection (a wedge of ceiling light on the cubemap's end faces, where
+  a floor in view reflects it) with a smoothness per floor. `data-seams` and `data-sheen` are checked in
+  every scenario run. The seam was respecified from "baked into the textures": the walls tile a 2 m
+  texture, so a baked seam would repeat every 2 m up the wall.
 - 2026-12-11: a post pass with a grade per place (`max/post-pass`): a pure `PlaceGrade` (tint, saturation,
   grain, bloom per place; the grain still under reduced flashing), and one shader on every camera that
   blooms what is brighter than a threshold at half resolution and grades the frame: the office a sickly

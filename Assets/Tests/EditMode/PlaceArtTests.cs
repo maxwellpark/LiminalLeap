@@ -73,6 +73,34 @@ public class PlaceArtTests
         Assert.AreSame(ceiling, piece.transform.Find("Ceiling").GetComponent<Renderer>().sharedMaterial);
     }
 
+    [Test]
+    public void AShadowRunsAlongEachWallsFootAndCanNotBeHit()
+    {
+        var piece = Piece();
+        piece.Dress(Material(), Material(), null, 7);
+
+        foreach (var name in new[] { "SeamLeft", "SeamRight" })
+        {
+            var part = piece.transform.Find(name);
+            Assert.IsNotNull(part, name);
+            Assert.IsTrue(part.gameObject.activeSelf, name);
+            Assert.IsNull(part.GetComponent<Collider>(), name + " would kill or snag the player");
+        }
+
+        Assert.AreEqual(2, piece.SeamsShown);
+    }
+
+    [Test]
+    public void TheShadowsGoWhenTheNextLayingHasNoWalls()
+    {
+        var piece = Piece();
+        piece.Dress(Material(), Material(), null, 7);
+
+        piece.Dress(null, null, null, 7);
+
+        Assert.AreEqual(0, piece.SeamsShown);
+    }
+
     // A turn opens a wedge at the walls, so a turning piece reaches past its end and a straight
     // one doesn't, or straight sections would overlap in one plane and flicker.
     [Test]

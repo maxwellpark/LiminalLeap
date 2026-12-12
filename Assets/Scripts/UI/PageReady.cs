@@ -22,6 +22,8 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PageLightsMark(string lights);
     [DllImport("__Internal")] private static extern void PageOptionsMark(int reduced, int muted);
     [DllImport("__Internal")] private static extern void PagePostMark(string state, string grade);
+    [DllImport("__Internal")] private static extern void PageSeamsMark(int shown);
+    [DllImport("__Internal")] private static extern void PageSheenMark(string state);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
     [DllImport("__Internal")] private static extern void PageMarkSting();
 #endif
@@ -94,6 +96,22 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PagePostMark(state, grade);
+#endif
+    }
+
+    // The reflection the floors share: "custom" once the baked cubemap is what they reflect.
+    public static void Sheen(string state)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageSheenMark(state);
+#endif
+    }
+
+    // The wall-foot shadows showing on the laid track.
+    public static void Seams(int shown)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PageSeamsMark(shown);
 #endif
     }
 

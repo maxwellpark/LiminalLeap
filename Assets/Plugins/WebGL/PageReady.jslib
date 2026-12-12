@@ -45,6 +45,14 @@ mergeInto(LibraryManager.library, {
     root.setAttribute("data-muted", String(muted));
   },
 
+  PageSheenMark: function (state) {
+    document.documentElement.setAttribute("data-sheen", UTF8ToString(state));
+  },
+
+  PageSeamsMark: function (shown) {
+    document.documentElement.setAttribute("data-seams", String(shown));
+  },
+
   PagePostMark: function (state, grade) {
     var root = document.documentElement;
     root.setAttribute("data-post", UTF8ToString(state));

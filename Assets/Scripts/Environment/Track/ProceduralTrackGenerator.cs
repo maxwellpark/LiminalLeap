@@ -41,6 +41,7 @@ public class ProceduralTrackGenerator : MonoBehaviour
     [SerializeField] private int signLeadPieces = 3;     // reading room before the thing arrives
 
     private readonly List<TrackPiece> active = new();
+    private int seamsMarked = -1;  // the last wall-foot shadow count told to the page
     private readonly Dictionary<int, Queue<TrackPiece>> pools = new();
     private Vector3 nextEnd;
     private Vector3 nextForward;
@@ -482,10 +483,29 @@ public class ProceduralTrackGenerator : MonoBehaviour
 
         piece.SetFloor(laying.Floor);
         piece.Dress(lookWall, lookCeiling, lookProps, laying.Seed);
+        MarkSeams(piece);
 
         if (piece.ForkWall != null)
         {
             piece.ForkWall.SetActive(false);
+        }
+    }
+
+    private void MarkSeams(TrackPiece laid)
+    {
+        var shown = laid.SeamsShown;
+        for (var i = 0; i < active.Count; i++)
+        {
+            if (active[i] != laid)
+            {
+                shown += active[i].SeamsShown;
+            }
+        }
+
+        if (shown != seamsMarked)
+        {
+            seamsMarked = shown;
+            PageReady.Seams(shown);
         }
     }
 

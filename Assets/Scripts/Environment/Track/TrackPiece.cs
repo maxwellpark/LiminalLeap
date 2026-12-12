@@ -66,9 +66,12 @@ public class TrackPiece : MonoBehaviour
     private GameObject ceilingPart;
     private GameObject leftFloor;
     private GameObject rightFloor;
+    private GameObject leftSeam;
+    private GameObject rightSeam;
     private static MaterialPropertyBlock sideTiling;
     private readonly Dictionary<GameObject, GameObject> propsStood = new();
     private const uint PropChance = 35;   // percent of pieces that stand a prop
+    private const float WallFace = 8.4f;     // the corridor face of each wall
     private const float JointReach = 1.1f;    // the next piece starts the full 7 degrees round: 8.6 m x tan 7 = 1.06 m
 
     // The slab under the player, and the linoleum the prefab was baked with.
@@ -155,8 +158,14 @@ public class TrackPiece : MonoBehaviour
             rightFloor.GetComponent<Renderer>().SetPropertyBlock(sideTiling);
         }
 
+        SetSeam(ref leftSeam, "SeamLeft", -1f, middle, length, wall != null);
+        SetSeam(ref rightSeam, "SeamRight", 1f, middle, length, wall != null);
+
         StandProp(props, seed);
     }
+
+    // For the page mark that says the shadows are drawn.
+    public int SeamsShown => (leftSeam != null && leftSeam.activeSelf ? 1 : 0) + (rightSeam != null && rightSeam.activeSelf ? 1 : 0);
 
     public bool HasEndAnchor => endAnchor != null;
     public bool ContainsHazard => containsHazard;
@@ -231,6 +240,38 @@ public class TrackPiece : MonoBehaviour
             ForgetResettables();
         }
 
+        part.GetComponent<Renderer>().sharedMaterial = material;
+        part.SetActive(true);
+    }
+
+    private void SetSeam(ref GameObject part, string name, float side, float middle, float length, bool wanted)
+    {
+        var material = wanted ? SeamMaterial.Get() : null;
+        if (material == null)
+        {
+            if (part != null)
+            {
+                part.SetActive(false);
+            }
+
+            return;
+        }
+
+        if (part == null)
+        {
+            part = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            part.name = name;
+            DestroyImmediate(part.GetComponent<Collider>());
+            part.transform.SetParent(transform, false);
+            part.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            var renderer = part.GetComponent<Renderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            ForgetResettables();
+        }
+
+        part.transform.localPosition = new Vector3(side * (WallFace - 0.01f), SeamMaterial.Height * 0.5f, middle);
+        part.transform.localScale = new Vector3(length, SeamMaterial.Height, 1f);
         part.GetComponent<Renderer>().sharedMaterial = material;
         part.SetActive(true);
     }

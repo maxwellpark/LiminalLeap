@@ -23,6 +23,8 @@
     <Compile Include="../../../Assets/Scripts/Environment/Pursuit/AttackPan.cs" Link="AttackPan.cs" />
     <Compile Include="../../../Assets/Scripts/Environment/Visual/LightPool.cs" Link="LightPool.cs" />
     <Compile Include="../../../Assets/Scripts/PlaceGrade.cs" Link="PlaceGrade.cs" />
+    <Compile Include="../../../Assets/Scripts/Environment/Visual/Seam.cs" Link="Seam.cs" />
+    <Compile Include="../../../Assets/Scripts/Environment/Visual/Sheen.cs" Link="Sheen.cs" />
     <Compile Include="../../../Assets/Scripts/VisitLog.cs" Link="VisitLog.cs" />
     <Compile Include="../../../Assets/Scripts/GhostTrace.cs" Link="GhostTrace.cs" />
     <Compile Include="../../../Assets/Scripts/PlaceMap.cs" Link="PlaceMap.cs" />

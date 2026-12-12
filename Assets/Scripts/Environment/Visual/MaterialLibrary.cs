@@ -36,13 +36,21 @@ public static class MaterialLibrary
     // Linoleum is the baked track material, so only the others are built here.
     public static Material ForFloor(Floor floor)
     {
-        return floor switch
+        var material = floor switch
         {
             Floor.Carpet => Get(Surface.Carpet),
             Floor.Tile => Get(Surface.Tile),
             Floor.Boards => Get(Surface.Boards),
             _ => Get(Surface.Track),
         };
+
+        // The shared track material is the track's too, so only the floors of their own are waxed.
+        if (floor != Floor.Linoleum && material.HasProperty("_Glossiness"))
+        {
+            material.SetFloat("_Glossiness", Sheen.Smoothness(floor));
+        }
+
+        return material;
     }
 
     // For a generated texture: lit like the track, and white so it keeps its colours.
