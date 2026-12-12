@@ -7,7 +7,7 @@ A mains hum that follows the light: it drops and sags in pitch in a dropout, thi
 | 1 | The hum's volume and pitch fall in a dropout, thin without silencing in the dark, rise in a calm breath, and stay in range for any input | `HumModelTests` (6) | 253 pass in all | verified (.NET) |
 | 2 | The hum is a loop of whole cycles, silent between runs, and covered by mute and pause | read in review: 2 s at 44.1 kHz holds 190, 380 and 570 cycles of 100, 200 and 300 Hz; it follows `PlayerTrackMovement.Running` | by reading | verified by review, not heard |
 | 3 | A dropout is heard in the hum | `pilot-office`: `data-hum` is `<vlow>:<vhigh>:<plow>:<phigh>:<dropouts>`; at least one dropout began, the low volume is under 0.6 of the high and the pitch dips by 0.05 or more. A pass read `0.02:0.3:0.89:1.04:5` | pass | verified (browser, development build) |
-| 4 | The release build is unchanged for players and every earlier run passes | release build with all 18 runs, and all 21 pilot runs | see the PR | verified (browser) |
+| 4 | The release build is unchanged for players and every earlier run passes | the 18 release runs and the 21 pilot runs on the final tree (`pilot-office` read `0.02:0.3:0.89:1.04:9`) | pass | verified (browser) |
 
 ## Found on the way (and by review)
 
