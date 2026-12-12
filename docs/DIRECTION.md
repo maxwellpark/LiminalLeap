@@ -346,4 +346,8 @@ Taken without a decision, since each is cheap to change.
   flashing reaches 40 per cent as far at half the speed. Why: a dark you get used to is worse than one
   that stays black, and the slow rise keeps it from reading as a flicker. To change: the constants in
   `EyeAdaptation`.
+- Default 2026-12-12 [needs-review]: the lit air under a strip is a four-sided open frustum, 2.6 m deep and
+  1.7 times wider at the floor, additive, at most 0.14 alpha and half that under reduced flashing, one per
+  light in the pool of four. Why: it gives each pool an edge without a volumetric pass the budget hasn't
+  priced. To change: `Shaft` constants, `BuildCone` and `ShaftHeight` in `CeilingLights`.
 

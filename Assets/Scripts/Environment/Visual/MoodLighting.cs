@@ -166,7 +166,7 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
         // The strips' own lights flicker and drop out with the key, and follow its calm lift.
         ceiling ??= new GameObject("CeilingLights").AddComponent<CeilingLights>();
         ceiling.Step(dt, keyColour, Mathf.Lerp(1f, calmLift, calm) * dropout,
-            Features.On(Feature.LightAsResource) ? front : -1f, FrontSettings);
+            Features.On(Feature.LightAsResource) ? front : -1f, FrontSettings, reduced);
     }
 
     private void StepLight(float dt)

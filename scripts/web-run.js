@@ -1008,6 +1008,23 @@ async function pilotLights(browser, url) {
           failures.push(`the lit set never changed as the player passed: ${seen.join(" ")}`);
         }
 
+        // A cone under each lit strip: some showing, none brighter than the ceiling.
+        const shafts = ((await page.evaluate(() => document.documentElement.getAttribute("data-shafts"))) || "").split(":").map(Number);
+        console.log(`  ${place}: shafts now ${shafts[0]}, at most ${shafts[1]}, strongest alpha ${shafts[2]}`);
+        if (shafts.length < 3 || shafts.some((v) => Number.isNaN(v))) {
+          failures.push("the page never marked the light shafts");
+        } else {
+          if (shafts[1] < most) {
+            failures.push(`${most} lights lit but at most ${shafts[1]} shafts showed`);
+          }
+          if (shafts[1] > 4) {
+            failures.push(`${shafts[1]} shafts showed, more than the pool of four`);
+          }
+          if (!(shafts[2] > 0.02) || shafts[2] > 0.14 + 0.0005) {
+            failures.push(`the strongest shaft's alpha was ${shafts[2]}, outside 0.02 to 0.14`);
+          }
+        }
+
         // Lit as these runs are, there is no dark to adapt to; `pilot-dark` has one.
         const exposure = Number(await page.evaluate(() => document.documentElement.getAttribute("data-exposure")) || 1);
         if (exposure > 1.05) {

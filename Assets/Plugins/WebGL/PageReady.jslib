@@ -108,6 +108,10 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-exposure", UTF8ToString(exposure));
   },
 
+  PageShaftsMark: function (shafts) {
+    document.documentElement.setAttribute("data-shafts", UTF8ToString(shafts));
+  },
+
   PageNoticeMark: function (text) {
     document.documentElement.setAttribute("data-notice", UTF8ToString(text));
   },

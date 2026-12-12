@@ -325,3 +325,15 @@ Ready refilled on the owner's word ("2") from the Ideas the post pass unblocked;
   override, and stalls the front, so a school daily is in the dark within seconds. It read 1.48 at 3 s and
   1.6 at 25 s, and the capture shows the corridor's floor and walls readable in the dark.
 - `pilot-lights` also asserts the exposure stays at 1 where there is no dark (the office, the house).
+
+## Light shafts (2026-12-12)
+
+The eyes merged (#168). Last Ready item: a faint cone of lit air under each strip that holds a light.
+
+- A pure `Shaft.Alpha(level, darkness, reduced)`, a small additive `Shaft` shader and one shared frustum mesh;
+  `CeilingLights` gives each of its four slots a cone sized to the strip's bounds, shown while its light
+  is and following its level and dropouts. Coloured by the light, so a wrong strip's cone is wrong too.
+- `data-shafts` is `showing:most:strongest alpha`, pilot only. The three `pilot-lights` runs read at most 4
+  cones and a strongest alpha of 0.077, and fail if fewer cones than lights showed or the alpha left 0.02
+  to 0.14. The school capture shows the faint cone edges on the walls under the nearest strip.
+- Ready is empty now. Floor fog and a brighter far fog stay in Ideas (each needs the camera depth texture).
