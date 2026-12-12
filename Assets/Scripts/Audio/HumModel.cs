@@ -1,7 +1,6 @@
 using System;
 
-// How the lights' hum follows the light: it drops with a dropout, thins in the dark and rises through
-// a calm breath, so the light has a second read.
+// The hum follows the light: down in a dropout, thin in the dark, up in a calm breath.
 public readonly struct HumModel
 {
     public const float MaxVolume = 0.3f;

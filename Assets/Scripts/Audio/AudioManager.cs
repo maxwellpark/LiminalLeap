@@ -1,3 +1,4 @@
+using System.Globalization;
 using Events;
 using UnityEngine;
 using EventType = Events.EventType;
@@ -193,8 +194,7 @@ public class AudioManager : Singleton<AudioManager>
         hum.volume = Mathf.Lerp(hum.volume, wanted.Volume, 14f * Time.deltaTime);
         hum.pitch = Mathf.Lerp(hum.pitch, wanted.Pitch, 14f * Time.deltaTime);
 
-        // What the page checks: the range the hum covers once a run is under way, so a
-        // dropout shows as the low end sitting well under the high end.
+        // The page checks the range over every lap: a dropout is a low end well under the high.
         if (!Pilot.On)
         {
             return;
@@ -203,10 +203,6 @@ public class AudioManager : Singleton<AudioManager>
         humRunning = PlayerTrackMovement.Running ? humRunning + Time.deltaTime : 0f;
         if (humRunning < 3f)
         {
-            humLow = 1f;
-            humHigh = 0f;
-            pitchLow = 9f;
-            pitchHigh = 0f;
             return;
         }
 
@@ -215,7 +211,7 @@ public class AudioManager : Singleton<AudioManager>
         pitchLow = Mathf.Min(pitchLow, hum.pitch);
         pitchHigh = Mathf.Max(pitchHigh, hum.pitch);
 
-        var mark = $"{humLow:0.00}:{humHigh:0.00}:{pitchLow:0.00}:{pitchHigh:0.00}";
+        var mark = string.Format(CultureInfo.InvariantCulture, "{0:0.00}:{1:0.00}:{2:0.00}:{3:0.00}", humLow, humHigh, pitchLow, pitchHigh);
         if (mark != humMarked)
         {
             humMarked = mark;
