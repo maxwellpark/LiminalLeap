@@ -41,6 +41,6 @@ players of short horror, and the streamers who play it.
 
 ## Last checked
 
-2026-12-12, on `max/audit-fixes`, with the WebGL build checked in a browser (eighteen runs, the grade's three
-included) and the test pilot's runs on a development build (the six story runs, six mirror runs, six ahead
+2026-12-12, on `max/audit-fixes`, with the WebGL build checked in a browser (nineteen runs, the grade's three
+and the photo included) and the test pilot's runs on a development build (the six story runs, six mirror runs, six ahead
 runs and three lights runs, all passing).

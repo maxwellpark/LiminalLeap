@@ -686,9 +686,12 @@ async function photo(browser, url) {
   const attr = (name) => page.evaluate((n) => document.documentElement.getAttribute(n), name);
   const take = async (label) => {
     const canvas = await page.evaluate(() => { const c = document.querySelector("#unity-canvas"); return [c.width, c.height]; });
-    const [download] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.keyboard.press("k")]);
-    await page.waitForTimeout(400);
+    const waiting = page.waitForEvent("download", { timeout: 20000 });
+    await page.keyboard.press("k");
+    // Before the download lands: the toast is up for about a second.
+    await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(out, `photo-${label}-toast.png`) });
+    const download = await waiting;
     const file = await download.path();
     const bytes = fs.readFileSync(file);
     fs.writeFileSync(path.join(out, `photo-${label}.png`), bytes);

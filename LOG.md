@@ -302,7 +302,8 @@ hard bug.
   the few strips by repeated selection into a list the caller keeps; a test compares it against the
   sorted version on 200 random corridors, and a one-off measure under .NET read 0 B a call (the array
   version, kept for the tests, 112 B).
-- Fixed: nothing said a photo was taken, so K now shows "PHOTO SAVED". The itch controls table lacked K
+- Fixed: nothing said a photo was taken, so K now shows "PHOTO SAVED" (seen on the title and in a run in
+  the `photo` run's captures; cleared before each capture and not shown while paused, where its clock stops). The itch controls table lacked K
   and G, AGENTS.md lacked the `photo` run, and the backlog's intro still said the strips lit nothing.
 - Left as Ideas: a shader warm-up for the first point lights, the forced pixel light count, the post
   pass's camera rescan, the photo's synchronous encode and its title caption after a run.
