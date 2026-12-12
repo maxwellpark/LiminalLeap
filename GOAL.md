@@ -30,7 +30,7 @@ players of short horror, and the streamers who play it.
   since: the lights, post pass, grain, hum and photo came after it, and the Unity suites need the licence.
   The light pick alone is now 0 B a call, measured under .NET.
 - WebGL build size, from `scripts/build-web.sh`: 11 MB of a 25 MB budget.
-- Pure tests under .NET, from `scripts/acceptance.sh`: 269 passing.
+- Pure tests under .NET, from `scripts/acceptance.sh`: 275 passing.
 
 ## Out of scope
 
@@ -41,6 +41,6 @@ players of short horror, and the streamers who play it.
 
 ## Last checked
 
-2026-12-12, on `max/audit-fixes`, with the WebGL build checked in a browser (nineteen runs, the grade's three
+2026-12-12, on `max/eye-adapt`, with the WebGL build checked in a browser (nineteen runs, the grade's three
 and the photo included) and the test pilot's runs on a development build (the six story runs, six mirror runs, six ahead
 runs and three lights runs, all passing).

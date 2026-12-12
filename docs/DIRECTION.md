@@ -341,4 +341,9 @@ Taken without a decision, since each is cheap to change.
   share line. Why: the frame already carries the grade, and a plain frame is more unsettling than a
   made-up one; the share line stays text so it pastes anywhere. To change: `PhotoCapture`,
   `PagePhotoSave` in the jslib, `PhotoCaption`.
+- Default 2026-12-12 [needs-review]: in the dark of the light front the eyes adapt: the picture brightens
+  toward 1.6 times at 0.35 a second and falls back at 1.2 a second in the light, and under reduced
+  flashing reaches 40 per cent as far at half the speed. Why: a dark you get used to is worse than one
+  that stays black, and the slow rise keeps it from reading as a flicker. To change: the constants in
+  `EyeAdaptation`.
 
