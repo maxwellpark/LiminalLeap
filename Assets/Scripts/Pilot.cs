@@ -14,6 +14,7 @@ public static class Pilot
     private static bool looped;
     private static bool wrongCall;
     private static bool lookBack;
+    private static bool dark;
     private const float FogRange = 30f;   // metres; the office's fog is still thin there
     private static bool forced;
     private static AnomalyKind forcedKind;
@@ -43,6 +44,8 @@ public static class Pilot
                 // Runs past the first exit, which is a wrong call on the opening clean lap.
                 wrongCall = on == 1 && url.Substring(query).Contains("wrongcall");
                 lookBack = on == 1 && url.Substring(query).Contains("lookback");
+                // The lights stop advancing, so the player is soon in the dark.
+                dark = on == 1 && url.Substring(query).Contains("&dark");
                 if (on == 1)
                 {
                     ReadForced(url.Substring(query));
@@ -108,6 +111,18 @@ public static class Pilot
             rule.Force(forcedKind, forcedView, forcedStart);
         }
 #endif
+    }
+
+    public static bool Dark
+    {
+        get
+        {
+#if DEVELOPMENT_BUILD && UNITY_WEBGL && !UNITY_EDITOR
+            return On && dark;
+#else
+            return false;
+#endif
+        }
     }
 
     public static bool Looking

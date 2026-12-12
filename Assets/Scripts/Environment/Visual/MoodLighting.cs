@@ -17,6 +17,11 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
 
     [Header("Light as a resource")]
     [SerializeField] private LightFront.Settings lightFront = new();
+
+    // A test pilot with the lights stalled, so the dark can be checked without outrunning them.
+    private static readonly LightFront.Settings StalledFront = new() { Speed = 0f, HeadStart = 0f, FadeRange = 45f, Recovery = 1f };
+
+    private LightFront.Settings FrontSettings => Pilot.Dark ? StalledFront : lightFront;
     [SerializeField, Range(0f, 1f)] private float darkFloor = 0.12f;   // key light left in the dark
     [SerializeField] private float darkFog = 2.6f;                     // fog multiplier when fully dark
 
@@ -51,7 +56,7 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
 
     public void ResetForNewRun()
     {
-        front = LightFront.Start(lightFront);
+        front = LightFront.Start(FrontSettings);
         Darkness = 0f;
 
         var place = Places.ForRun();
@@ -161,7 +166,7 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
         // The strips' own lights flicker and drop out with the key, and follow its calm lift.
         ceiling ??= new GameObject("CeilingLights").AddComponent<CeilingLights>();
         ceiling.Step(dt, keyColour, Mathf.Lerp(1f, calmLift, calm) * dropout,
-            Features.On(Feature.LightAsResource) ? front : -1f, lightFront);
+            Features.On(Feature.LightAsResource) ? front : -1f, FrontSettings);
     }
 
     private void StepLight(float dt)
@@ -177,11 +182,11 @@ public class MoodLighting : Singleton<MoodLighting>, IRunResettable
 
         if (front <= 0f)
         {
-            front = LightFront.Start(lightFront);
+            front = LightFront.Start(FrontSettings);
         }
 
-        front = LightFront.Advance(front, dt, travelled, lightFront);
-        Darkness = LightFront.Darkness(travelled, front, lightFront);
+        front = LightFront.Advance(front, dt, travelled, FrontSettings);
+        Darkness = LightFront.Darkness(travelled, front, FrontSettings);
 
         // Fog closes in too, so you lose the corridor, not just brightness.
         RenderSettings.fogDensity = Mathf.Lerp(fogDensity, fogDensity * darkFog, Darkness);
