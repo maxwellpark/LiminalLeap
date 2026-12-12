@@ -57,11 +57,12 @@ A draft for the owner to edit.
 | Space | jump; let go early for a short hop |
 | Shift (either) or Q | look back in the mirror |
 | E | leave through an exit |
-| P or Esc | pause; then T for the title, F for reduced flashing, M to mute |
+| P or Esc | pause; then T for the title, F for reduced flashing, M to mute, G for the colour grade |
 | R, held | restart |
-| F, M on the title | reduced flashing, mute, without starting a run |
+| F, M, G on the title | reduced flashing, mute, the colour grade, without starting a run |
+| K | save the frame as a PNG with a caption under it (the title too) |
 | Enter, on the title | today's run |
-| Any other key, on the title | the story; a click only focuses the game |
+| Any other key, on the title | the story (not F, M, G or K); a click only focuses the game |
 
 ## Images
 

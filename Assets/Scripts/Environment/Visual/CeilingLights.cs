@@ -28,6 +28,7 @@ public class CeilingLights : MonoBehaviour
     private readonly List<Transform> strips = new();
     private readonly List<TrackPiece> owners = new();
     private readonly List<float> along = new();
+    private readonly List<int> picked = new();
     private ProceduralTrackGenerator track;
     private float nextPick;
     private float scaled = 1f;
@@ -132,14 +133,14 @@ public class CeilingLights : MonoBehaviour
             }
         }
 
-        var picked = LightPool.Pick(along, 0f, ahead, behind, Slots);
+        LightPool.Pick(along, 0f, ahead, behind, Slots, picked);
 
         // A slot keeps its strip while it is still wanted, and gives it up by fading out first.
         for (var i = 0; i < Slots; i++)
         {
             var slot = slots[i];
             var wanted = false;
-            for (var k = 0; k < picked.Length && !wanted; k++)
+            for (var k = 0; k < picked.Count && !wanted; k++)
             {
                 wanted = strips[picked[k]] == slot.Strip;
             }
@@ -153,7 +154,7 @@ public class CeilingLights : MonoBehaviour
             }
         }
 
-        for (var k = 0; k < picked.Length; k++)
+        for (var k = 0; k < picked.Count; k++)
         {
             var strip = strips[picked[k]];
             if (SlotFor(strip) != null)

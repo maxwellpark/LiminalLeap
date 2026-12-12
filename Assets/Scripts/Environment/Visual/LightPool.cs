@@ -7,13 +7,22 @@ public static class LightPool
     // Indices into stripZ, nearest ahead first and then nearest behind. A strip at playerZ is ahead.
     public static int[] Pick(IReadOnlyList<float> stripZ, float playerZ, int ahead, int behind, int count)
     {
+        var picked = new List<int>();
+        Pick(stripZ, playerZ, ahead, behind, count, picked);
+        return picked.ToArray();
+    }
+
+    // The same into a list the caller keeps, since this runs ten times a second in a run.
+    public static void Pick(IReadOnlyList<float> stripZ, float playerZ, int ahead, int behind, int count, List<int> into)
+    {
+        into.Clear();
         if (stripZ == null || stripZ.Count == 0 || count <= 0)
         {
-            return Array.Empty<int>();
+            return;
         }
 
-        var front = new List<int>();
-        var back = new List<int>();
+        var frontCount = 0;
+        var backCount = 0;
         for (var i = 0; i < stripZ.Count; i++)
         {
             if (float.IsNaN(stripZ[i]))
@@ -21,24 +30,27 @@ public static class LightPool
                 continue;
             }
 
-            (stripZ[i] >= playerZ ? front : back).Add(i);
+            if (stripZ[i] >= playerZ)
+            {
+                frontCount++;
+            }
+            else
+            {
+                backCount++;
+            }
         }
 
-        // Stable on the index, so the same input is always the same answer.
-        front.Sort((a, b) => stripZ[a] != stripZ[b] ? stripZ[a].CompareTo(stripZ[b]) : a.CompareTo(b));
-        back.Sort((a, b) => stripZ[a] != stripZ[b] ? stripZ[b].CompareTo(stripZ[a]) : a.CompareTo(b));
-
-        var takeFront = Math.Min(Math.Max(ahead, 0), front.Count);
-        var takeBack = Math.Min(Math.Max(behind, 0), back.Count);
+        var takeFront = Math.Min(Math.Max(ahead, 0), frontCount);
+        var takeBack = Math.Min(Math.Max(behind, 0), backCount);
 
         // Quotas the corridor can't fill go to the other side, so the pool is never left short.
         var spare = count - takeFront - takeBack;
         if (spare > 0)
         {
-            var moreFront = Math.Min(spare, front.Count - takeFront);
+            var moreFront = Math.Min(spare, frontCount - takeFront);
             takeFront += moreFront;
             spare -= moreFront;
-            takeBack += Math.Min(spare, back.Count - takeBack);
+            takeBack += Math.Min(spare, backCount - takeBack);
         }
 
         // Over the pool: the strips behind go first, then the farthest ahead.
@@ -54,17 +66,43 @@ public static class LightPool
             }
         }
 
-        var picked = new int[takeFront + takeBack];
-        for (var i = 0; i < takeFront; i++)
+        Take(stripZ, playerZ, true, takeFront, into);
+        Take(stripZ, playerZ, false, takeBack, into);
+    }
+
+    // Repeated selection, since a few strips of many don't need a sort; ties go to the lower index.
+    private static void Take(IReadOnlyList<float> stripZ, float playerZ, bool ahead, int take, List<int> into)
+    {
+        var last = -1;
+        for (var n = 0; n < take; n++)
         {
-            picked[i] = front[i];
+            var best = -1;
+            for (var i = 0; i < stripZ.Count; i++)
+            {
+                var z = stripZ[i];
+                if (float.IsNaN(z) || (z >= playerZ) != ahead || (last >= 0 && !Before(stripZ, last, i, ahead)))
+                {
+                    continue;
+                }
+
+                if (best < 0 || Before(stripZ, i, best, ahead))
+                {
+                    best = i;
+                }
+            }
+
+            into.Add(best);
+            last = best;
+        }
+    }
+
+    private static bool Before(IReadOnlyList<float> stripZ, int a, int b, bool ahead)
+    {
+        if (stripZ[a] == stripZ[b])
+        {
+            return a < b;
         }
 
-        for (var i = 0; i < takeBack; i++)
-        {
-            picked[takeFront + i] = back[i];
-        }
-
-        return picked;
+        return ahead ? stripZ[a] < stripZ[b] : stripZ[a] > stripZ[b];
     }
 }
