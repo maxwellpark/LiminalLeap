@@ -264,3 +264,17 @@ Seams and the sheen merged. Next, the hum.
   can pass without one. The test pilot now rolls them five times as often, which only the check sees.
   A pass read `0.02:0.3:0.89:1.04:5` (volume, pitch, five dropouts).
 - Not run: the Unity suites, a listen on real speakers, any mix level against the wind and the music.
+
+## The notices (2026-12-12)
+
+The hum merged. Next, notices that know your visits.
+
+- `NoticeText.For(visits, place)` is a heading naming the place and a body: "NO VISITS ON FILE" for none,
+  "1 VISIT ON FILE" for one, a count up to 999 and "999+" after for more. It never says how a visit ended.
+  The sheet is 2.2 m wide, so the lines are at most 22 characters and five lines.
+- The words are TextMeshPro text on each sheet, in the signage face and dark ink, switched on and off with
+  the sheet, and written when the anomaly is set (a visit could have been filed since the piece was laid).
+  `data-notice` carries the lines joined by slashes; `pilot-mirror WallNotice` reads one from a fresh save.
+- At the distance the mirror sees them the words are a few pixels wide, so the capture can't show them
+  read. Whether they read at all is for the owner to see up close on a GPU.
+- Not run: the Unity suites, any look on a GPU.

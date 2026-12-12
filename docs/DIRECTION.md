@@ -331,4 +331,9 @@ Taken without a decision, since each is cheap to change.
   dropout and the dark). Why: the light's second read is what makes the dropout a cue in a second
   place, and the same model can be tested without a speaker. Its level against the wind is a listen
   for the owner. To change: `HumModel` constants, `Sound.Hum` in `ProceduralAudioLibrary`.
+- Default 2026-12-12 [needs-review]: the wall notice reads as the building's filing: a heading naming the
+  place, then the number of visits on file ("NO VISITS ON FILE. PLEASE SIGN IN." for none, "THANK YOU FOR
+  RETURNING." for two or more). It never says how a visit ended. Why: the log's voice is flat and
+  administrative, and the notice is the one place the building speaks to the corridor. The copy is the
+  owner's to write. To change: `NoticeText`.
 
