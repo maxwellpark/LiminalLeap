@@ -24,6 +24,7 @@ public static class PageReady
     [DllImport("__Internal")] private static extern void PagePostMark(string state, string grade);
     [DllImport("__Internal")] private static extern void PageSeamsMark(int shown);
     [DllImport("__Internal")] private static extern void PageNoticeMark(string text);
+    [DllImport("__Internal")] private static extern void PagePhotoSave(byte[] png, int length, string caption);
     [DllImport("__Internal")] private static extern void PageSheenMark(string state);
     [DllImport("__Internal")] private static extern void PageHumMark(string hum);
     [DllImport("__Internal")] private static extern int PageAudioRunning();
@@ -114,6 +115,14 @@ public static class PageReady
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         PageSheenMark(state);
+#endif
+    }
+
+    // Hands the browser a frame to put a caption under and download.
+    public static void Photo(byte[] png, string caption)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PagePhotoSave(png, png.Length, caption);
 #endif
     }
 

@@ -13,10 +13,11 @@ public static class Controls
     public const string ToTitle = "T";
     public const string Mute = "M";
     public const string Grade = "G";
+    public const string Photo = "K";
 
     public static string Summary =>
         $"{Steer}  STEER     {Jump}  JUMP     {LookBack} OR {LookBackAlso}  LOOK BEHIND     "
-        + $"{Leave}  EXIT     HOLD {Restart}  START OVER     {Pause}  PAUSE";
+        + $"{Leave}  EXIT     HOLD {Restart}  START OVER     {Pause}  PAUSE     {Photo}  PHOTO";
 
     // Before any run, since the lights flicker and drop out from the start; the title takes the
     // same keys as the pause screen, so the flashing can be turned down before it starts.

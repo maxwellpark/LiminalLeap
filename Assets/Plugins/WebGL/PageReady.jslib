@@ -55,6 +55,46 @@ mergeInto(LibraryManager.library, {
     document.documentElement.setAttribute("data-sheen", UTF8ToString(state));
   },
 
+  // The frame comes up as PNG bytes; the page draws a caption bar under it and downloads the result.
+  PagePhotoSave: function (data, length, caption) {
+    var root = document.documentElement;
+    var lines = UTF8ToString(caption).split("\n");
+    var url = URL.createObjectURL(new Blob([HEAPU8.slice(data, data + length)], { type: "image/png" }));
+    var img = new Image();
+    img.onload = function () {
+      var bar = Math.max(56, Math.round(img.height * 0.12));
+      var canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height + bar;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0b0c0d";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      var pad = Math.round(bar * 0.3);
+      var size = Math.round(bar * 0.26);
+      ctx.fillStyle = "#d8dacf";
+      ctx.textBaseline = "middle";
+      ctx.font = "600 " + size + "px sans-serif";
+      ctx.fillText(lines[0] || "", pad, img.height + bar * 0.34);
+      ctx.fillStyle = "#8c9088";
+      ctx.font = Math.round(size * 0.8) + "px sans-serif";
+      ctx.fillText(lines[1] || "", pad, img.height + bar * 0.7);
+      canvas.toBlob(function (blob) {
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "liminal-leap.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        root.setAttribute("data-photo", canvas.width + "x" + canvas.height);
+        root.setAttribute("data-photo-caption", lines.join("/"));
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+      }, "image/png");
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  },
+
   PageNoticeMark: function (text) {
     document.documentElement.setAttribute("data-notice", UTF8ToString(text));
   },
