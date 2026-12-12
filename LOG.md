@@ -280,3 +280,15 @@ The hum merged. Next, notices that know your visits.
 - At the distance the mirror sees them the words are a few pixels wide, so the capture can't show them
   read. Whether they read at all is for the owner to see up close on a GPU.
 - Not run: the Unity suites, any look on a GPU.
+
+## The photo (2026-12-12)
+
+The notices merged. Last Ready item: a photo of where you were.
+
+- K reads the screen at the end of the frame (so the UI and the post pass are in it), encodes a PNG and
+  hands the bytes to the page, which draws a caption bar under it and downloads the result. The caption
+  is a pure `PhotoCaption` (the place's name, the visitor and the visits filed; never how one ended).
+- The title ignores K for starting, so the key can be tried there; the title's controls line names it.
+- The `photo` run presses K on the title and in a daily and checks the file is a PNG at least the canvas
+  wide and taller than it, that the frame above the bar isn't flat, that the bar has text, and the caption.
+- Not run: the Unity suites, a real download in a real browser's save dialog, a phone (no K).

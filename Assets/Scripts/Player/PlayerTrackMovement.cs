@@ -167,6 +167,7 @@ public class PlayerTrackMovement : MonoBehaviour
         ScreenFade.GetInstance();
         ScreenGrain.GetInstance();
         PostPass.GetInstance();
+        PhotoCapture.GetInstance();
         SpeedVignette.GetInstance();
         MoodLighting.GetInstance();
         DebugOverlay.GetInstance();

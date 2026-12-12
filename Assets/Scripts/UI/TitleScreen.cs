@@ -37,6 +37,7 @@ public class TitleScreen : MonoBehaviour
         ScreenFade.GetInstance();
         ScreenGrain.GetInstance();
         PostPass.GetInstance();
+        PhotoCapture.GetInstance();
 
         BuildUi();
 
@@ -94,6 +95,12 @@ public class TitleScreen : MonoBehaviour
         {
             PlayerOptions.Grade = !PlayerOptions.Grade;
             RefreshOptions();
+            return;
+        }
+
+        // The photo takes it; it starts nothing.
+        if (Input.GetKeyDown(KeyCode.K))
+        {
             return;
         }
 

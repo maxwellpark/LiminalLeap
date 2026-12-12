@@ -23,7 +23,7 @@ try {
   process.exit(2);
 }
 
-const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "post", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"];
+const RUNS = ["story", "daily-office", "daily-school", "daily-house", "title-click", "no-webgl2", "itch-frame", "hidpi", "audio", "daily-copy", "frame-copy", "save-reload", "visit-note", "title-options", "photo", "post", "pilot-off", "pilot-office", "pilot-fixed", "pilot-wrong", "pilot-loop", "pilot-map-reload", "pilot-story", "pilot-mirror", "pilot-ahead", "pilot-lights"];
 
 function usage(problem) {
   console.error(`web-run: ${problem}\n  usage: node scripts/web-run.js <build> <captures> [--size=WxH] [--only=<run>] [--pilot]`);
@@ -675,6 +675,85 @@ async function titleOptions(browser, url) {
   }
   await context.close();
   console.log(`${failures.length ? "FAIL" : "ok  "} title-options${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
+  return failures.length === 0;
+}
+
+// K saves the frame with a caption under it, on the title and in a run, and starts nothing.
+async function photo(browser, url) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, acceptDownloads: true });
+  const page = await context.newPage();
+  const failures = [];
+  const attr = (name) => page.evaluate((n) => document.documentElement.getAttribute(n), name);
+  const take = async (label) => {
+    const canvas = await page.evaluate(() => { const c = document.querySelector("#unity-canvas"); return [c.width, c.height]; });
+    const [download] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.keyboard.press("k")]);
+    const file = await download.path();
+    const bytes = fs.readFileSync(file);
+    fs.writeFileSync(path.join(out, `photo-${label}.png`), bytes);
+    const png = bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a";
+    const width = bytes.readUInt32BE(16);
+    const height = bytes.readUInt32BE(20);
+    console.log(`  ${label}: ${download.suggestedFilename()}, ${width}x${height} (canvas ${canvas.join("x")}), ${bytes.length} bytes, caption ${JSON.stringify(await attr("data-photo-caption"))}`);
+    if (!png || !/\.png$/.test(download.suggestedFilename())) {
+      failures.push(`${label}: not a PNG download (${download.suggestedFilename()})`);
+    }
+    if (width < canvas[0] || height <= canvas[1]) {
+      failures.push(`${label}: ${width}x${height} is no taller than the canvas ${canvas.join("x")}`);
+    }
+    // The frame above the caption has to be a picture, and the caption has to be drawn.
+    const look = await page.evaluate(async ([b64, frameHeight]) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + b64;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const x = c.getContext("2d");
+      x.drawImage(img, 0, 0);
+      const luma = (y0, y1) => {
+        const d = x.getImageData(0, y0, img.width, y1 - y0).data;
+        let sum = 0, sq = 0, n = 0, max = 0;
+        for (let i = 0; i < d.length; i += 28) {
+          const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+          sum += l; sq += l * l; n++; max = Math.max(max, l);
+        }
+        const mean = sum / n;
+        return { spread: Math.sqrt(Math.max(0, sq / n - mean * mean)), max };
+      };
+      return { frame: luma(0, frameHeight), caption: luma(frameHeight, img.height) };
+    }, [bytes.toString("base64"), canvas[1]]);
+    if (look.frame.spread < 3) {
+      failures.push(`${label}: the frame is flat (spread ${look.frame.spread.toFixed(1)})`);
+    }
+    if (look.caption.max < 120) {
+      failures.push(`${label}: no caption drawn (brightest ${look.caption.max.toFixed(0)})`);
+    }
+    return await attr("data-photo-caption");
+  };
+  try {
+    await page.goto(url);
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-ready") === "1", null, { timeout: 150000 });
+    await page.waitForTimeout(1500);
+    await page.focus("canvas");
+    const titleCaption = await take("title");
+    if (await attr("data-run") !== "title" || await attr("data-runs") !== null) {
+      failures.push(`K on the title started ${await attr("data-run")}`);
+    }
+    if (!(titleCaption || "").startsWith("LIMINAL LEAP/VISITOR ")) {
+      failures.push(`the title's caption reads ${JSON.stringify(titleCaption)}`);
+    }
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-runs") !== null, null, { timeout: 60000 });
+    await page.waitForTimeout(2500);
+    const runCaption = await take("run");
+    if (!/^[A-Z' ]+\/VISITOR \d+ {2}(NO VISITS|1 VISIT|\d+\+? VISITS) FILED$/.test(runCaption || "") || (runCaption || "").startsWith("LIMINAL LEAP")) {
+      failures.push(`the run's caption reads ${JSON.stringify(runCaption)}`);
+    }
+  } catch (e) {
+    failures.push(String(e.message || e).split("\n")[0]);
+  }
+  await context.close();
+  console.log(`${failures.length ? "FAIL" : "ok  "} photo${failures.length ? "\n  " + failures.join("\n  ") : ""}`);
   return failures.length === 0;
 }
 
@@ -1493,6 +1572,9 @@ async function pilotStory(browser, url) {
   }
   if (!only || only === "title-options") {
     ok = (await titleOptions(browser, url)) && ok;
+  }
+  if (!only || only === "photo") {
+    ok = (await photo(browser, url)) && ok;
   }
   if (!only || only === "save-reload") {
     ok = (await saveReload(browser, url)) && ok;

@@ -8,7 +8,7 @@ public class ControlsTests
         // Each key beside its action, so a key moved to the wrong action fails too.
         foreach (var pair in new[]
         {
-            "A D  STEER", "SPACE  JUMP", "SHIFT OR Q  LOOK BEHIND", "E  EXIT", "HOLD R  START OVER", "P  PAUSE",
+            "A D  STEER", "SPACE  JUMP", "SHIFT OR Q  LOOK BEHIND", "E  EXIT", "HOLD R  START OVER", "P  PAUSE", "K  PHOTO",
         })
         {
             StringAssert.Contains(pair, Controls.Summary, pair);
