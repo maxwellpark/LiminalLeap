@@ -754,6 +754,15 @@ async function photo(browser, url) {
     if (!/^[A-Z' ]+\/VISITOR \d+ {2}(NO VISITS|1 VISIT|\d+\+? VISITS) FILED$/.test(runCaption || "") || (runCaption || "").startsWith("LIMINAL LEAP")) {
       failures.push(`the run's caption reads ${JSON.stringify(runCaption)}`);
     }
+    // Back on the title the place is no one's: the caption mustn't keep the run's.
+    await page.keyboard.press("p");
+    await page.waitForTimeout(500);
+    await page.keyboard.press("t");
+    await page.waitForTimeout(6000);
+    const backCaption = await take("back");
+    if (!(backCaption || "").startsWith("LIMINAL LEAP/VISITOR ")) {
+      failures.push(`back on the title the caption reads ${JSON.stringify(backCaption)}`);
+    }
   } catch (e) {
     failures.push(String(e.message || e).split("\n")[0]);
   }
