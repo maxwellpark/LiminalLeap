@@ -337,3 +337,11 @@ The eyes merged (#168). Last Ready item: a faint cone of lit air under each stri
   cones and a strongest alpha of 0.077, and fail if fewer cones than lights showed or the alpha left 0.02
   to 0.14. The school capture shows the faint cone edges on the walls under the nearest strip.
 - Ready is empty now. Floor fog and a brighter far fog stay in Ideas (each needs the camera depth texture).
+
+## Photo on the title (2026-12-13)
+
+Ready was empty after the shafts, so the audit leftovers were taken in order of cheapness. The title's
+photo caption kept the last run's place (the run mode outlives the scene): `PhotoCapture` now leaves the
+place out on the title scene, and the `photo` run goes back to the title (P, T) and reads it.
+Left in Ideas: the shader warm-up, the forced pixel light count, the post pass's camera rescan and the
+photo's synchronous encode; each needs a real GPU to price or touches the per-frame path.
