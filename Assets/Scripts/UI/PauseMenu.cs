@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 // Pause, back to title, and the player options.
 public class PauseMenu : Singleton<PauseMenu>
 {
-    private const string TitleScene = "TitleScreen";
+    public const string TitleScene = "TitleScreen";
 
     private CanvasGroup group;
     private TextMeshProUGUI keys;

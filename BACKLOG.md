@@ -16,7 +16,7 @@ Refilled 2026-12-12 on the owner's word ("2"), from the Ideas the post pass unbl
 brighter far fog are left in Ideas: each needs the camera's depth texture, an extra depth pass the
 size and frame budget hasn't been priced for.
 
-Ready is empty; the look items the post pass unblocked are done. The Ideas below hold what is left.
+Ready is empty. The Ideas below hold what is left; the owner's brief refills it.
 
 Needing the owner or the licence:
 
@@ -78,8 +78,11 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
   render); `CeilingLights` forces `pixelLightCount` to 5 on every quality tier, which a low-end player
   pays for; `PostPass` rescans cameras twice a second all session and a camera made after a scan is
   ungraded for up to half a second; the photo's PNG encode is synchronous, so a 4K canvas would hitch
-  (downscale or pause around it); a title photo after a run keeps that run's place in its caption.
+  (downscale or pause around it).
   None is seen to matter yet, and the first two need a real GPU to price.
+- The title after a run still wears that run's place grade (`PostPass` reads the run mode, which outlives
+  the scene), so a photo there is tinted though its caption names no place. Whether the title should be
+  ungraded is a look call for the owner.
 - Small itch embeds: the UI scales to width from 1920, so at 640 x 400 captions are about 8 px.
   Only matters if the page is ever smaller than the planned 960 x 600.
 - An attack at a fork's wall makes the player switch doorways before the wall: hard, not unfair,
@@ -100,6 +103,9 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
 - Statics out of the run state (#22), the new Input System (#7).
 
 ## Done
+
+- 2026-12-13: a photo taken on the title after a run no longer carries that run's place in its caption
+  (`max/photo-title`; the photo run presses P then T and reads the caption back).
 
 - 2026-12-12: light shafts under the strips (`max/shafts`): a faint additive cone of lit air under each strip
   that holds a real light, from a pure `Shaft.Alpha` (stronger in the dark, a ceiling of 0.14, half under

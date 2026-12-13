@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // K saves the frame as it is, with a caption under it, as a PNG the browser downloads.
 public class PhotoCapture : Singleton<PhotoCapture>
@@ -29,7 +30,9 @@ public class PhotoCapture : Singleton<PhotoCapture>
         {
             shot.ReadPixels(new Rect(0f, 0f, Screen.width, Screen.height), 0, 0);
             shot.Apply(false);
-            PageReady.Photo(shot.EncodeToPNG(), PhotoCaption.For(Places.ForRun()?.Name, SaveStore.Data.Visits));
+            // The title belongs to no place, though the last run's mode outlives it.
+            var onTitle = SceneManager.GetActiveScene().name == PauseMenu.TitleScene;
+            PageReady.Photo(shot.EncodeToPNG(), PhotoCaption.For(onTitle ? null : Places.ForRun()?.Name, SaveStore.Data.Visits));
 
             // A download alone may go unnoticed. Not paused: its clock stops, so it would never fade.
             if (Time.timeScale > 0f)
