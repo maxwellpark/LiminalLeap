@@ -758,7 +758,8 @@ async function photo(browser, url) {
     await page.keyboard.press("p");
     await page.waitForTimeout(500);
     await page.keyboard.press("t");
-    await page.waitForTimeout(6000);
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-run") === "title", null, { timeout: 30000 });
+    await page.waitForTimeout(2000);
     const backCaption = await take("back");
     if (!(backCaption || "").startsWith("LIMINAL LEAP/VISITOR ")) {
       failures.push(`back on the title the caption reads ${JSON.stringify(backCaption)}`);

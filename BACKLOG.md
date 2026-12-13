@@ -80,6 +80,9 @@ Art pass, the office first (decided 2026-11-25), each its own PR:
   ungraded for up to half a second; the photo's PNG encode is synchronous, so a 4K canvas would hitch
   (downscale or pause around it).
   None is seen to matter yet, and the first two need a real GPU to price.
+- The title after a run still wears that run's place grade (`PostPass` reads the run mode, which outlives
+  the scene), so a photo there is tinted though its caption names no place. Whether the title should be
+  ungraded is a look call for the owner.
 - Small itch embeds: the UI scales to width from 1920, so at 640 x 400 captions are about 8 px.
   Only matters if the page is ever smaller than the planned 960 x 600.
 - An attack at a fork's wall makes the player switch doorways before the wall: hard, not unfair,
